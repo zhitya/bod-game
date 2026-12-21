@@ -183,12 +183,8 @@ position = Vector2(540, 318)
 position = Vector2(944, 222)
 [node name="SBU_4" parent="Entities/Enemies" instance=ExtResource("24_sbu")]
 position = Vector2(1040, 318)
-[node name="Soldier_5" parent="Entities/Enemies" instance=ExtResource("23_soldier")]
-position = Vector2(1240, 318)
 [node name="Man2_6" parent="Entities/Enemies" instance=ExtResource("17_man2")]
 position = Vector2(1520, 318)
-[node name="Man3_7" parent="Entities/Enemies" instance=ExtResource("18_man3")]
-position = Vector2(1648, 222)
 [node name="SBU_8" parent="Entities/Enemies" instance=ExtResource("24_sbu")]
 position = Vector2(1740, 318)
 [node name="Soldier_9" parent="Entities/Enemies" instance=ExtResource("23_soldier")]

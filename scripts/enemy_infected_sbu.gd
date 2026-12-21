@@ -1,29 +1,29 @@
 extends CharacterBody2D
 
-## Infected SBU Special Forces (36 HP, Option 3B Front Ballistic Shield 0.35x vs Flank/Top 1.0x, 135 coins).
-## STRICT Biome 2 Rule: Completely stops walking (velocity.x = 0) whenever aiming/shooting!
+## Infected SBU Special Forces (24 HP, Front Ballistic Shield 0.50x vs Flank/Top 1.0x, 135 coins).
+## STRICT Biome 2 Rule: Completely stops walking (velocity.x = 0) whenever aiming/shooting.
 signal died(enemy: Node2D)
 signal projectile_fired(projectile: Node2D)
 
 enum State { PATROL, POSITION, AIM_STAND, FIRE_BURST, RECOVER, DEAD }
 
-@export var max_hp: int = 36
+@export var max_hp: int = 24
 @export var contact_damage: int = 1
 @export var projectile_damage: int = 1
-@export var projectile_speed: float = 290.0
+@export var projectile_speed: float = 235.0
 @export var coin_reward: int = 135
 @export var gravity: float = 680.0
 @export var patrol_speed: float = 34.0
-@export var position_speed: float = 52.0
-@export var detect_radius: float = 335.0
-@export var shoot_range: float = 300.0
+@export var position_speed: float = 50.0
+@export var detect_radius: float = 285.0
+@export var shoot_range: float = 260.0
 @export var min_stand_dist: float = 78.0
-@export var aim_duration: float = 0.36
+@export var aim_duration: float = 0.52
 @export var burst_shots: int = 3
-@export var burst_interval: float = 0.16
+@export var burst_interval: float = 0.17
 @export var spread_deg: float = 1.5
-@export var recover_duration: float = 0.30
-@export var shoot_cooldown: float = 1.75
+@export var recover_duration: float = 0.34
+@export var shoot_cooldown: float = 2.40
 @export var knockback_strength: float = 22.0
 @export var festive_hat_offset: Vector2 = Vector2(-2.0, -25.0)
 @export var festive_hat_scale: Vector2 = Vector2(1.0, 1.0)
@@ -58,8 +58,8 @@ var _player: Node2D = null
 func _ready() -> void:
 	hp = float(max_hp) * GameState.get_enemy_hp_mult()
 	contact_hitbox.set_meta("contact_damage", contact_damage)
-	# Front ballistic shield takes 35% dmg + armor sparks; rear/top body takes 100% dmg!
-	shield_hurtbox.set_meta("damage_multiplier", 0.35)
+	# Front ballistic shield takes 50% dmg + armor sparks; rear/top body takes 100% dmg
+	shield_hurtbox.set_meta("damage_multiplier", 0.50)
 	shield_hurtbox.set_meta("is_armor", true)
 	body_hurtbox.set_meta("damage_multiplier", 1.0)
 	body_hurtbox.set_meta("is_armor", false)

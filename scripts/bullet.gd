@@ -6,6 +6,8 @@ extends Area2D
 @export var explosion_radius: float = 0.0
 @export var explosion_damage: int = 0
 @export var pierce_count: int = 0
+@export var armor_pierce_floor: float = 0.0
+@export var ignore_veteran_nerf: bool = false
 
 var direction: Vector2 = Vector2.RIGHT
 var _has_hit: bool = false
@@ -26,6 +28,8 @@ func setup(p_direction: Vector2, p_weapon: WeaponData = null) -> void:
 		explosion_radius = p_weapon.explosion_radius
 		explosion_damage = p_weapon.explosion_damage
 		pierce_count = p_weapon.pierce_count
+		armor_pierce_floor = p_weapon.armor_pierce_floor
+		ignore_veteran_nerf = p_weapon.ignore_veteran_nerf
 		_remaining_pierces = max(0, pierce_count)
 		_override_texture = p_weapon.projectile_texture
 		_override_color = p_weapon.projectile_color
@@ -73,8 +77,10 @@ func _on_area_entered(area: Area2D) -> void:
 		if parent_node in _hit_targets:
 			return
 		var mult: float = float(area.get_meta("damage_multiplier"))
+		if armor_pierce_floor > 0.0:
+			mult = max(mult, armor_pierce_floor)
 		var is_armor: bool = bool(area.get_meta("is_armor"))
-		parent_node.take_zone_damage(damage, global_position, mult, is_armor)
+		parent_node.take_zone_damage(_effective_damage_for(parent_node), global_position, mult, is_armor)
 		_hit_targets.append(parent_node)
 		if not is_armor and _remaining_pierces > 0:
 			_remaining_pierces -= 1
@@ -102,9 +108,18 @@ func _on_area_entered(area: Area2D) -> void:
 		_hit_and_free(false, direct_target)
 
 
+func _effective_damage_for(target: Node) -> int:
+	# Compensate Veteran 0.75x shot nerf on standard/boss targets without double-buffing fixed-HP bosses
+	if ignore_veteran_nerf and target != null and not ("fixed_max_hp" in target):
+		var mult: float = GameState.get_player_shot_damage_mult()
+		if mult > 0.01 and mult < 0.99:
+			return int(round(float(damage) / mult))
+	return damage
+
+
 func _try_damage(target: Node) -> bool:
 	if target != null and target.has_method("take_damage"):
-		target.take_damage(damage, global_position)
+		target.take_damage(_effective_damage_for(target), global_position)
 		return true
 	return false
 

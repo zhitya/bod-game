@@ -14,13 +14,13 @@ signal boss_warning(text: String)
 enum State { IDLE_DRIVE, SPINUP, MINIGUN_FIRE, OVERHEAT, SPAWN_TROOPS, REPOSITION, DEAD }
 
 @export var boss_name: String = "ARMORED APC (BIOME 2)"
-@export var base_max_hp: int = 270
+@export var base_max_hp: int = 210
 @export var contact_damage: int = 2
 @export var coin_reward: int = 500
 @export var minigun_interval: float = 12.0
 @export var minigun_bullet_count: int = 50
 @export var minigun_fire_step: float = 0.05
-@export var minigun_bullet_speed: float = 340.0
+@export var minigun_bullet_speed: float = 295.0
 @export var turret_turn_rate_rad: float = 0.60
 @export var grenade_damage: int = 2
 @export var drive_speed: float = 78.0
@@ -218,7 +218,7 @@ func _physics_process(delta: float) -> void:
 				state_timer -= dt
 				if state_timer <= 0.0:
 					var ph: int = _get_phase()
-					spawn_cd = 5.4 if ph == 1 else (4.2 if ph == 2 else 3.4)
+					spawn_cd = 7.2 if ph == 1 else (6.0 if ph == 2 else 5.0)
 					state = State.IDLE_DRIVE
 		State.REPOSITION:
 			if state_timer > 0.0:
@@ -273,7 +273,7 @@ func _launch_grenade_volley(target_pos: Vector2) -> void:
 func _start_troop_spawn() -> void:
 	state = State.SPAWN_TROOPS
 	var ph: int = _get_phase()
-	troops_left_in_wave = 2 if ph == 1 else (3 if ph == 2 else 4)
+	troops_left_in_wave = 1 if ph == 1 else 2
 	troop_step_timer = 0.25
 	state_timer = 0.55
 	AudioManager.play_sfx("boss2_hatch_open", -2.0, 0.05, 250, true)

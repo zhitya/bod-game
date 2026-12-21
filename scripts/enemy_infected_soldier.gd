@@ -1,30 +1,30 @@
 extends CharacterBody2D
 
-## Infected Soldier with AK-47 (30 HP, 4-shot burst, 110 coins; or 11 HP Boss 2 paratrooper minion).
-## STRICT Biome 2 Rule: Completely stops walking (velocity.x = 0) whenever aiming/shooting!
+## Infected Soldier with AK-47 (20 HP, 3-shot burst, 110 coins; or 9 HP Boss 2 paratrooper minion).
+## STRICT Biome 2 Rule: Completely stops walking (velocity.x = 0) whenever aiming/shooting.
 signal died(enemy: Node2D)
 signal projectile_fired(projectile: Node2D)
 
 enum State { PATROL, POSITION, AIM_STAND, FIRE_BURST, RECOVER, DEAD }
 
-@export var max_hp: int = 30
+@export var max_hp: int = 20
 @export var contact_damage: int = 1
 @export var projectile_damage: int = 1
-@export var projectile_speed: float = 255.0
+@export var projectile_speed: float = 215.0
 @export var coin_reward: int = 110
 @export var is_boss_minion: bool = false
 @export var gravity: float = 680.0
 @export var patrol_speed: float = 38.0
-@export var position_speed: float = 60.0
-@export var detect_radius: float = 315.0
-@export var shoot_range: float = 280.0
+@export var position_speed: float = 56.0
+@export var detect_radius: float = 275.0
+@export var shoot_range: float = 250.0
 @export var min_stand_dist: float = 84.0
-@export var aim_duration: float = 0.40
-@export var burst_shots: int = 4
-@export var burst_interval: float = 0.13
+@export var aim_duration: float = 0.52
+@export var burst_shots: int = 3
+@export var burst_interval: float = 0.14
 @export var spread_deg: float = 4.0
-@export var recover_duration: float = 0.30
-@export var shoot_cooldown: float = 1.90
+@export var recover_duration: float = 0.34
+@export var shoot_cooldown: float = 2.45
 @export var knockback_strength: float = 34.0
 @export var festive_hat_offset: Vector2 = Vector2(-1.0, -25.0)
 @export var festive_hat_scale: Vector2 = Vector2(1.0, 1.0)
@@ -57,7 +57,7 @@ var _player: Node2D = null
 
 func _ready() -> void:
 	if is_boss_minion:
-		max_hp = 11
+		max_hp = 9
 		burst_shots = 2
 		shoot_cooldown = 2.15
 		detect_radius = 480.0

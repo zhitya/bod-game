@@ -43,7 +43,7 @@ completion_coin_bonus = 300
 boss_objective_text = "БОС БІОМУ 2: ЗНИЩИТИ ВІЙСЬКОВУ БРОНЕМАШИНУ"
 boss_victory_text = "БІОМ 2 ЗАВЕРШЕНО! ВІЙСЬКОВУ БРОНЕМАШИНУ ЗНИЩЕНО!"
 boss_minion_scene = ExtResource("23_soldier")
-max_boss_minions = 4
+max_boss_minions = 2
 mood = ExtResource("2_mood")
 
 [node name="ParallaxBackground" type="Node2D" parent="."]
