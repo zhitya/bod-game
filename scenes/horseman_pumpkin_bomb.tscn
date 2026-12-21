@@ -1,0 +1,23 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/boss2_grenade.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/horseman_pumpkin_bomb.png" id="2_tex"]
+
+[sub_resource type="CircleShape2D" id="Circle_Pumpkin"]
+radius = 6.0
+
+[node name="HorsemanPumpkinBomb" type="Area2D"]
+collision_layer = 16
+collision_mask = 3
+script = ExtResource("1_script")
+arc_gravity = 540.0
+damage = 2
+blast_radius = 36.0
+ground_fuse_time = 0.25
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_tex")
+hframes = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Circle_Pumpkin")

@@ -9,7 +9,7 @@ signal difficulty_changed(new_difficulty: int)
 signal progress_saved(timestamp: String)
 
 enum Difficulty { NORMAL, HARD, VETERAN }
-enum KirieshkiStage { LOCKED, ACTIVE, HELL_UNLOCKED, HALLOWEEN_UNLOCKED, GOBLIN_UNLOCKED, MINIGUN_OWNED }
+enum KirieshkiStage { LOCKED, ACTIVE, HELL_UNLOCKED, HALLOWEEN_UNLOCKED, GOBLIN_UNLOCKED, MINIGUN_OWNED, HORSEMAN_UNLOCKED, HORSEMAN_DEFEATED }
 
 const VETERAN_TARGET_SECTORS: int = 20
 const HELL_SCENES: Array[String] = [
@@ -28,6 +28,7 @@ const SECRET_LEVEL_PATH: String = "res://scenes/levels/secret_new_year.tscn"
 const CUTSCENE_S16_PATH: String = "res://scenes/cutscene_sector16_house.tscn"
 const HALLOWEEN_ROOM_PATH: String = "res://scenes/secret_halloween_room.tscn"
 const GOBLIN_LAIR_PATH: String = "res://scenes/levels/secret_goblin_lair.tscn"
+const HORSEMAN_ARENA_PATH: String = "res://scenes/levels/secret_horseman_arena.tscn"
 const MINIGUN_COST: int = 1000
 const MINIGUN_UPGRADE_COSTS: Array[int] = [900, 1500]
 const SGUVNO_TEX: Texture2D = preload("res://assets/sprites/enemy_sguvno.png")
@@ -118,6 +119,7 @@ var veteran_completed_levels: Array[int] = []
 var hell_highest_unlocked: int = 1
 var minigun_unlocked: bool = false
 var minigun_tier: int = 1
+var horseman_defeated: bool = false
 var current_secret_stage: String = ""
 var pending_hell_teleport: bool = false
 
@@ -182,7 +184,7 @@ func get_hero_stats_dict() -> Dictionary:
 	for w in get_owned_weapons():
 		weapons.append(w.weapon_name)
 	return {
-		"max_hp": 5 + bonus_max_hp,
+		"max_hp": 5 + bonus_max_hp + (2 if horseman_defeated else 0),
 		"move_speed_mult": get_sprint_speed_mult(),
 		"shield_level": shield_level,
 		"shield_regen_sec": get_shield_regen_seconds(),
@@ -203,7 +205,9 @@ func get_hero_stats_dict() -> Dictionary:
 
 func get_hero_summary_text() -> String:
 	var parts: Array[String] = []
-	parts.append("HP: %d" % (5 + bonus_max_hp))
+	parts.append("HP: %d" % (5 + bonus_max_hp + (2 if horseman_defeated else 0)))
+	if horseman_defeated:
+		parts.append(Loc.t("tag_champion"))
 	parts.append("Carbine Mk.%d" % carbine_tier)
 	if shotgun_unlocked:
 		parts.append("Shotgun")
@@ -636,6 +640,8 @@ func buy_minigun_upgrade() -> bool:
 	if cost < 0 or not spend_coins(cost):
 		return false
 	minigun_tier = clampi(minigun_tier + 1, 1, 3)
+	if minigun_tier >= 3 and kirieshki_stage < KirieshkiStage.HORSEMAN_UNLOCKED:
+		kirieshki_stage = KirieshkiStage.HORSEMAN_UNLOCKED
 	save_progress()
 	upgrades_changed.emit()
 	return true
@@ -705,8 +711,30 @@ func go_to_goblin_lair() -> void:
 ## Permanently grant the Minigun to the player's arsenal after defeating the Goblin Lord.
 func unlock_minigun_reward() -> void:
 	minigun_unlocked = true
-	kirieshki_stage = KirieshkiStage.MINIGUN_OWNED
+	if kirieshki_stage < KirieshkiStage.MINIGUN_OWNED:
+		kirieshki_stage = KirieshkiStage.MINIGUN_OWNED
 	save_progress()
+	upgrades_changed.emit()
+
+
+## Enter the moonlit Halloween Hall boss arena to battle the Headless Horseman.
+func go_to_horseman_arena() -> void:
+	get_tree().paused = false
+	current_secret_stage = "horseman_arena"
+	difficulty = Difficulty.VETERAN
+	difficulty_changed.emit(int(difficulty))
+	get_tree().change_scene_to_file(HORSEMAN_ARENA_PATH)
+
+
+## Grant permanent Champion rewards after defeating the Headless Horseman (+2 Max HP, 2.2s Minigun reload, +2000 coins).
+func mark_horseman_defeated() -> void:
+	var first_clear: bool = not horseman_defeated
+	horseman_defeated = true
+	kirieshki_stage = KirieshkiStage.HORSEMAN_DEFEATED
+	if first_clear:
+		banked_coins += 2000
+	save_progress()
+	coins_changed.emit(banked_coins, run_coins)
 	upgrades_changed.emit()
 
 
@@ -769,6 +797,7 @@ func save_progress() -> void:
 		"hell_highest_unlocked": hell_highest_unlocked,
 		"minigun_unlocked": minigun_unlocked,
 		"minigun_tier": minigun_tier,
+		"horseman_defeated": horseman_defeated,
 		"vol_master": vol_master,
 		"vol_music": vol_music,
 		"vol_sfx": vol_sfx,
@@ -884,10 +913,14 @@ func load_progress() -> void:
 	kolomoychyk_bought = bool(d.get("kolomoychyk_bought", false))
 	mama_companion_active = bool(d.get("mama_companion_active", false))
 	kirieshki_code_active = bool(d.get("kirieshki_code_active", false))
-	kirieshki_stage = clampi(int(d.get("kirieshki_stage", KirieshkiStage.LOCKED)), 0, KirieshkiStage.MINIGUN_OWNED)
+	kirieshki_stage = clampi(int(d.get("kirieshki_stage", KirieshkiStage.LOCKED)), 0, KirieshkiStage.HORSEMAN_DEFEATED)
 	hell_highest_unlocked = clampi(int(d.get("hell_highest_unlocked", 1)), 1, HELL_SCENES.size())
 	minigun_unlocked = bool(d.get("minigun_unlocked", false))
 	minigun_tier = clampi(int(d.get("minigun_tier", 1)), 1, 3)
+	horseman_defeated = bool(d.get("horseman_defeated", false))
+	# Auto-unlock Headless Horseman arena for existing v1.4 saves that already own Minigun Mk.III
+	if minigun_unlocked and minigun_tier >= 3 and kirieshki_stage < KirieshkiStage.HORSEMAN_UNLOCKED:
+		kirieshki_stage = KirieshkiStage.HORSEMAN_UNLOCKED
 	veteran_completed_levels.clear()
 	var raw_vet: Variant = d.get("veteran_completed_levels", null)
 	if typeof(raw_vet) == TYPE_ARRAY:
@@ -940,6 +973,7 @@ func reset_progress() -> void:
 	hell_highest_unlocked = 1
 	minigun_unlocked = false
 	minigun_tier = 1
+	horseman_defeated = false
 	current_secret_stage = ""
 	pending_hell_teleport = false
 	for p in [SAVE_PATH, SAVE_BACKUP_PATH, SAVE_TEMP_PATH]:

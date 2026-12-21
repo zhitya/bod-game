@@ -108,7 +108,7 @@ func _ready() -> void:
 		if w.mag_size > 0:
 			weapon_mag_ammo[w.weapon_id] = w.mag_size
 
-	max_hp += GameState.bonus_max_hp
+	max_hp += GameState.bonus_max_hp + (2 if GameState.horseman_defeated else 0)
 	current_hp = max_hp
 
 	# Initialize Energy Shield
@@ -239,7 +239,11 @@ func _start_weapon_reload() -> void:
 	if weapon == null or weapon.mag_size <= 0 or is_reloading:
 		return
 	is_reloading = true
-	reload_timer = max(0.2, weapon.reload_duration)
+	var dur: float = weapon.reload_duration
+	# Spectral Loader Champion reward: beating Headless Horseman speeds Minigun reload to 2.2s
+	if weapon.weapon_id == "minigun" and GameState.horseman_defeated:
+		dur = min(dur, 2.2)
+	reload_timer = max(0.2, dur)
 	AudioManager.play_sfx("minigun_reload_start", -2.0, 0.03)
 	_emit_weapon_ammo()
 

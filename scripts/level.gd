@@ -138,7 +138,7 @@ func _refresh_localized_texts() -> void:
 		ObjectiveType.DELIVERY:
 			hud.update_objective(Loc.t("obj_delivery"))
 		ObjectiveType.BOSS_FIGHT:
-			var obj_key: String = "obj_goblin_boss" if secret_stage_id == "goblin_lair" else ("obj_hell_boss" if secret_stage_id == "hell_3" else ("obj_boss2" if level_index >= 11 else "obj_boss1"))
+			var obj_key: String = "obj_horseman_boss" if secret_stage_id == "horseman_arena" else ("obj_goblin_boss" if secret_stage_id == "goblin_lair" else ("obj_hell_boss" if secret_stage_id == "hell_3" else ("obj_boss2" if level_index >= 11 else "obj_boss1")))
 			hud.update_objective(Loc.t(obj_key))
 
 
@@ -169,7 +169,9 @@ func _start_level_audio() -> void:
 	var amb: String = ambience_id
 	var pitch: float = 1.0
 	if track.is_empty():
-		if secret_stage_id == "goblin_lair":
+		if secret_stage_id == "horseman_arena":
+			track = "bgm_boss_horseman"
+		elif secret_stage_id == "goblin_lair":
 			track = "bgm_boss_goblin"
 		elif secret_stage_id == "hell_3":
 			track = "bgm_boss_hell_lord"
@@ -465,7 +467,7 @@ func _on_enemy_died(enemy: Node2D) -> void:
 		_win_level()
 	elif not level_finished and objective_type == ObjectiveType.BOSS_FIGHT and enemy.has_signal("boss_health_changed"):
 		hud.hide_boss_bar()
-		var win_key: String = "win_goblin_boss" if secret_stage_id == "goblin_lair" else ("win_hell_boss" if secret_stage_id == "hell_3" else ("win_boss2" if level_index >= 11 else "win_boss1"))
+		var win_key: String = "win_horseman_boss" if secret_stage_id == "horseman_arena" else ("win_goblin_boss" if secret_stage_id == "goblin_lair" else ("win_hell_boss" if secret_stage_id == "hell_3" else ("win_boss2" if level_index >= 11 else "win_boss1")))
 		_win_level(Loc.t(win_key))
 
 
@@ -573,6 +575,9 @@ func _win_level(custom_title: String = "") -> void:
 	elif secret_stage_id == "goblin_lair":
 		GameState.unlock_minigun_reward()
 		has_next = false
+	elif secret_stage_id == "horseman_arena":
+		GameState.mark_horseman_defeated()
+		has_next = false
 
 	var title_str: String = custom_title if not custom_title.is_empty() else Loc.t("win_sector")
 	hud.show_victory(killed_enemies, total_enemies, banked_now, GameState.banked_coins, has_next, title_str)
@@ -609,7 +614,7 @@ func _on_next_level_requested() -> void:
 	elif secret_stage_id == "hell_3":
 		GameState.go_to_halloween_room()
 		return
-	elif secret_stage_id == "goblin_lair":
+	elif secret_stage_id == "goblin_lair" or secret_stage_id == "horseman_arena":
 		GameState.go_to_shop()
 		return
 	if GameState.has_next_level():

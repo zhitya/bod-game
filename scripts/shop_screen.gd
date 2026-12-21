@@ -170,7 +170,7 @@ func _ready() -> void:
 		_mg_btn = Button.new()
 		_mg_btn.name = "BuyMinigunButton"
 		_mg_btn.add_theme_font_size_override("font_size", 9)
-		_mg_btn.pressed.connect(func() -> void: _try_buy(GameState.buy_minigun_upgrade()))
+		_mg_btn.pressed.connect(_on_buy_minigun_upgrade)
 		_mg_box.add_child(_mg_btn)
 		shop_grid_b2.add_child(_mg_box)
 
@@ -299,6 +299,10 @@ func _refresh_ui() -> void:
 			_secret_portal_btn.text = Loc.t("btn_portal_halloween")
 		elif stage == GameState.KirieshkiStage.GOBLIN_UNLOCKED:
 			_secret_portal_btn.text = Loc.t("btn_portal_goblin")
+		elif stage == GameState.KirieshkiStage.HORSEMAN_UNLOCKED:
+			_secret_portal_btn.text = Loc.t("btn_portal_horseman")
+		elif stage >= GameState.KirieshkiStage.HORSEMAN_DEFEATED:
+			_secret_portal_btn.text = Loc.t("btn_portal_horseman_won")
 		elif stage >= GameState.KirieshkiStage.MINIGUN_OWNED:
 			_secret_portal_btn.text = Loc.tf("btn_portal_hell", [GameState.hell_highest_unlocked])
 
@@ -321,7 +325,8 @@ func _refresh_ui() -> void:
 	# --- BIOME 1 UPGRADES ---
 	hp_name.text = Loc.t("upg_hp_name")
 	var hp_cost: int = GameState.get_next_hp_cost()
-	hp_info.text = Loc.tf("upg_hp_info", [5 + GameState.bonus_max_hp, GameState.bonus_max_hp])
+	var total_hp: int = 5 + GameState.bonus_max_hp + (2 if GameState.horseman_defeated else 0)
+	hp_info.text = Loc.tf("upg_hp_info", [total_hp, GameState.bonus_max_hp])
 	hp_btn.text = Loc.t("btn_max") if hp_cost < 0 else "+1 HP (%d)" % hp_cost
 	hp_btn.disabled = (hp_cost < 0 or GameState.banked_coins < hp_cost)
 
@@ -465,6 +470,16 @@ func _on_play_next() -> void:
 	GameState.go_to_level(target_lvl)
 
 
+func _on_buy_minigun_upgrade() -> void:
+	var prev_tier: int = GameState.minigun_tier
+	var ok: bool = GameState.buy_minigun_upgrade()
+	_try_buy(ok)
+	# Upgrading Minigun to its final tier (Mk.III) teleports directly into the Headless Horseman Halloween Arena!
+	if ok and prev_tier < 3 and GameState.minigun_tier >= 3:
+		AudioManager.play_sfx("hell_portal", -1.5, 0.02)
+		GameState.go_to_horseman_arena()
+
+
 func _on_secret_portal_pressed() -> void:
 	AudioManager.play_sfx("hell_portal", -2.0, 0.04)
 	match GameState.kirieshki_stage:
@@ -472,6 +487,8 @@ func _on_secret_portal_pressed() -> void:
 			GameState.go_to_halloween_room()
 		GameState.KirieshkiStage.GOBLIN_UNLOCKED:
 			GameState.go_to_goblin_lair()
+		GameState.KirieshkiStage.HORSEMAN_UNLOCKED, GameState.KirieshkiStage.HORSEMAN_DEFEATED:
+			GameState.go_to_horseman_arena()
 		_:
 			GameState.go_to_hell_level(GameState.hell_highest_unlocked)
 

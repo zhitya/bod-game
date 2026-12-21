@@ -1,0 +1,56 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/boss_headless_horseman.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/boss_headless_horseman.png" id="2_tex"]
+
+[sub_resource type="RectangleShape2D" id="Rect_HorsemanBody"]
+size = Vector2(54, 68)
+
+[sub_resource type="RectangleShape2D" id="Rect_HorsemanHurt"]
+size = Vector2(62, 72)
+
+[node name="BossHeadlessHorseman" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_script")
+fixed_max_hp = 1200
+coin_reward = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -44)
+texture = ExtResource("2_tex")
+hframes = 6
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -34)
+shape = SubResource("Rect_HorsemanBody")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 4
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -34)
+shape = SubResource("Rect_HorsemanHurt")
+
+[node name="ContactHitbox" type="Area2D" parent="."]
+collision_layer = 4
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactHitbox"]
+position = Vector2(0, -34)
+shape = SubResource("Rect_HorsemanBody")
+
+[node name="SpeechBubble" type="Label" parent="."]
+visible = false
+offset_left = -180.0
+offset_top = -114.0
+offset_right = 180.0
+offset_bottom = -82.0
+theme_override_colors/font_color = Color(1, 0.68, 0.24, 1)
+theme_override_colors/font_outline_color = Color(0.06, 0.04, 0.10, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 9
+text = "\"Your weapon is forged... now face the Headless Horseman!\""
+horizontal_alignment = 1
+autowrap_mode = 2

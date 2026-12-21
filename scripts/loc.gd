@@ -95,6 +95,7 @@ const STRINGS: Dictionary = {
 	# --- Hero Summary Tags ---
 	"tag_xmas_rpg": {"en": "Festive RPG", "de": "Fest-RPG", "uk": "Новорічне РПГ"},
 	"tag_minigun": {"en": "Minigun", "de": "Minigun", "uk": "Мініган"},
+	"tag_champion": {"en": "👑 Champion", "de": "👑 Champion", "uk": "👑 Чемпіон"},
 	"tag_shield": {"en": "Shield Lv.%d", "de": "Schild Lv.%d", "uk": "Щит Lv.%d"},
 	"tag_jetpack": {"en": "Jetpack", "de": "Jetpack", "uk": "Джетпак"},
 	"tag_jetpack_mk2": {"en": "Jetpack Mk.II", "de": "Jetpack Mk.II", "uk": "Джетпак Mk.II"},
@@ -376,6 +377,62 @@ const STRINGS: Dictionary = {
 		"en": "⚠ GOBLIN BOMBS INCOMING!",
 		"de": "⚠ GOBLIN-BOMBEN IM ANFLUG!",
 		"uk": "⚠ ЛЕТЯТЬ ГОБЛІНСЬКІ БОМБИ!",
+	},
+	# --- Ultimate Secret Boss: Headless Horseman (v1.5) ---
+	"btn_portal_horseman": {
+		"en": "🎃 HORSEMAN",
+		"de": "🎃 REITER",
+		"uk": "🎃 ВЕРШНИК",
+	},
+	"btn_portal_horseman_won": {
+		"en": "👑 HORSEMAN ★",
+		"de": "👑 REITER ★",
+		"uk": "👑 ВЕРШНИК ★",
+	},
+	"horseman_arena_title": {
+		"en": "HALLOWEEN HALL — HEADLESS HORSEMAN",
+		"de": "HALLOWEEN-HALLE — KOPFLOSER REITER",
+		"uk": "ГЕЛЛОВІН-ЗАЛА — ВЕРШНИК БЕЗ ГОЛОВИ",
+	},
+	"horseman_arena_hint": {
+		"en": "HEADLESS HORSEMAN: Jump over fiery hoof shockwaves & pumpkins — punish his stagger with Minigun Mk.III!",
+		"de": "KOPFLOSER REITER: Spring über Huf-Schockwellen & Kürbisse — nutze seine Pause mit Minigun Mk.III!",
+		"uk": "ВЕРШНИК БЕЗ ГОЛОВИ: Перестрибуй вогняні хвилі копит і гарбузи — розстрілюй у вікні перепочинку!",
+	},
+	"boss_horseman_name": {
+		"en": "HEADLESS HORSEMAN",
+		"de": "KOPFLOSER REITER",
+		"uk": "ВЕРШНИК БЕЗ ГОЛОВИ",
+	},
+	"obj_horseman_boss": {
+		"en": "ULTIMATE BOSS: DEFEAT THE HEADLESS HORSEMAN",
+		"de": "ULTIMATIVER BOSS: BESIEGE DEN KOPFLOSEN REITER",
+		"uk": "СУПЕРБОС: ПЕРЕМОГТИ ВЕРШНИКА БЕЗ ГОЛОВИ",
+	},
+	"win_horseman_boss": {
+		"en": "HEADLESS HORSEMAN DEFEATED! +2 MAX HP, 2.2s RELOAD & +2000 COINS!",
+		"de": "KOPFLOSER REITER BESIEGT! +2 MAX HP, 2.2s LADEN & +2000 MÜNZEN!",
+		"uk": "ВЕРШНИКА ПЕРЕМОЖЕНО! +2 MAX HP, 2.2с ПЕРЕЗАРЯДКА І +2000 КОЇНІВ!",
+	},
+	"horseman_intro_line": {
+		"en": "\"Your weapon is forged... now face the Headless Horseman!\"",
+		"de": "\"Deine Waffe ist geschmiedet... stell dich dem Kopflosen Reiter!\"",
+		"uk": "«Твоя зброя загартована... тепер бийся з Вершником без голови!»",
+	},
+	"horseman_warn_leap": {
+		"en": "⚠ STALLION THUNDER LEAP — JUMP THE SHOCKWAVES!",
+		"de": "⚠ DONNERSPRUNG — SPRING ÜBER DIE SCHOCKWELLEN!",
+		"uk": "⚠ ГРОМОВИЙ СТРИБОК КОНЯ — ПЕРЕСТРИБУЙ ХВИЛІ!",
+	},
+	"horseman_warn_charge": {
+		"en": "⚠ SPECTRAL SABRE CHARGE!",
+		"de": "⚠ GEISTERSÄBEL-ANSTURM!",
+		"uk": "⚠ ГАЛОП-ТАРАН ШАБЛЕЮ!",
+	},
+	"horseman_warn_pumpkins": {
+		"en": "⚠ BLAZING PUMPKIN BARRAGE!",
+		"de": "⚠ FLAMMENDE KÜRBIS-SALVE!",
+		"uk": "⚠ ЗАЛП ПАЛАЮЧИХ ГАРБУЗІВ!",
 	},
 
 	# --- HUD & Pause ---
@@ -712,6 +769,7 @@ func get_secret_title(stage_id: String) -> String:
 		"hell_2": return t("hell_title_2")
 		"hell_3": return t("hell_title_3")
 		"goblin_lair": return t("goblin_lair_title")
+		"horseman_arena": return t("horseman_arena_title")
 	return stage_id
 
 
@@ -722,4 +780,5 @@ func get_secret_hint(stage_id: String) -> String:
 		"hell_2": return t("hell_hint_2")
 		"hell_3": return t("hell_hint_3")
 		"goblin_lair": return t("goblin_lair_hint")
+		"horseman_arena": return t("horseman_arena_hint")
 	return t("default_b2")
