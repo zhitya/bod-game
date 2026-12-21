@@ -24,6 +24,7 @@ var _music_lbl: Label = null
 var _sfx_lbl: Label = null
 var _lang_lbl: Label = null
 var _intro_btn: Button = null
+var _endless_btn: Button = null
 var _save_icon: TextureRect = null
 var _sub_icon_l: TextureRect = null
 var _sub_icon_r: TextureRect = null
@@ -49,6 +50,7 @@ func _ready() -> void:
 	_build_language_bar()
 	_build_volume_bar()
 	_setup_pixel_icons()
+	_build_endless_button()
 	_build_intro_button()
 
 	if not Loc.language_changed.is_connected(_on_language_changed):
@@ -130,6 +132,33 @@ func _setup_pixel_icons() -> void:
 		srow.add_child(_sub_icon_l)
 		subtitle_label.reparent(srow)
 		srow.add_child(_sub_icon_r)
+
+
+## Place Endless Mode button beside ShopBtn inside a horizontal MidRow so Main Menu fits 640x360 cleanly.
+func _build_endless_button() -> void:
+	var buttons := get_node_or_null("Center/Panel/Margin/VBox/Buttons")
+	if buttons == null or buttons.get_node_or_null("MidRow") != null:
+		return
+	var sidx: int = shop_btn.get_index()
+	var mid_row := HBoxContainer.new()
+	mid_row.name = "MidRow"
+	mid_row.add_theme_constant_override("separation", 8)
+	buttons.add_child(mid_row)
+	buttons.move_child(mid_row, sidx)
+	shop_btn.reparent(mid_row)
+	shop_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+	_endless_btn = Button.new()
+	_endless_btn.name = "EndlessBtn"
+	_endless_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_endless_btn.add_theme_font_size_override("font_size", 10)
+	_endless_btn.add_theme_color_override("font_color", Color(1.0, 0.84, 0.36, 1.0))
+	UiIcons.set_btn_icon(_endless_btn, UiIcons.INFINITY)
+	_endless_btn.pressed.connect(func() -> void:
+		AudioManager.play_sfx("ui_click", -5.0)
+		GameState.go_to_endless_menu()
+	)
+	mid_row.add_child(_endless_btn)
 
 
 ## Add an Intro Comic replay button to the bottom row so players can re-watch the backstory anytime.
@@ -239,6 +268,8 @@ func _refresh_ui() -> void:
 	quit_btn.text = Loc.t("menu_quit")
 	if _intro_btn != null:
 		_intro_btn.text = Loc.t("menu_intro_btn")
+	if _endless_btn != null:
+		_endless_btn.text = Loc.t("menu_endless_btn")
 	if _lang_lbl != null:
 		_lang_lbl.text = Loc.t("lbl_lang")
 	if _music_lbl != null:

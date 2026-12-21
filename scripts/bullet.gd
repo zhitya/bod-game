@@ -15,6 +15,7 @@ var _remaining_pierces: int = 0
 var _hit_targets: Array[Node] = []
 var _override_texture: Texture2D = null
 var _override_color: Color = Color.WHITE
+var _age: float = 0.0
 
 @onready var sprite: Sprite2D = $Sprite2D
 
@@ -43,11 +44,58 @@ func _ready() -> void:
 	rotation = direction.angle()
 	body_entered.connect(_on_body_entered)
 	area_entered.connect(_on_area_entered)
-	get_tree().create_timer(lifetime).timeout.connect(queue_free)
+
+
+## Apply Endless Mode run-only roguelike stat modifiers cleanly onto this projectile.
+func apply_run_modifiers(dmg_mult: float, range_mult: float, extra_pierce: int, extra_aoe_rad: float) -> void:
+	if dmg_mult > 1.0:
+		damage = max(1, int(round(float(damage) * dmg_mult)))
+	if range_mult != 1.0:
+		lifetime = max(0.15, lifetime * range_mult)
+	if extra_pierce > 0:
+		pierce_count += extra_pierce
+		_remaining_pierces += extra_pierce
+	if extra_aoe_rad > 0.0 and explosion_radius <= 0.0:
+		explosion_radius = extra_aoe_rad
+		explosion_damage = max(1, int(ceil(float(damage) * 0.6)))
 
 
 func _physics_process(delta: float) -> void:
 	position += direction * speed * delta
+	_age += delta
+	# Visual fade-out & taper during the final 22% of effective bullet range (pause-safe!)
+	if lifetime > 0.0:
+		var frac: float = _age / lifetime
+		if frac >= 0.78:
+			var t: float = clampf((frac - 0.78) / 0.22, 0.0, 1.0)
+			sprite.modulate.a = lerpf(1.0, 0.0, t)
+			sprite.scale.y = lerpf(1.0, 0.45, t)
+		if _age >= lifetime:
+			_dissipate_at_range()
+
+
+## Silently dissolve the projectile at maximum effective range (no free RPG airburst).
+func _dissipate_at_range() -> void:
+	if _has_hit:
+		return
+	_has_hit = true
+	var parent_node := get_parent()
+	if parent_node != null:
+		var wisp := CPUParticles2D.new()
+		wisp.global_position = global_position
+		wisp.one_shot = true
+		wisp.emitting = true
+		wisp.amount = 3
+		wisp.lifetime = 0.12
+		wisp.explosiveness = 0.9
+		wisp.spread = 120.0
+		wisp.initial_velocity_min = 8.0
+		wisp.initial_velocity_max = 22.0
+		wisp.gravity = Vector2.ZERO
+		wisp.color = Color(_override_color.r, _override_color.g, _override_color.b, 0.65)
+		parent_node.add_child(wisp)
+		get_tree().create_timer(0.18).timeout.connect(wisp.queue_free)
+	queue_free()
 
 
 func _on_body_entered(body: Node2D) -> void:

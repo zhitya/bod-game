@@ -15,7 +15,7 @@ signal boss_warning(text: String)
 enum State { INTRO, STALK, TELEGRAPH_LEAP, JUMP_LEAP, TELEGRAPH_CHARGE, GALLOP_CHARGE, PUMPKIN_BARRAGE, EXHAUSTED, DEAD }
 
 @export var boss_name: String = "HEADLESS HORSEMAN"
-@export var fixed_max_hp: int = 1200
+@export var fixed_max_hp: int = 800
 @export var contact_damage: int = 2
 @export var coin_reward: int = 0
 @export var gravity: float = 740.0
@@ -35,8 +35,8 @@ const SABRE_WAVE_SCENE: PackedScene = preload("res://scenes/hell_sword_wave.tscn
 @onready var contact_hitbox: Area2D = $ContactHitbox
 @onready var speech_bubble: Label = $SpeechBubble
 
-var scaled_max_hp: float = 1200.0
-var hp: float = 1200.0
+var scaled_max_hp: float = 800.0
+var hp: float = 800.0
 var state: State = State.INTRO
 var facing: float = -1.0
 var state_timer: float = 2.0

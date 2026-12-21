@@ -17,6 +17,13 @@ const GOBLIN: Texture2D = preload("res://assets/sprites/ui_icons/icon_goblin.png
 const CHECK: Texture2D = preload("res://assets/sprites/ui_icons/icon_check.png")
 const SANTA: Texture2D = preload("res://assets/sprites/ui_icons/icon_santa.png")
 const BOOK: Texture2D = preload("res://assets/sprites/ui_icons/icon_book.png")
+const INFINITY: Texture2D = preload("res://assets/sprites/ui_icons/icon_infinity.png")
+const TROPHY: Texture2D = preload("res://assets/sprites/ui_icons/icon_trophy.png")
+const LEAF: Texture2D = preload("res://assets/sprites/ui_icons/icon_leaf.png")
+const FLASK: Texture2D = preload("res://assets/sprites/ui_icons/icon_flask.png")
+const SKULL: Texture2D = preload("res://assets/sprites/ui_icons/icon_skull.png")
+const GEAR: Texture2D = preload("res://assets/sprites/ui_icons/icon_gear.png")
+const DICE: Texture2D = preload("res://assets/sprites/ui_icons/icon_dice.png")
 
 
 ## Assign a crisp pixel icon to a Button (or clear it when tex is null).

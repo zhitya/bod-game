@@ -184,35 +184,7 @@ func _ready() -> void:
 		_secret_portal_btn.pressed.connect(_on_secret_portal_pressed)
 		tab_row.add_child(_secret_portal_btn)
 
-	# Secret 6th upgrade card inside Biome 2 ShopGridB2 for Minigun Mk.I -> Mk.III (visible once unlocked)
-	if shop_grid_b2 != null and shop_grid_b2.get_node_or_null("MinigunBox") == null:
-		_mg_box = VBoxContainer.new()
-		_mg_box.name = "MinigunBox"
-		_mg_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		_mg_box.visible = false
-		var mg_hdr := HBoxContainer.new()
-		mg_hdr.alignment = BoxContainer.ALIGNMENT_CENTER
-		mg_hdr.add_theme_constant_override("separation", 3)
-		_mg_name_lbl = Label.new()
-		_mg_name_lbl.name = "Name"
-		_mg_name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_mg_name_lbl.add_theme_font_size_override("font_size", 9)
-		_mg_name_lbl.add_theme_color_override("font_color", Color(1.0, 0.82, 0.28, 1.0))
-		mg_hdr.add_child(_mg_name_lbl)
-		mg_hdr.add_child(UiIcons.make_icon_rect(UiIcons.STAR, "MgStarIcon"))
-		_mg_box.add_child(mg_hdr)
-		_mg_info_lbl = Label.new()
-		_mg_info_lbl.name = "InfoLabel"
-		_mg_info_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_mg_info_lbl.add_theme_font_size_override("font_size", 8)
-		_mg_info_lbl.add_theme_color_override("font_color", Color(0.95, 0.88, 0.72, 1.0))
-		_mg_box.add_child(_mg_info_lbl)
-		_mg_btn = Button.new()
-		_mg_btn.name = "BuyMinigunButton"
-		_mg_btn.add_theme_font_size_override("font_size", 9)
-		_mg_btn.pressed.connect(_on_buy_minigun_upgrade)
-		_mg_box.add_child(_mg_btn)
-		shop_grid_b2.add_child(_mg_box)
+	# Minigun upgrades removed in v1.6 (single balanced base Minigun; Horseman unlocks after Goblin Lord)
 
 	if not Loc.language_changed.is_connected(_on_language_changed):
 		Loc.language_changed.connect(_on_language_changed)
@@ -325,15 +297,15 @@ func _refresh_ui() -> void:
 		GameState.Difficulty.HARD: diff_desc.text = Loc.t("diff_desc_hard")
 		GameState.Difficulty.VETERAN: diff_desc.text = Loc.t("diff_desc_veteran")
 
-	# Kirieshki Veteran counter (X/20 with star pixel icon) and secret Hell/Halloween/Goblin/Horseman portal
+	# Kirieshki Veteran Bosses counter (X/2: Boss 1 on S10 + Boss 2 on S20) and secret portal
 	if _vet_counter_box != null and _vet_counter_lbl != null:
 		_vet_counter_box.visible = GameState.kirieshki_code_active
 		if _vet_counter_box.visible:
-			var vc: int = GameState.get_veteran_completed_count()
+			var vc: int = GameState.get_veteran_boss_count()
 			_vet_counter_lbl.text = Loc.tf("vet_progress", [vc])
 			_vet_counter_lbl.add_theme_color_override(
 				"font_color",
-				Color(1.0, 0.42, 0.25, 1.0) if vc >= GameState.VETERAN_TARGET_SECTORS else Color(1.0, 0.84, 0.30, 1.0)
+				Color(1.0, 0.42, 0.25, 1.0) if vc >= GameState.VETERAN_BOSS_SECTORS.size() else Color(1.0, 0.84, 0.30, 1.0)
 			)
 	if _secret_portal_btn != null:
 		var stage: int = GameState.kirieshki_stage
@@ -505,6 +477,7 @@ func _refresh_ui() -> void:
 		var lvl_idx: int = base_idx + offset
 		var b := Button.new()
 		var unlocked: bool = lvl_idx <= GameState.highest_unlocked_level and lvl_idx <= GameState.LEVEL_SCENES.size()
+		var is_vet_boss_target: bool = GameState.kirieshki_code_active and (lvl_idx in GameState.VETERAN_BOSS_SECTORS)
 		var vet_done: bool = GameState.kirieshki_code_active and GameState.is_level_veteran_completed(lvl_idx)
 		var norm_done: bool = GameState.is_level_completed(lvl_idx)
 		b.text = Loc.get_sector_short_name(lvl_idx) if unlocked else ("%d" % lvl_idx)
@@ -517,6 +490,8 @@ func _refresh_ui() -> void:
 		b.disabled = not unlocked
 		if vet_done:
 			b.add_theme_color_override("font_color", Color(1.0, 0.86, 0.32, 1.0))
+		elif is_vet_boss_target and unlocked:
+			b.add_theme_color_override("font_color", Color(1.0, 0.54, 0.32, 1.0))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size", 9)
 		var target_id: int = lvl_idx
@@ -598,6 +573,6 @@ func _on_code_submitted(raw_text: String) -> void:
 		return
 	var msg: String = GameState.redeem_code(code)
 	code_feedback.text = msg
-	var is_unknown: bool = code.to_lower() not in ["sguvno", "platonluchuyfr", "mamamimi", "kirieshki"]
+	var is_unknown: bool = not GameState.is_valid_secret_code(code)
 	AudioManager.play_sfx("code_bad" if is_unknown else "code_ok", -2.5, 0.03)
 	_refresh_ui()

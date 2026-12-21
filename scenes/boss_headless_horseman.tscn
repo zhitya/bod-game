@@ -13,7 +13,7 @@ size = Vector2(62, 72)
 collision_layer = 4
 collision_mask = 1
 script = ExtResource("1_script")
-fixed_max_hp = 1200
+fixed_max_hp = 800
 coin_reward = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="."]

@@ -11,7 +11,9 @@ signal progress_saved(timestamp: String)
 enum Difficulty { NORMAL, HARD, VETERAN }
 enum KirieshkiStage { LOCKED, ACTIVE, HELL_UNLOCKED, HALLOWEEN_UNLOCKED, GOBLIN_UNLOCKED, MINIGUN_OWNED, HORSEMAN_UNLOCKED, HORSEMAN_DEFEATED }
 
-const VETERAN_TARGET_SECTORS: int = 20
+const VETERAN_TARGET_SECTORS: int = 2
+const VETERAN_BOSS_SECTORS: Array[int] = [10, 20]
+const VALID_SECRET_CODES: Array[String] = ["sguvno", "platonluchuyfr", "mamamimi", "kirieshki", "kirieshka"]
 const HELL_SCENES: Array[String] = [
 	"res://scenes/levels/hell_01.tscn",
 	"res://scenes/levels/hell_02.tscn",
@@ -24,6 +26,8 @@ const SAVE_BACKUP_PATH: String = "user://save_bod.json.bak"
 const SAVE_TEMP_PATH: String = "user://save_bod.json.tmp"
 const MAIN_MENU_SCENE_PATH: String = "res://scenes/main_menu.tscn"
 const INTRO_COMIC_SCENE_PATH: String = "res://scenes/intro_comic.tscn"
+const ENDLESS_MENU_SCENE_PATH: String = "res://scenes/endless_menu.tscn"
+const ENDLESS_ARENA_SCENE_PATH: String = "res://scenes/endless_arena.tscn"
 const SHOP_SCENE_PATH: String = "res://scenes/shop_screen.tscn"
 const SECRET_LEVEL_PATH: String = "res://scenes/levels/secret_new_year.tscn"
 const CUTSCENE_S16_PATH: String = "res://scenes/cutscene_sector16_house.tscn"
@@ -132,6 +136,20 @@ var vol_ambience: float = 0.60
 var language: String = "en"
 var intro_seen: bool = false
 
+## Endless Mode persistent records (5 biomes: hell, jungle, lab, dungeon, factory)
+var selected_endless_biome: String = "hell"
+var endless_best_wave_overall: int = 0
+var endless_best_biome_overall: String = ""
+var endless_total_kills: int = 0
+var endless_total_bosses: int = 0
+var endless_biome_records: Dictionary = {
+	"hell": {"best_wave": 0, "best_kills": 0, "bosses": 0},
+	"jungle": {"best_wave": 0, "best_kills": 0, "bosses": 0},
+	"lab": {"best_wave": 0, "best_kills": 0, "bosses": 0},
+	"dungeon": {"best_wave": 0, "best_kills": 0, "bosses": 0},
+	"factory": {"best_wave": 0, "best_kills": 0, "bosses": 0},
+}
+
 
 func _ready() -> void:
 	difficulty = Difficulty.NORMAL
@@ -159,11 +177,24 @@ func is_level_veteran_completed(level_idx: int) -> bool:
 
 
 func get_veteran_completed_count() -> int:
-	return veteran_completed_levels.size()
+	return get_veteran_boss_count()
+
+
+## Count how many required Biome Bosses (Sector 10 & Sector 20) have been cleared on Veteran (0..2).
+func get_veteran_boss_count() -> int:
+	var c: int = 0
+	for b_sec in VETERAN_BOSS_SECTORS:
+		if b_sec in veteran_completed_levels:
+			c += 1
+	return c
 
 
 func is_veteran_master() -> bool:
-	return veteran_completed_levels.size() >= VETERAN_TARGET_SECTORS
+	return get_veteran_boss_count() >= VETERAN_BOSS_SECTORS.size()
+
+
+func is_valid_secret_code(raw_code: String) -> bool:
+	return raw_code.strip_edges().to_lower() in VALID_SECRET_CODES
 
 
 func record_enemy_kill() -> void:
@@ -218,7 +249,7 @@ func get_hero_summary_text() -> String:
 	if kolomoychyk_bought:
 		parts.append(Loc.t("tag_xmas_rpg"))
 	if minigun_unlocked:
-		parts.append("%s Mk.%d" % [Loc.t("tag_minigun"), minigun_tier])
+		parts.append(Loc.t("tag_minigun"))
 	if shield_level > 0:
 		parts.append(Loc.tf("tag_shield", [shield_level]))
 	if jetpack_unlocked:
@@ -285,7 +316,7 @@ func redeem_code(raw_code: String) -> String:
 			mama_companion_active = not mama_companion_active
 			save_progress()
 			return Loc.t("code_mama_on" if mama_companion_active else "code_mama_off")
-		"kirieshki":
+		"kirieshki", "kirieshka":
 			kirieshki_code_active = true
 			if kirieshki_stage < KirieshkiStage.ACTIVE:
 				kirieshki_stage = KirieshkiStage.ACTIVE
@@ -396,8 +427,8 @@ func commit_run_coins(level_bonus: int = 0) -> int:
 			completed_levels.sort()
 		if current_level_index >= highest_unlocked_level and current_level_index < LEVEL_SCENES.size():
 			highest_unlocked_level = current_level_index + 1
-		# Track Veteran completion across Sectors 1..20 (in any order)
-		if difficulty == Difficulty.VETERAN and current_level_index >= 1 and current_level_index <= VETERAN_TARGET_SECTORS:
+		# Track Veteran completion across Sectors 1..20; beating Boss 1 (S10) + Boss 2 (S20) unlocks Hell!
+		if difficulty == Difficulty.VETERAN and current_level_index >= 1 and current_level_index <= LEVEL_SCENES.size():
 			if not (current_level_index in veteran_completed_levels):
 				veteran_completed_levels.append(current_level_index)
 				veteran_completed_levels.sort()
@@ -621,32 +652,19 @@ func get_owned_weapons() -> Array[WeaponData]:
 		if rpg != null:
 			list.append(rpg)
 	if minigun_unlocked:
-		var mg_path: String = "res://resources/weapons/minigun.tres" if minigun_tier <= 1 else ("res://resources/weapons/minigun_lv%d.tres" % clampi(minigun_tier, 2, 3))
-		var mg := load(mg_path) as WeaponData
+		var mg := load("res://resources/weapons/minigun.tres") as WeaponData
 		if mg != null:
 			list.append(mg)
 	return list
 
 
-## Return the coin cost for the next Minigun tier (Mk.II = 900, Mk.III = 1500), or -1 if locked/maxed.
+## Single-tier balanced Minigun (v1.6): upgrades removed, always returns -1.
 func get_next_minigun_cost() -> int:
-	if not minigun_unlocked:
-		return -1
-	var idx: int = minigun_tier - 1
-	return -1 if (idx < 0 or idx >= MINIGUN_UPGRADE_COSTS.size()) else MINIGUN_UPGRADE_COSTS[idx]
+	return -1
 
 
-## Upgrade the unlocked Minigun from Mk.I -> Mk.II -> Mk.III.
 func buy_minigun_upgrade() -> bool:
-	var cost: int = get_next_minigun_cost()
-	if cost < 0 or not spend_coins(cost):
-		return false
-	minigun_tier = clampi(minigun_tier + 1, 1, 3)
-	if minigun_tier >= 3 and kirieshki_stage < KirieshkiStage.HORSEMAN_UNLOCKED:
-		kirieshki_stage = KirieshkiStage.HORSEMAN_UNLOCKED
-	save_progress()
-	upgrades_changed.emit()
-	return true
+	return false
 
 
 func get_level_path(level_idx: int) -> String:
@@ -710,11 +728,12 @@ func go_to_goblin_lair() -> void:
 	get_tree().change_scene_to_file(GOBLIN_LAIR_PATH)
 
 
-## Permanently grant the Minigun to the player's arsenal after defeating the Goblin Lord.
+## Permanently grant the balanced single-tier Minigun AND unlock the Headless Horseman arena!
 func unlock_minigun_reward() -> void:
 	minigun_unlocked = true
-	if kirieshki_stage < KirieshkiStage.MINIGUN_OWNED:
-		kirieshki_stage = KirieshkiStage.MINIGUN_OWNED
+	minigun_tier = 1
+	if kirieshki_stage < KirieshkiStage.HORSEMAN_UNLOCKED:
+		kirieshki_stage = KirieshkiStage.HORSEMAN_UNLOCKED
 	save_progress()
 	upgrades_changed.emit()
 
@@ -770,6 +789,43 @@ func go_to_intro_comic(return_to_menu: bool = false) -> void:
 	get_tree().change_scene_to_file(INTRO_COMIC_SCENE_PATH)
 
 
+func go_to_endless_menu() -> void:
+	get_tree().paused = false
+	current_secret_stage = ""
+	get_tree().change_scene_to_file(ENDLESS_MENU_SCENE_PATH)
+
+
+func go_to_endless_arena(biome_id: String) -> void:
+	get_tree().paused = false
+	current_secret_stage = "endless_" + biome_id
+	selected_endless_biome = biome_id
+	get_tree().change_scene_to_file(ENDLESS_ARENA_SCENE_PATH)
+
+
+## Record an Endless Mode run on defeat, bank 50% run coins + boss bonus, and return {is_new_overall, is_new_biome, banked_now}.
+func record_endless_run(biome_id: String, wave_reached: int, kills: int, bosses_slain: int, bonus_coins: int) -> Dictionary:
+	var rec: Dictionary = endless_biome_records.get(biome_id, {"best_wave": 0, "best_kills": 0, "bosses": 0})
+	var is_new_biome: bool = wave_reached > int(rec.get("best_wave", 0))
+	var is_new_overall: bool = wave_reached > endless_best_wave_overall
+	if is_new_biome:
+		rec["best_wave"] = wave_reached
+	if kills > int(rec.get("best_kills", 0)):
+		rec["best_kills"] = kills
+	rec["bosses"] = int(rec.get("bosses", 0)) + bosses_slain
+	endless_biome_records[biome_id] = rec
+	if is_new_overall:
+		endless_best_wave_overall = wave_reached
+		endless_best_biome_overall = biome_id
+	endless_total_kills += kills
+	endless_total_bosses += bosses_slain
+	var banked_now: int = int(floor(float(run_coins) * 0.5)) + max(0, bonus_coins)
+	banked_coins += banked_now
+	run_coins = 0
+	save_progress()
+	coins_changed.emit(banked_coins, run_coins)
+	return {"is_new_overall": is_new_overall, "is_new_biome": is_new_biome, "banked_now": banked_now}
+
+
 func go_to_shop() -> void:
 	get_tree().paused = false
 	current_secret_stage = ""
@@ -817,6 +873,11 @@ func save_progress() -> void:
 		"vol_ambience": vol_ambience,
 		"language": language,
 		"intro_seen": intro_seen,
+		"endless_best_wave_overall": endless_best_wave_overall,
+		"endless_best_biome_overall": endless_best_biome_overall,
+		"endless_total_kills": endless_total_kills,
+		"endless_total_bosses": endless_total_bosses,
+		"endless_biome_records": endless_biome_records,
 		"hero_stats": get_hero_stats_dict(),
 	}
 	var json_str: String = JSON.stringify(data, "\t")
@@ -930,19 +991,41 @@ func load_progress() -> void:
 	kirieshki_stage = clampi(int(d.get("kirieshki_stage", KirieshkiStage.LOCKED)), 0, KirieshkiStage.HORSEMAN_DEFEATED)
 	hell_highest_unlocked = clampi(int(d.get("hell_highest_unlocked", 1)), 1, HELL_SCENES.size())
 	minigun_unlocked = bool(d.get("minigun_unlocked", false))
-	minigun_tier = clampi(int(d.get("minigun_tier", 1)), 1, 3)
+	var saved_mg_tier: int = clampi(int(d.get("minigun_tier", 1)), 1, 3)
+	# Refund coins spent on deprecated Minigun Mk.II / Mk.III upgrades during v1.5 -> v1.6 migration
+	if saved_mg_tier == 2:
+		banked_coins += 900
+	elif saved_mg_tier >= 3:
+		banked_coins += 2400
+	minigun_tier = 1
 	horseman_defeated = bool(d.get("horseman_defeated", false))
-	# Auto-unlock Headless Horseman arena for existing v1.4 saves that already own Minigun Mk.III
-	if minigun_unlocked and minigun_tier >= 3 and kirieshki_stage < KirieshkiStage.HORSEMAN_UNLOCKED:
+	# Auto-unlock Headless Horseman arena for any save that already unlocked the Minigun
+	if minigun_unlocked and kirieshki_stage < KirieshkiStage.HORSEMAN_UNLOCKED:
 		kirieshki_stage = KirieshkiStage.HORSEMAN_UNLOCKED
 	veteran_completed_levels.clear()
 	var raw_vet: Variant = d.get("veteran_completed_levels", null)
 	if typeof(raw_vet) == TYPE_ARRAY:
 		for v_item in raw_vet:
 			var vl: int = int(v_item)
-			if vl >= 1 and vl <= VETERAN_TARGET_SECTORS and not (vl in veteran_completed_levels):
+			if vl >= 1 and vl <= LEVEL_SCENES.size() and not (vl in veteran_completed_levels):
 				veteran_completed_levels.append(vl)
 	veteran_completed_levels.sort()
+	if kirieshki_code_active and is_veteran_master() and kirieshki_stage < KirieshkiStage.HELL_UNLOCKED:
+		kirieshki_stage = KirieshkiStage.HELL_UNLOCKED
+	endless_best_wave_overall = max(0, int(d.get("endless_best_wave_overall", 0)))
+	endless_best_biome_overall = str(d.get("endless_best_biome_overall", ""))
+	endless_total_kills = max(0, int(d.get("endless_total_kills", 0)))
+	endless_total_bosses = max(0, int(d.get("endless_total_bosses", 0)))
+	var raw_er: Variant = d.get("endless_biome_records", null)
+	if typeof(raw_er) == TYPE_DICTIONARY:
+		for bid in ["hell", "jungle", "lab", "dungeon", "factory"]:
+			if raw_er.has(bid) and typeof(raw_er[bid]) == TYPE_DICTIONARY:
+				var bd: Dictionary = raw_er[bid]
+				endless_biome_records[bid] = {
+					"best_wave": max(0, int(bd.get("best_wave", 0))),
+					"best_kills": max(0, int(bd.get("best_kills", 0))),
+					"bosses": max(0, int(bd.get("bosses", 0))),
+				}
 	vol_master = clampf(float(d.get("vol_master", 0.85)), 0.0, 1.0)
 	vol_music = clampf(float(d.get("vol_music", 0.65)), 0.0, 1.0)
 	vol_sfx = clampf(float(d.get("vol_sfx", 0.85)), 0.0, 1.0)

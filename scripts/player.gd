@@ -103,6 +103,19 @@ var unsafe_ground_count: int = 0
 var slow_debuff_timer: float = 0.0
 var _space_jump_just_pressed: bool = false
 
+# Endless Mode run-only roguelike upgrade modifiers (reset cleanly on every new scene)
+var run_damage_mult: float = 1.0
+var run_fire_rate_mult: float = 1.0
+var run_range_mult: float = 1.0
+var run_reload_mult: float = 1.0
+var run_speed_mult: float = 1.0
+var run_extra_pellets: int = 0
+var run_extra_pierce: int = 0
+var run_explosive_radius: float = 0.0
+var run_vampiric_step: int = 0
+var _vampiric_kill_counter: int = 0
+var run_shield_regen_override: float = 0.0
+
 
 func _ready() -> void:
 	add_to_group("player")
@@ -258,6 +271,7 @@ func _start_weapon_reload() -> void:
 	# Spectral Loader Champion reward: beating Headless Horseman speeds Minigun reload to 2.2s
 	if weapon.weapon_id == "minigun" and GameState.horseman_defeated:
 		dur = min(dur, 2.2)
+	dur *= run_reload_mult
 	reload_timer = max(0.2, dur)
 	AudioManager.play_sfx("minigun_reload_start", -2.0, 0.03)
 	_emit_weapon_ammo()
@@ -320,6 +334,40 @@ func heal(amount: int) -> void:
 		health_changed.emit(current_hp, max_hp)
 
 
+## Grant run-only Max HP bonus and optional full heal (used in Endless Mode upgrades & boss rewards).
+func add_run_max_hp(delta_hp: int, heal_full: bool = true) -> void:
+	if is_dead:
+		return
+	max_hp += max(0, delta_hp)
+	if heal_full:
+		current_hp = max_hp
+	else:
+		current_hp = min(max_hp, current_hp + max(0, delta_hp))
+	health_changed.emit(current_hp, max_hp)
+
+
+## Grant or upgrade Energy Shield during an Endless run and immediately recharge it.
+func grant_run_shield(regen_sec: float = 10.0) -> void:
+	if run_shield_regen_override <= 0.0:
+		run_shield_regen_override = regen_sec
+	else:
+		run_shield_regen_override = min(run_shield_regen_override, regen_sec)
+	shield_ready = true
+	shield_regen_timer = 0.0
+	shield_sprite.visible = true
+	shield_changed.emit(true, 1.0, max(1, GameState.shield_level))
+
+
+## Notify player of an enemy kill for Endless Vampiric Rounds healing.
+func notify_enemy_kill() -> void:
+	if run_vampiric_step <= 0 or is_dead:
+		return
+	_vampiric_kill_counter += 1
+	if _vampiric_kill_counter >= run_vampiric_step:
+		_vampiric_kill_counter = 0
+		heal(1)
+
+
 func register_ladder(ladder_area: Area2D) -> void:
 	if ladder_area != null and not (ladder_area in overlapping_ladders):
 		overlapping_ladders.append(ladder_area)
@@ -378,20 +426,22 @@ func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO, apply_dif
 	var final_damage: int = GameState.scale_damage_to_player(amount) if apply_difficulty_scale else amount
 
 	# Energy Shield completely absorbs 1 incoming hit (including heavy boss attacks)
+	var eff_shield_lvl: int = max(GameState.shield_level, 1 if run_shield_regen_override > 0.0 else 0)
+	var eff_shield_regen: float = run_shield_regen_override if run_shield_regen_override > 0.0 else GameState.get_shield_regen_seconds()
 	if shield_ready:
 		shield_ready = false
 		shield_sprite.visible = false
-		shield_regen_timer = GameState.get_shield_regen_seconds()
+		shield_regen_timer = eff_shield_regen
 		invuln_timer = 0.65
 		AudioManager.play_sfx("shield_block", -2.0, 0.05)
 		_spawn_shield_break_particles()
-		shield_changed.emit(false, 0.0, GameState.shield_level)
+		shield_changed.emit(false, 0.0, eff_shield_lvl)
 		return
 
 	# Reset shield regeneration timer whenever taking direct damage
-	if GameState.shield_level > 0:
-		shield_regen_timer = GameState.get_shield_regen_seconds()
-		shield_changed.emit(false, 0.0, GameState.shield_level)
+	if eff_shield_lvl > 0:
+		shield_regen_timer = eff_shield_regen
+		shield_changed.emit(false, 0.0, eff_shield_lvl)
 
 	current_hp = max(0, current_hp - final_damage)
 	health_changed.emit(current_hp, max_hp)
@@ -443,24 +493,25 @@ func _physics_process(delta: float) -> void:
 		slow_debuff_timer = max(0.0, slow_debuff_timer - delta)
 
 	var is_slowed: bool = slime_overlap_count > 0 or slow_debuff_timer > 0.0
-	var eff_move_speed: float = move_speed * (0.48 if slime_overlap_count > 0 else (0.62 if slow_debuff_timer > 0.0 else 1.0))
+	var eff_move_speed: float = move_speed * run_speed_mult * (0.48 if slime_overlap_count > 0 else (0.62 if slow_debuff_timer > 0.0 else 1.0))
 	var eff_jump_vel: float = jump_velocity * (0.74 if slime_overlap_count > 0 else 1.0)
 	var climb_axis: float = Input.get_axis("climb_up", "climb_down")
 	var space_pressed_now: bool = _space_jump_just_pressed
 	_space_jump_just_pressed = false
 
-	# 0. Energy Shield regeneration
-	if GameState.shield_level > 0 and not shield_ready:
-		var total_regen: float = GameState.get_shield_regen_seconds()
+	# 0. Energy Shield regeneration (supports Campaign levels + Endless Mode run shield override)
+	var eff_shield_lvl: int = max(GameState.shield_level, 1 if run_shield_regen_override > 0.0 else 0)
+	if eff_shield_lvl > 0 and not shield_ready:
+		var total_regen: float = run_shield_regen_override if run_shield_regen_override > 0.0 else GameState.get_shield_regen_seconds()
 		shield_regen_timer = max(0.0, shield_regen_timer - delta)
 		var ratio: float = 1.0 - (shield_regen_timer / max(0.01, total_regen))
 		if shield_regen_timer <= 0.0:
 			shield_ready = true
 			shield_sprite.visible = true
 			AudioManager.play_sfx("shield_ready", -4.0, 0.04)
-			shield_changed.emit(true, 1.0, GameState.shield_level)
+			shield_changed.emit(true, 1.0, eff_shield_lvl)
 		else:
-			shield_changed.emit(false, ratio, GameState.shield_level)
+			shield_changed.emit(false, ratio, eff_shield_lvl)
 
 	# 0.5. Bullet-Time and Tactical Dash cooldown timers
 	if GameState.slowmo_level > 0:
@@ -644,7 +695,7 @@ func _physics_process(delta: float) -> void:
 				_start_weapon_reload()
 		if can_fire:
 			_shoot()
-			shoot_timer = weapon.fire_cooldown
+			shoot_timer = max(0.03, weapon.fire_cooldown / max(0.1, run_fire_rate_mult))
 			if weapon != null and weapon.mag_size > 0:
 				var after_rem: int = max(0, int(weapon_mag_ammo.get(weapon.weapon_id, weapon.mag_size)) - 1)
 				weapon_mag_ammo[weapon.weapon_id] = after_rem
@@ -712,8 +763,8 @@ func _draw() -> void:
 
 func _shoot() -> void:
 	var scene_to_spawn: PackedScene = weapon.bullet_scene if weapon.bullet_scene != null else DEFAULT_BULLET_SCENE
-	var count: int = max(1, weapon.pellets)
-	var spread_rad: float = deg_to_rad(weapon.spread_deg)
+	var count: int = max(1, weapon.pellets + run_extra_pellets)
+	var spread_rad: float = deg_to_rad(max(weapon.spread_deg, 9.0 if run_extra_pellets > 0 else weapon.spread_deg))
 	for i in range(count):
 		var angle_offset: float = 0.0
 		if count == 1:
@@ -726,6 +777,8 @@ func _shoot() -> void:
 		bullet.global_position = muzzle.global_position
 		if bullet.has_method("setup"):
 			bullet.setup(shot_dir, weapon)
+		if bullet.has_method("apply_run_modifiers"):
+			bullet.apply_run_modifiers(run_damage_mult, run_range_mult, run_extra_pierce, run_explosive_radius)
 		shot_fired.emit(bullet)
 
 	flash_timer = 0.05

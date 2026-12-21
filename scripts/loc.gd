@@ -41,6 +41,81 @@ const STRINGS: Dictionary = {
 		"de": "Intro-Comic",
 		"uk": "Комікс-історія",
 	},
+	"menu_endless_btn": {
+		"en": "Endless Mode",
+		"de": "Endlos-Modus",
+		"uk": "Безкінечний режим",
+	},
+	# --- Endless Mode (5 Biomes, Wave 20 Bosses, 5-Rarity Upgrades, Records) ---
+	"endless_title": {
+		"en": "ENDLESS MODE — CHOOSE YOUR BIOME",
+		"de": "ENDLOS-MODUS — WÄHLE EIN BIOM",
+		"uk": "БЕЗКІНЕЧНИЙ РЕЖИМ — ОБЕРИ БІОМ",
+	},
+	"endless_subtitle": {
+		"en": "Every 5 waves: Rarity Upgrade Draft | Every 20 waves: Biome Boss!",
+		"de": "Alle 5 Wellen: Seltenheits-Upgrade | Alle 20 Wellen: Biom-Boss!",
+		"uk": "Кожні 5 хвиль: вибір апгрейду за рідкістю | Кожні 20 хвиль: Бос біому!",
+	},
+	"endless_random": {
+		"en": "Random Biome",
+		"de": "Zufälliges Biom",
+		"uk": "Випадковий біом",
+	},
+	"endless_overall": {
+		"en": "BEST RECORD: Wave %d (%s) | Total Kills: %d | Bosses Slain: %d",
+		"de": "REKORD: Welle %d (%s) | Kills: %d | Bosse besiegt: %d",
+		"uk": "РЕКОРД: Хвиля %d (%s) | Вбито: %d | Босів здолано: %d",
+	},
+	"endless_no_record": {
+		"en": "No Endless records yet — pick a biome and survive!",
+		"de": "Noch keine Endlos-Rekorde — wähle ein Biom und überlebe!",
+		"uk": "Рекордів ще немає — обери біом і витримай якомога більше хвиль!",
+	},
+	"endless_biome_hell": {"en": "Hell", "de": "Hölle", "uk": "Ад"},
+	"endless_biome_jungle": {"en": "Jungle", "de": "Dschungel", "uk": "Джунглі"},
+	"endless_biome_lab": {"en": "Laboratory", "de": "Labor", "uk": "Лабораторія"},
+	"endless_biome_dungeon": {"en": "Dungeon", "de": "Kerker", "uk": "Данжеон"},
+	"endless_biome_factory": {"en": "Factory", "de": "Fabrik", "uk": "Завод"},
+	"endless_best_short": {"en": "Best: W%d", "de": "Rek: W%d", "uk": "Рек: Х%d"},
+	"endless_wave_hud": {"en": "WAVE %d", "de": "WELLE %d", "uk": "ХВИЛЯ %d"},
+	"endless_boss_wave": {"en": "WAVE %d — BOSS!", "de": "WELLE %d — BOSS!", "uk": "ХВИЛЯ %d — БОС!"},
+	"endless_wave_incoming": {"en": "WAVE %d INCOMING...", "de": "WELLE %d STARTET...", "uk": "ХВИЛЯ %d ПОЧИНАЄТЬСЯ..."},
+	"endless_boss_incoming": {"en": "[!] WAVE %d BIOME BOSS: %s!", "de": "[!] WELLE %d BIOM-BOSS: %s!", "uk": "[!] ХВИЛЯ %d БОС БІОМУ: %s!"},
+	"endless_boss_cleared": {"en": "BOSS SLAIN! FULL HEAL +1 MAX HP & +250 COINS!", "de": "BOSS BESIEGT! VOLLHEILUNG +1 MAX HP & +250 MÜNZEN!", "uk": "БОСА ЗДОЛАНО! ПОВНЕ HP, +1 MAX HP І +250 КОЇНІВ!"},
+	"endless_draft_title": {"en": "WAVE %d CLEARED — PICK AN UPGRADE [1 / 2 / 3]:", "de": "WELLE %d GESCHAFFT — WÄHLE EIN UPGRADE [1 / 2 / 3]:", "uk": "ХВИЛЮ %d ПРОЙДЕНО — ОБЕРИ АПГРЕЙД [1 / 2 / 3]:"},
+	"endless_gameover_title": {"en": "ENDLESS RUN ENDED", "de": "ENDLOS-LAUF BEENDET", "uk": "ЗАБІГ ЗАВЕРШЕНО"},
+	"endless_new_record": {"en": "NEW PERSONAL RECORD!", "de": "NEUER PERSÖNLICHER REKORD!", "uk": "НОВИЙ ОСОБИСТИЙ РЕКОРД!"},
+	"endless_run_summary": {
+		"en": "Biome: %s | Wave: %d | Kills: %d | Bosses: %d | Banked: +%d coins",
+		"de": "Biom: %s | Welle: %d | Kills: %d | Bosse: %d | Bank: +%d Münzen",
+		"uk": "Біом: %s | Хвиля: %d | Знищено: %d | Боси: %d | У банк: +%d коїнів",
+	},
+	"endless_records_hdr": {"en": "BIOME RECORDS (BEST WAVE / KILLS):", "de": "BIOM-REKORDE (BESTE WELLE / KILLS):", "uk": "РЕКОРДИ ПО БІОМАХ (ХВИЛЯ / ВБИТО):"},
+	"endless_btn_biomes": {"en": "Biomes", "de": "Biome", "uk": "Біоми"},
+	"boss_lab_name": {"en": "PATIENT ZERO", "de": "PATIENT NULL", "uk": "ПАЦІЄНТ НУЛЬ"},
+	"boss_dungeon_name": {"en": "BONE WARDEN", "de": "KNOCHENWÄCHTER", "uk": "КІСТЯНИЙ ВАРТОВИЙ"},
+	# --- 5 Rarity Tiers (35% / 15% / 7% / 1% / 0.5%) & 15 Endless Upgrades ---
+	"rar_normal": {"en": "NORMAL (35.00%)", "de": "NORMAL (35.00%)", "uk": "НОРМАЛЬНА (35.00%)"},
+	"rar_rare": {"en": "RARE (15.00%)", "de": "SELTEN (15.00%)", "uk": "РІДКА (15.00%)"},
+	"rar_epic": {"en": "EPIC (7.00%)", "de": "EPISCH (7.00%)", "uk": "ЕПІЧНА (7.00%)"},
+	"rar_legendary": {"en": "LEGENDARY (1.00%)", "de": "LEGENDÄR (1.00%)", "uk": "ЛЕГЕНДАРНА (1.00%)"},
+	"rar_mythic": {"en": "MYTHIC (0.50%)", "de": "MYTHISCH (0.50%)", "uk": "МІФІЧНА (0.50%)"},
+	"eu_n_heal": {"en": "Field Patch\nRestore +2 HP", "de": "Verband\nHeile +2 HP", "uk": "Аптечка\nВідновити +2 HP"},
+	"eu_n_speed": {"en": "Light Boots\n+10% Move Speed", "de": "Leichte Stiefel\n+10% Lauftempo", "uk": "Легкі чоботи\n+10% швидкості"},
+	"eu_n_firerate": {"en": "Oiled Trigger\n+12% Fire Rate", "de": "Geölter Abzug\n+12% Feuerrate", "uk": "Змащений затвор\n+12% скорострільності"},
+	"eu_n_range": {"en": "Long Barrel\n+18% Bullet Range", "de": "Langer Lauf\n+18% Reichweite", "uk": "Подовжений ствол\n+18% дальності куль"},
+	"eu_r_maxhp": {"en": "Bio-Armor\n+1 Max HP & Full Heal", "de": "Bio-Rüstung\n+1 Max HP & Vollheilung", "uk": "Біо-броня\n+1 Max HP і повне HP"},
+	"eu_r_dmg": {"en": "Hollow-Point\n+22% Bullet Damage", "de": "Hohlspitz\n+22% Schaden", "uk": "Посилені кулі\n+22% урону зброї"},
+	"eu_r_pierce": {"en": "Armor-Piercing\n+1 Bullet Pierce", "de": "Panzerbrechend\n+1 Durchschlag", "uk": "Бронебійні\n+1 пробиття ворогів"},
+	"eu_r_shield": {"en": "Kinetic Shield\nEnergy Shield (8s)", "de": "Kinetikschild\nEnergieschild (8s)", "uk": "Кінетичний щит\nЕнергощит (реген 8с)"},
+	"eu_e_twin": {"en": "Twin Barrel\n+1 Extra Bullet / Shot", "de": "Doppellauf\n+1 Extra-Schuss", "uk": "Подвійний ствол\n+1 додаткова куля!"},
+	"eu_e_vamp": {"en": "Vampiric Rounds\n+1 HP every 8 Kills", "de": "Vampirmunition\n+1 HP alle 8 Kills", "uk": "Вампірські кулі\n+1 HP за кожні 8 вбивств"},
+	"eu_e_fury": {"en": "Overclock Core\n+35% Dmg & +18% RoF", "de": "Übertaktung\n+35% Sch. & +18% Rate", "uk": "Розгін ядра\n+35% урон і +18% темп"},
+	"eu_l_explosive": {"en": "Explosive Rounds\n26px AoE Every Shot!", "de": "Explosivgeschosse\n26px AoE jeder Schuss!", "uk": "Вибухові набої\nВибух 26px кожним пострілом!"},
+	"eu_l_titan": {"en": "Titan Suit\n+3 Max HP, Heal, +45% Dmg", "de": "Titan-Anzug\n+3 Max HP, Heil., +45% Sch.", "uk": "Костюм Титана\n+3 Max HP, повне HP, +45% урон"},
+	"eu_m_godslayer": {"en": "GODSLAYER\n+80% Dmg, +35% RoF, +2 Pr.", "de": "GÖTTERTÖTER\n+80% Sch., +35% Rate, +2 D.", "uk": "ВБИВЦЯ БОГІВ\n+80% урон, +35% темп, +2 проб."},
+	"eu_m_omega": {"en": "OMEGA BARRAGE\n+2 Bullets, AoE & +3 Max HP!", "de": "OMEGA-SALVE\n+2 Kugeln, AoE & +3 Max HP!", "uk": "ОМЕГА-ЗАЛП\n+2 кулі, вибухи і +3 Max HP!"},
 	"menu_shop": {
 		"en": "Base / Upgrades & Sector Select",
 		"de": "Basis / Upgrades & Sektorwahl",
@@ -233,9 +308,9 @@ const STRINGS: Dictionary = {
 
 	# --- Kirieshki Secret Questline (Veteran 20/20 -> Hell 1-3 -> Boss Hell Lord) ---
 	"vet_progress": {
-		"en": "Vet: %d/20",
-		"de": "Vet: %d/20",
-		"uk": "Вет: %d/20",
+		"en": "Vet Bosses: %d/2 (S10 & S20)",
+		"de": "Vet-Bosse: %d/2 (S10 & S20)",
+		"uk": "Вет-Боси: %d/2 (С10 і С20)",
 	},
 	"btn_portal_hell": {
 		"en": "HELL (%d/3)",
@@ -313,9 +388,9 @@ const STRINGS: Dictionary = {
 		"uk": "[!] ЛАВОВІ ГЕЙЗЕРИ — ВІДХОДЬ!",
 	},
 	"toast_hell_unlocked": {
-		"en": "MASTER OF VETERAN (20/20)! TELEPORTING TO HELL...",
-		"de": "VETERANEN-MEISTER (20/20)! TELEPORT IN DIE HÖLLE...",
-		"uk": "МАЙСТЕР ВЕТЕРАНА (20/20)! ТЕЛЕПОРТАЦІЯ В ПЕКЛО...",
+		"en": "VETERAN BOSSES CLEARED (2/2)! TELEPORTING TO HELL...",
+		"de": "VETERAN-BOSSE BESIEGT (2/2)! TELEPORT IN DIE HÖLLE...",
+		"uk": "БОСІВ ВЕТЕРАНА ЗДОЛАНО (2/2)! ТЕЛЕПОРТАЦІЯ В ПЕКЛО...",
 	},
 	# --- Halloween Trophy Room, Goblin Cutscene & Goblin Lair (M5.2B) ---
 	"hw_title": {
@@ -369,9 +444,9 @@ const STRINGS: Dictionary = {
 		"uk": "ЛІГВО ГОБЛІНА: ПЕРЕМОГТИ ЛОРДА ГОБЛІНА",
 	},
 	"win_goblin_boss": {
-		"en": "GOBLIN LORD DEFEATED! MINIGUN UNLOCKED IN ARSENAL!",
-		"de": "GOBLIN-LORD BESIEGT! MINIGUN IM ARSENAL FREIGESCHALTET!",
-		"uk": "ЛОРДА ГОБЛІНА ПЕРЕМОЖЕНО! МІНІГАН ВІДКРИТО В АРСЕНАЛІ!",
+		"en": "GOBLIN LORD DEFEATED! MINIGUN & HORSEMAN ARENA UNLOCKED!",
+		"de": "GOBLIN-LORD BESIEGT! MINIGUN & REITER-ARENA FREI!",
+		"uk": "ЛОРДА ГОБЛІНА ПЕРЕМОЖЕНО! ВІДКРИТО МІНІГАН І ВЕРШНИКА!",
 	},
 	"goblin_warn_burst": {
 		"en": "[!] STOLEN MINIGUN BURST — DODGE!",
@@ -400,9 +475,9 @@ const STRINGS: Dictionary = {
 		"uk": "ГЕЛЛОВІН-ЗАЛА — ВЕРШНИК БЕЗ ГОЛОВИ",
 	},
 	"horseman_arena_hint": {
-		"en": "HEADLESS HORSEMAN: Jump over fiery hoof shockwaves & pumpkins — punish his stagger with Minigun Mk.III!",
-		"de": "KOPFLOSER REITER: Spring über Huf-Schockwellen & Kürbisse — nutze seine Pause mit Minigun Mk.III!",
-		"uk": "ВЕРШНИК БЕЗ ГОЛОВИ: Перестрибуй вогняні хвилі копит і гарбузи — розстрілюй у вікні перепочинку!",
+		"en": "HEADLESS HORSEMAN: Jump over fiery hoof shockwaves & pumpkins — punish his stagger!",
+		"de": "KOPFLOSER REITER: Spring über Huf-Schockwellen & Kürbisse — nutze seine Pause!",
+		"uk": "ВЕРШНИК БЕЗ ГОЛОВИ: Перестрибуй вогняні хвилі копит і гарбузи — бий у вікні перепочинку!",
 	},
 	"boss_horseman_name": {
 		"en": "HEADLESS HORSEMAN",
