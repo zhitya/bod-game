@@ -59,6 +59,7 @@
 - [x] **Повний аудіо-пакет (`assets/audio/`):** 66 SFX (герой, 5 видів зброї, рикошет броні vs крит, 9 ворогів, 2 боси, Напарник, Мама, UI, ретро-голоси катсцени) + 7 безшовних 16-bit Dark Synthwave/Industrial музичних треків + 2 ембієнти.
 - [x] **Слайдери гучності** у Головному меню та в Паузі `[ESC]` із збереженням у `save_bod.json`.
 - [x] **Перевірено в Godot 4.8 (`0` помилок, 40/40 аудіо-перевірок)** і перезібрано автономний Windows-білд `build/windows/B.O.D.exe` (`~101.7 МБ`, QOA-стиснення).
+- [x] **Публікація онлайн (GitHub + GitHub Pages + Releases `v1.0`):** відкритий репозиторій `https://github.com/zhitya/bod-game` (подвійна ліцензія `MIT` + `CC BY-NC-ND 4.0`), браузерна гра Single-Threaded HTML5/WebAssembly на `https://zhitya.github.io/bod-game/` з `IndexedDB`-збереженням та Windows-реліз `B.O.D.exe` у `Releases v1.0`.
 
 ---
 
