@@ -1,0 +1,44 @@
+# Dual License — B.O.D. (Bads Own Dimension)
+
+Copyright (c) 2026 Sergii Zh (@zhitya)
+
+This project uses a **Dual License** separating source code from game art, audio, levels, and brand assets:
+
+---
+
+## 1. Source Code (`scripts/`, `*.gd`, `*.bat`) — MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated source code files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+## 2. Game Art, Audio, Levels, Story & Brand (`assets/`, `scenes/`, `resources/`, `docs/`, `icon.png`, and the title "B.O.D. — Bads Own Dimension") — CC BY-NC-ND 4.0
+
+All pixel-art sprites, tilesets, backgrounds, audio effects, synthesized music tracks, level designs, characters, story dialogue, and documentation in this repository are licensed under the **Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International License (CC BY-NC-ND 4.0)**.
+
+You are free to:
+- **Play** the game freely online or via official releases.
+- **Share** — copy and redistribute the unmodified game in any medium or format with attribution to the author.
+
+Under the following terms:
+- **Attribution** — You must give appropriate credit to Sergii Zh (`https://github.com/zhitya/bod-game`).
+- **NonCommercial** — You may not use the game assets or compiled game for commercial purposes without explicit written permission.
+- **NoDerivatives** — You may not redistribute modified versions of the game art, audio, or playable build without explicit permission.
+
+Full license text: https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode

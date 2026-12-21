@@ -1,0 +1,60 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/boss_inter_virus.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/boss_inter_virus.png" id="2_tex"]
+
+[sub_resource type="CircleShape2D" id="Circle_Body"]
+radius = 28.0
+
+[sub_resource type="CircleShape2D" id="Circle_Core"]
+radius = 12.0
+
+[sub_resource type="CapsuleShape2D" id="Capsule_Armor"]
+radius = 14.0
+height = 58.0
+
+[sub_resource type="CircleShape2D" id="Circle_Contact"]
+radius = 26.0
+
+[node name="BossInterVirus" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_script")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_tex")
+hframes = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Circle_Body")
+
+[node name="UpperCoreHurtbox" type="Area2D" parent="."]
+position = Vector2(-10, -14)
+collision_layer = 4
+collision_mask = 8
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="UpperCoreHurtbox"]
+shape = SubResource("Circle_Core")
+
+[node name="LowerCoreHurtbox" type="Area2D" parent="."]
+position = Vector2(-10, 14)
+collision_layer = 4
+collision_mask = 8
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LowerCoreHurtbox"]
+shape = SubResource("Circle_Core")
+
+[node name="ArmorHurtbox" type="Area2D" parent="."]
+position = Vector2(18, 0)
+collision_layer = 4
+collision_mask = 8
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ArmorHurtbox"]
+shape = SubResource("Capsule_Armor")
+
+[node name="ContactHitbox" type="Area2D" parent="."]
+collision_layer = 4
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactHitbox"]
+shape = SubResource("Circle_Contact")

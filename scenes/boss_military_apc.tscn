@@ -1,0 +1,65 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/boss_military_apc.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/boss_military_apc.png" id="2_tex"]
+
+[sub_resource type="RectangleShape2D" id="Rect_Body"]
+size = Vector2(104, 42)
+
+[sub_resource type="RectangleShape2D" id="Rect_HullArmor"]
+size = Vector2(108, 36)
+
+[sub_resource type="RectangleShape2D" id="Rect_TurretWeak"]
+size = Vector2(48, 22)
+
+[sub_resource type="RectangleShape2D" id="Rect_Contact"]
+size = Vector2(100, 34)
+
+[node name="BossMilitaryAPC" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_script")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -32)
+texture = ExtResource("2_tex")
+hframes = 5
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -21)
+shape = SubResource("Rect_Body")
+
+[node name="ArmorHullHurtbox" type="Area2D" parent="."]
+position = Vector2(0, -20)
+collision_layer = 4
+collision_mask = 8
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ArmorHullHurtbox"]
+shape = SubResource("Rect_HullArmor")
+
+[node name="TurretWeakspotHurtbox" type="Area2D" parent="."]
+position = Vector2(-2, -48)
+collision_layer = 4
+collision_mask = 8
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TurretWeakspotHurtbox"]
+shape = SubResource("Rect_TurretWeak")
+
+[node name="ContactHitbox" type="Area2D" parent="."]
+position = Vector2(0, -18)
+collision_layer = 4
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactHitbox"]
+shape = SubResource("Rect_Contact")
+
+[node name="TurretMuzzle" type="Marker2D" parent="."]
+position = Vector2(-44, -48)
+
+[node name="TroopHatch" type="Marker2D" parent="."]
+position = Vector2(56, -12)
+
+[node name="WarnLine" type="Line2D" parent="."]
+visible = false
+width = 2.0
+default_color = Color(1, 0.52, 0.16, 0.78)

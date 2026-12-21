@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="LevelMoodData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_mood_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+mood_name = "Останній кордон (Багряна ніч)"
+sky_tint = Color(0.96, 0.68, 0.74, 1)
+far_tint = Color(0.9, 0.68, 0.76, 1)
+mid_tint = Color(0.86, 0.7, 0.78, 1)
+world_tint = Color(0.94, 0.86, 0.9, 1)
+spore_amount = 58
+spore_color = Color(0.9, 0.52, 0.68, 0.46)

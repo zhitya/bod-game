@@ -1,0 +1,418 @@
+[gd_scene load_steps=27 format=3]
+
+[ext_resource type="Script" path="res://scripts/level.gd" id="1_level"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bg_nature_sky.png" id="2_sky"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bg_nature_far.png" id="3_far"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bg_nature_mid.png" id="4_mid"]
+[ext_resource type="TileSet" path="res://resources/tiles_infected_nature.tres" id="5_tileset"]
+[ext_resource type="Texture2D" path="res://assets/sprites/prop_dead_tree.png" id="6_tree"]
+[ext_resource type="Texture2D" path="res://assets/sprites/prop_skull_mutated.png" id="7_skull"]
+[ext_resource type="Texture2D" path="res://assets/sprites/prop_ribcage.png" id="8_rib"]
+[ext_resource type="Texture2D" path="res://assets/sprites/prop_spore_cluster.png" id="9_spore"]
+[ext_resource type="Texture2D" path="res://assets/sprites/prop_exit_beacon.png" id="10_beacon"]
+[ext_resource type="Script" path="res://scripts/exit_zone.gd" id="11_exit"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="12_player"]
+[ext_resource type="PackedScene" path="res://scenes/enemy_virus.tscn" id="13_virus"]
+[ext_resource type="Script" path="res://scripts/hud.gd" id="14_hud"]
+[ext_resource type="Texture2D" path="res://assets/sprites/reticle.png" id="15_reticle"]
+[ext_resource type="PackedScene" path="res://scenes/enemy_virus2.tscn" id="16_virus2"]
+[ext_resource type="PackedScene" path="res://scenes/enemy_proto_rat.tscn" id="17_rat"]
+[ext_resource type="PackedScene" path="res://scenes/enemy_wulf_infected.tscn" id="18_wulf"]
+[ext_resource type="Resource" path="res://resources/moods/mood_07_ravine.tres" id="19_mood"]
+[ext_resource type="PackedScene" path="res://scenes/ambient/ambient_bird.tscn" id="20_bird"]
+[ext_resource type="PackedScene" path="res://scenes/ambient/corpse_flies.tscn" id="21_flies"]
+[ext_resource type="PackedScene" path="res://scenes/ambient/hanging_spider.tscn" id="22_spider"]
+[ext_resource type="PackedScene" path="res://scenes/ambient/pulsing_cocoon.tscn" id="23_cocoon"]
+[ext_resource type="PackedScene" path="res://scenes/boss_inter_virus.tscn" id="24_boss1"]
+
+[sub_resource type="RectangleShape2D" id="Rect_KillZone"]
+size = Vector2(2240, 48)
+
+[sub_resource type="RectangleShape2D" id="Rect_ExitZone"]
+size = Vector2(22, 36)
+
+[node name="Level07" type="Node2D"]
+script = ExtResource("1_level")
+level_index = 7
+level_title = "СЕКТОР 7 — ГНИЛІ УРВИЩА"
+objective_type = 0
+level_bounds = Rect2(0, 0, 1840, 360)
+completion_coin_bonus = 50
+mood = ExtResource("19_mood")
+
+[node name="ParallaxBackground" type="Node2D" parent="."]
+z_index = -10
+
+[node name="SkyLayer" type="Parallax2D" parent="ParallaxBackground"]
+scroll_scale = Vector2(0.05, 0)
+repeat_size = Vector2(640, 0)
+repeat_times = 4
+
+[node name="Sprite2D" type="Sprite2D" parent="ParallaxBackground/SkyLayer"]
+texture = ExtResource("2_sky")
+centered = false
+
+[node name="FarLayer" type="Parallax2D" parent="ParallaxBackground"]
+scroll_scale = Vector2(0.2, 0)
+repeat_size = Vector2(640, 0)
+repeat_times = 4
+
+[node name="Sprite2D" type="Sprite2D" parent="ParallaxBackground/FarLayer"]
+texture = ExtResource("3_far")
+centered = false
+
+[node name="MidLayer" type="Parallax2D" parent="ParallaxBackground"]
+scroll_scale = Vector2(0.5, 0)
+repeat_size = Vector2(640, 0)
+repeat_times = 4
+
+[node name="Sprite2D" type="Sprite2D" parent="ParallaxBackground/MidLayer"]
+texture = ExtResource("4_mid")
+centered = false
+
+[node name="AmbientSpores" type="CPUParticles2D" parent="."]
+z_index = -2
+position = Vector2(920, 160)
+amount = 48
+lifetime = 6.0
+preprocess = 4.0
+emission_shape = 3
+emission_rect_extents = Vector2(920, 150)
+direction = Vector2(-1, 0.25)
+spread = 35.0
+gravity = Vector2(0, 2)
+initial_velocity_min = 6.0
+initial_velocity_max = 16.0
+color = Color(0.68, 0.56, 0.76, 0.45)
+
+[node name="World" type="Node2D" parent="."]
+
+[node name="Terrain" type="TileMapLayer" parent="World"]
+tile_map_data = PackedByteArray(0, 0, 0, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 20, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 3, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 3, 0, 22, 0, 0, 0, 1, 0, 1, 0, 0, 0, 4, 0, 20, 0, 0, 0, 1, 0, 0, 0, 0, 0, 4, 0, 21, 0, 0, 0, 1, 0, 1, 0, 0, 0, 4, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 5, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 5, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 6, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 6, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 7, 0, 20, 0, 0, 0, 1, 0, 0, 0, 0, 0, 7, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 7, 0, 22, 0, 0, 0, 1, 0, 1, 0, 0, 0, 8, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 21, 0, 0, 0, 1, 0, 1, 0, 0, 0, 8, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 9, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 9, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 10, 0, 20, 0, 0, 0, 1, 0, 0, 0, 0, 0, 10, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 10, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 11, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 11, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 11, 0, 22, 0, 0, 0, 1, 0, 1, 0, 0, 0, 12, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 0, 21, 0, 0, 0, 1, 0, 1, 0, 0, 0, 12, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 13, 0, 20, 0, 0, 0, 1, 0, 0, 0, 0, 0, 13, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 13, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 14, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 14, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 14, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 15, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 15, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 15, 0, 22, 0, 0, 0, 1, 0, 1, 0, 0, 0, 16, 0, 20, 0, 0, 0, 1, 0, 0, 0, 0, 0, 16, 0, 21, 0, 0, 0, 1, 0, 1, 0, 0, 0, 16, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 17, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 17, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 17, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 18, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 18, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 18, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 19, 0, 20, 0, 0, 0, 1, 0, 0, 0, 0, 0, 19, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 19, 0, 22, 0, 0, 0, 1, 0, 1, 0, 0, 0, 20, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20, 0, 21, 0, 0, 0, 1, 0, 1, 0, 0, 0, 20, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 21, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 21, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 22, 0, 20, 0, 0, 0, 1, 0, 0, 0, 0, 0, 22, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 22, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 23, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 23, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 23, 0, 22, 0, 0, 0, 1, 0, 1, 0, 0, 0, 24, 0, 20, 0, 0, 0, 3, 0, 0, 0, 0, 0, 24, 0, 21, 0, 0, 0, 3, 0, 1, 0, 0, 0, 24, 0, 22, 0, 0, 0, 3, 0, 1, 0, 0, 0, 28, 0, 20, 0, 0, 0, 2, 0, 0, 0, 0, 0, 28, 0, 21, 0, 0, 0, 2, 0, 1, 0, 0, 0, 28, 0, 22, 0, 0, 0, 2, 0, 1, 0, 0, 0, 29, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 29, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 29, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 30, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 30, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 30, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 31, 0, 20, 0, 0, 0, 1, 0, 0, 0, 0, 0, 31, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 31, 0, 22, 0, 0, 0, 1, 0, 1, 0, 0, 0, 32, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 0, 21, 0, 0, 0, 1, 0, 1, 0, 0, 0, 32, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 33, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 33, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 33, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 34, 0, 20, 0, 0, 0, 1, 0, 0, 0, 0, 0, 34, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 34, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 35, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 35, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 35, 0, 22, 0, 0, 0, 1, 0, 1, 0, 0, 0, 36, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 36, 0, 21, 0, 0, 0, 1, 0, 1, 0, 0, 0, 36, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 37, 0, 20, 0, 0, 0, 1, 0, 0, 0, 0, 0, 37, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 37, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 38, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 38, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 38, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 39, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 39, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 39, 0, 22, 0, 0, 0, 1, 0, 1, 0, 0, 0, 40, 0, 20, 0, 0, 0, 1, 0, 0, 0, 0, 0, 40, 0, 21, 0, 0, 0, 1, 0, 1, 0, 0, 0, 40, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 41, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 41, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 41, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 42, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 42, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 42, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 43, 0, 20, 0, 0, 0, 1, 0, 0, 0, 0, 0, 43, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 43, 0, 22, 0, 0, 0, 1, 0, 1, 0, 0, 0, 44, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 44, 0, 21, 0, 0, 0, 1, 0, 1, 0, 0, 0, 44, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 45, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 45, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 45, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 46, 0, 20, 0, 0, 0, 1, 0, 0, 0, 0, 0, 46, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 46, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 47, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 47, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 47, 0, 22, 0, 0, 0, 1, 0, 1, 0, 0, 0, 48, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 48, 0, 21, 0, 0, 0, 1, 0, 1, 0, 0, 0, 48, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 49, 0, 20, 0, 0, 0, 1, 0, 0, 0, 0, 0, 49, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 49, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 50, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 50, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 50, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 51, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 51, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 51, 0, 22, 0, 0, 0, 1, 0, 1, 0, 0, 0, 52, 0, 20, 0, 0, 0, 1, 0, 0, 0, 0, 0, 52, 0, 21, 0, 0, 0, 1, 0, 1, 0, 0, 0, 52, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 53, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 53, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 53, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 54, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 54, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 54, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 55, 0, 20, 0, 0, 0, 1, 0, 0, 0, 0, 0, 55, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 55, 0, 22, 0, 0, 0, 1, 0, 1, 0, 0, 0, 56, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 56, 0, 21, 0, 0, 0, 1, 0, 1, 0, 0, 0, 56, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 57, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 57, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 57, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 58, 0, 20, 0, 0, 0, 3, 0, 0, 0, 0, 0, 58, 0, 21, 0, 0, 0, 3, 0, 1, 0, 0, 0, 58, 0, 22, 0, 0, 0, 3, 0, 1, 0, 0, 0, 63, 0, 20, 0, 0, 0, 2, 0, 0, 0, 0, 0, 63, 0, 21, 0, 0, 0, 2, 0, 1, 0, 0, 0, 63, 0, 22, 0, 0, 0, 2, 0, 1, 0, 0, 0, 64, 0, 20, 0, 0, 0, 1, 0, 0, 0, 0, 0, 64, 0, 21, 0, 0, 0, 1, 0, 1, 0, 0, 0, 64, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 65, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 65, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 65, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 66, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 66, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 66, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 67, 0, 20, 0, 0, 0, 1, 0, 0, 0, 0, 0, 67, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 67, 0, 22, 0, 0, 0, 1, 0, 1, 0, 0, 0, 68, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 68, 0, 21, 0, 0, 0, 1, 0, 1, 0, 0, 0, 68, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 69, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 69, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 69, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 70, 0, 20, 0, 0, 0, 1, 0, 0, 0, 0, 0, 70, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 70, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 71, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 71, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 71, 0, 22, 0, 0, 0, 1, 0, 1, 0, 0, 0, 72, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 72, 0, 21, 0, 0, 0, 1, 0, 1, 0, 0, 0, 72, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 73, 0, 20, 0, 0, 0, 1, 0, 0, 0, 0, 0, 73, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 73, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 74, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 74, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 74, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 75, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 75, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 75, 0, 22, 0, 0, 0, 1, 0, 1, 0, 0, 0, 76, 0, 20, 0, 0, 0, 1, 0, 0, 0, 0, 0, 76, 0, 21, 0, 0, 0, 1, 0, 1, 0, 0, 0, 76, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 77, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 77, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 77, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 78, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 78, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 78, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 79, 0, 20, 0, 0, 0, 1, 0, 0, 0, 0, 0, 79, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 79, 0, 22, 0, 0, 0, 1, 0, 1, 0, 0, 0, 80, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 80, 0, 21, 0, 0, 0, 1, 0, 1, 0, 0, 0, 80, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 81, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 81, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 81, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 82, 0, 20, 0, 0, 0, 1, 0, 0, 0, 0, 0, 82, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 82, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 83, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 83, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 83, 0, 22, 0, 0, 0, 1, 0, 1, 0, 0, 0, 84, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 84, 0, 21, 0, 0, 0, 1, 0, 1, 0, 0, 0, 84, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 85, 0, 20, 0, 0, 0, 1, 0, 0, 0, 0, 0, 85, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 85, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 86, 0, 20, 0, 0, 0, 3, 0, 0, 0, 0, 0, 86, 0, 21, 0, 0, 0, 3, 0, 1, 0, 0, 0, 86, 0, 22, 0, 0, 0, 3, 0, 1, 0, 0, 0, 90, 0, 20, 0, 0, 0, 2, 0, 0, 0, 0, 0, 90, 0, 21, 0, 0, 0, 2, 0, 1, 0, 0, 0, 90, 0, 22, 0, 0, 0, 2, 0, 1, 0, 0, 0, 91, 0, 20, 0, 0, 0, 1, 0, 0, 0, 0, 0, 91, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 91, 0, 22, 0, 0, 0, 1, 0, 1, 0, 0, 0, 92, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 92, 0, 21, 0, 0, 0, 1, 0, 1, 0, 0, 0, 92, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 93, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 93, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 93, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 94, 0, 20, 0, 0, 0, 1, 0, 0, 0, 0, 0, 94, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 94, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 95, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 95, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 95, 0, 22, 0, 0, 0, 1, 0, 1, 0, 0, 0, 96, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 96, 0, 21, 0, 0, 0, 1, 0, 1, 0, 0, 0, 96, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 97, 0, 20, 0, 0, 0, 1, 0, 0, 0, 0, 0, 97, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 97, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 98, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 98, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 98, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 99, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 99, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 99, 0, 22, 0, 0, 0, 1, 0, 1, 0, 0, 0, 100, 0, 20, 0, 0, 0, 1, 0, 0, 0, 0, 0, 100, 0, 21, 0, 0, 0, 1, 0, 1, 0, 0, 0, 100, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 101, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 101, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 101, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 102, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 102, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 102, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 103, 0, 20, 0, 0, 0, 1, 0, 0, 0, 0, 0, 103, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 103, 0, 22, 0, 0, 0, 1, 0, 1, 0, 0, 0, 104, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 104, 0, 21, 0, 0, 0, 1, 0, 1, 0, 0, 0, 104, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 105, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 105, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 105, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 106, 0, 20, 0, 0, 0, 1, 0, 0, 0, 0, 0, 106, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 106, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 107, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 107, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 107, 0, 22, 0, 0, 0, 1, 0, 1, 0, 0, 0, 108, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 108, 0, 21, 0, 0, 0, 1, 0, 1, 0, 0, 0, 108, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 109, 0, 20, 0, 0, 0, 1, 0, 0, 0, 0, 0, 109, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 109, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 110, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 110, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 110, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 111, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 111, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 111, 0, 22, 0, 0, 0, 1, 0, 1, 0, 0, 0, 112, 0, 20, 0, 0, 0, 1, 0, 0, 0, 0, 0, 112, 0, 21, 0, 0, 0, 1, 0, 1, 0, 0, 0, 112, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 113, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 113, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 113, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 114, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 114, 0, 21, 0, 0, 0, 0, 0, 1, 0, 0, 0, 114, 0, 22, 0, 0, 0, 0, 0, 1, 0, 0, 0, 9, 0, 18, 0, 0, 0, 0, 0, 2, 0, 0, 0, 10, 0, 18, 0, 0, 0, 1, 0, 2, 0, 0, 0, 11, 0, 18, 0, 0, 0, 1, 0, 2, 0, 0, 0, 12, 0, 18, 0, 0, 0, 1, 0, 2, 0, 0, 0, 13, 0, 18, 0, 0, 0, 1, 0, 2, 0, 0, 0, 14, 0, 18, 0, 0, 0, 1, 0, 2, 0, 0, 0, 15, 0, 18, 0, 0, 0, 2, 0, 2, 0, 0, 0, 17, 0, 15, 0, 0, 0, 3, 0, 2, 0, 0, 0, 18, 0, 15, 0, 0, 0, 3, 0, 2, 0, 0, 0, 19, 0, 15, 0, 0, 0, 3, 0, 2, 0, 0, 0, 20, 0, 15, 0, 0, 0, 3, 0, 2, 0, 0, 0, 21, 0, 15, 0, 0, 0, 3, 0, 2, 0, 0, 0, 22, 0, 15, 0, 0, 0, 3, 0, 2, 0, 0, 0, 32, 0, 18, 0, 0, 0, 0, 0, 2, 0, 0, 0, 33, 0, 18, 0, 0, 0, 1, 0, 2, 0, 0, 0, 34, 0, 18, 0, 0, 0, 1, 0, 2, 0, 0, 0, 35, 0, 18, 0, 0, 0, 1, 0, 2, 0, 0, 0, 36, 0, 18, 0, 0, 0, 1, 0, 2, 0, 0, 0, 37, 0, 18, 0, 0, 0, 1, 0, 2, 0, 0, 0, 38, 0, 18, 0, 0, 0, 2, 0, 2, 0, 0, 0, 42, 0, 15, 0, 0, 0, 3, 0, 2, 0, 0, 0, 43, 0, 15, 0, 0, 0, 3, 0, 2, 0, 0, 0, 44, 0, 15, 0, 0, 0, 3, 0, 2, 0, 0, 0, 45, 0, 15, 0, 0, 0, 3, 0, 2, 0, 0, 0, 46, 0, 15, 0, 0, 0, 3, 0, 2, 0, 0, 0, 47, 0, 15, 0, 0, 0, 3, 0, 2, 0, 0, 0, 48, 0, 15, 0, 0, 0, 3, 0, 2, 0, 0, 0, 51, 0, 13, 0, 0, 0, 3, 0, 2, 0, 0, 0, 52, 0, 13, 0, 0, 0, 3, 0, 2, 0, 0, 0, 53, 0, 13, 0, 0, 0, 3, 0, 2, 0, 0, 0, 54, 0, 13, 0, 0, 0, 3, 0, 2, 0, 0, 0, 55, 0, 13, 0, 0, 0, 3, 0, 2, 0, 0, 0, 56, 0, 13, 0, 0, 0, 3, 0, 2, 0, 0, 0, 60, 0, 18, 0, 0, 0, 3, 0, 2, 0, 0, 0, 61, 0, 18, 0, 0, 0, 3, 0, 2, 0, 0, 0, 68, 0, 18, 0, 0, 0, 0, 0, 2, 0, 0, 0, 69, 0, 18, 0, 0, 0, 1, 0, 2, 0, 0, 0, 70, 0, 18, 0, 0, 0, 1, 0, 2, 0, 0, 0, 71, 0, 18, 0, 0, 0, 1, 0, 2, 0, 0, 0, 72, 0, 18, 0, 0, 0, 1, 0, 2, 0, 0, 0, 73, 0, 18, 0, 0, 0, 1, 0, 2, 0, 0, 0, 74, 0, 18, 0, 0, 0, 1, 0, 2, 0, 0, 0, 75, 0, 18, 0, 0, 0, 2, 0, 2, 0, 0, 0, 78, 0, 15, 0, 0, 0, 3, 0, 2, 0, 0, 0, 79, 0, 15, 0, 0, 0, 3, 0, 2, 0, 0, 0, 80, 0, 15, 0, 0, 0, 3, 0, 2, 0, 0, 0, 81, 0, 15, 0, 0, 0, 3, 0, 2, 0, 0, 0, 82, 0, 15, 0, 0, 0, 3, 0, 2, 0, 0, 0, 83, 0, 15, 0, 0, 0, 3, 0, 2, 0, 0, 0, 87, 0, 19, 0, 0, 0, 3, 0, 2, 0, 0, 0, 88, 0, 19, 0, 0, 0, 3, 0, 2, 0, 0, 0, 94, 0, 18, 0, 0, 0, 0, 0, 2, 0, 0, 0, 95, 0, 18, 0, 0, 0, 1, 0, 2, 0, 0, 0, 96, 0, 18, 0, 0, 0, 1, 0, 2, 0, 0, 0, 97, 0, 18, 0, 0, 0, 1, 0, 2, 0, 0, 0, 98, 0, 18, 0, 0, 0, 1, 0, 2, 0, 0, 0, 99, 0, 18, 0, 0, 0, 1, 0, 2, 0, 0, 0, 100, 0, 18, 0, 0, 0, 2, 0, 2, 0, 0, 0, 102, 0, 16, 0, 0, 0, 3, 0, 2, 0, 0, 0, 103, 0, 16, 0, 0, 0, 3, 0, 2, 0, 0, 0, 104, 0, 16, 0, 0, 0, 3, 0, 2, 0, 0, 0, 105, 0, 16, 0, 0, 0, 3, 0, 2, 0, 0, 0, 106, 0, 16, 0, 0, 0, 3, 0, 2, 0, 0, 0, 107, 0, 16, 0, 0, 0, 3, 0, 2, 0, 0, 0)
+tile_set = ExtResource("5_tileset")
+
+[node name="PropsBG" type="Node2D" parent="World"]
+z_index = -1
+
+[node name="Prop0" type="Sprite2D" parent="World/PropsBG"]
+position = Vector2(46, 304)
+texture = ExtResource("6_tree")
+[node name="Prop1" type="Sprite2D" parent="World/PropsBG"]
+position = Vector2(240, 312)
+texture = ExtResource("8_rib")
+[node name="Prop2" type="Sprite2D" parent="World/PropsBG"]
+position = Vector2(520, 312)
+texture = ExtResource("7_skull")
+[node name="Prop3" type="Sprite2D" parent="World/PropsBG"]
+position = Vector2(760, 304)
+texture = ExtResource("6_tree")
+[node name="Prop4" type="Sprite2D" parent="World/PropsBG"]
+position = Vector2(1080, 312)
+texture = ExtResource("8_rib")
+[node name="Prop5" type="Sprite2D" parent="World/PropsBG"]
+position = Vector2(1320, 312)
+texture = ExtResource("7_skull")
+[node name="Prop6" type="Sprite2D" parent="World/PropsBG"]
+position = Vector2(1560, 304)
+texture = ExtResource("6_tree")
+[node name="Prop7" type="Sprite2D" parent="World/PropsBG"]
+position = Vector2(1690, 312)
+texture = ExtResource("9_spore")
+
+[node name="AmbientLife" type="Node2D" parent="World"]
+
+[node name="Bird0" parent="World/AmbientLife" instance=ExtResource("20_bird")]
+position = Vector2(190, 62)
+fly_speed = 28.0
+wrap_width = 1840.0
+[node name="Bird1" parent="World/AmbientLife" instance=ExtResource("20_bird")]
+position = Vector2(640, 86)
+fly_speed = -22.0
+wrap_width = 1840.0
+[node name="Bird2" parent="World/AmbientLife" instance=ExtResource("20_bird")]
+position = Vector2(1160, 54)
+fly_speed = 30.0
+wrap_width = 1840.0
+[node name="Bird3" parent="World/AmbientLife" instance=ExtResource("20_bird")]
+position = Vector2(1620, 78)
+fly_speed = -24.0
+wrap_width = 1840.0
+[node name="Flies4" parent="World/AmbientLife" instance=ExtResource("21_flies")]
+position = Vector2(240, 306)
+[node name="Flies5" parent="World/AmbientLife" instance=ExtResource("21_flies")]
+position = Vector2(1080, 306)
+[node name="Flies6" parent="World/AmbientLife" instance=ExtResource("21_flies")]
+position = Vector2(1320, 306)
+[node name="Spider7" parent="World/AmbientLife" instance=ExtResource("22_spider")]
+position = Vector2(310, 250)
+drop_distance = 36.0
+[node name="Spider8" parent="World/AmbientLife" instance=ExtResource("22_spider")]
+position = Vector2(720, 250)
+drop_distance = 40.0
+[node name="Spider9" parent="World/AmbientLife" instance=ExtResource("22_spider")]
+position = Vector2(1290, 250)
+drop_distance = 36.0
+[node name="Spider10" parent="World/AmbientLife" instance=ExtResource("22_spider")]
+position = Vector2(1680, 266)
+drop_distance = 28.0
+[node name="Cocoon11" parent="World/AmbientLife" instance=ExtResource("23_cocoon")]
+position = Vector2(58, 282)
+[node name="Cocoon12" parent="World/AmbientLife" instance=ExtResource("23_cocoon")]
+position = Vector2(774, 282)
+[node name="Cocoon13" parent="World/AmbientLife" instance=ExtResource("23_cocoon")]
+position = Vector2(1572, 282)
+
+[node name="SpawnPoint" type="Marker2D" parent="World"]
+position = Vector2(64, 312)
+
+[node name="KillZone" type="Area2D" parent="World"]
+position = Vector2(920, 405)
+collision_layer = 0
+collision_mask = 6
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/KillZone"]
+shape = SubResource("Rect_KillZone")
+
+[node name="ExitZone" type="Area2D" parent="World"]
+position = Vector2(1770, 304)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("11_exit")
+
+[node name="Sprite2D" type="Sprite2D" parent="World/ExitZone"]
+texture = ExtResource("10_beacon")
+hframes = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/ExitZone"]
+shape = SubResource("Rect_ExitZone")
+
+[node name="Entities" type="Node2D" parent="."]
+
+[node name="Player" parent="Entities" instance=ExtResource("12_player")]
+position = Vector2(64, 312)
+
+[node name="Enemies" type="Node2D" parent="Entities"]
+
+[node name="Virus1_0" parent="Entities/Enemies" instance=ExtResource("13_virus")]
+position = Vector2(300, 224)
+[node name="Virus2_1" parent="Entities/Enemies" instance=ExtResource("16_virus2")]
+position = Vector2(520, 198)
+[node name="ProtoRat_2" parent="Entities/Enemies" instance=ExtResource("17_rat")]
+position = Vector2(720, 318)
+[node name="Virus1_3" parent="Entities/Enemies" instance=ExtResource("13_virus")]
+position = Vector2(860, 188)
+[node name="Virus2_4" parent="Entities/Enemies" instance=ExtResource("16_virus2")]
+position = Vector2(1160, 204)
+[node name="Virus1_5" parent="Entities/Enemies" instance=ExtResource("13_virus")]
+position = Vector2(1380, 218)
+[node name="Virus1_6" parent="Entities/Enemies" instance=ExtResource("13_virus")]
+position = Vector2(1620, 206)
+
+[node name="Projectiles" type="Node2D" parent="."]
+
+[node name="Pickups" type="Node2D" parent="."]
+
+[node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("14_hud")
+
+[node name="TopBar" type="HBoxContainer" parent="HUD"]
+offset_left = 10.0
+offset_top = 6.0
+offset_right = 630.0
+offset_bottom = 80.0
+
+[node name="HPContainer" type="VBoxContainer" parent="HUD/TopBar"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="HPLabel" type="Label" parent="HUD/TopBar/HPContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.98, 1, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.11, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 10
+text = "HP 5/5"
+
+[node name="HPBar" type="HBoxContainer" parent="HUD/TopBar/HPContainer"]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="ShieldLabel" type="Label" parent="HUD/TopBar/HPContainer"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.42, 0.96, 1, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.11, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 9
+text = "ЩИТ Lv.1: АКТИВНИЙ"
+
+[node name="CoinLabel" type="Label" parent="HUD/TopBar/HPContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.77, 0.24, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.11, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 10
+text = "КОЇНИ: 0 (+0)"
+
+[node name="WeaponLabel" type="Label" parent="HUD/TopBar/HPContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.94, 1, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.11, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 9
+text = "ЗБРОЯ: UV Carbine Mk.I"
+
+[node name="Spacer" type="Control" parent="HUD/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="RightInfo" type="VBoxContainer" parent="HUD/TopBar"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="SectorLabel" type="Label" parent="HUD/TopBar/RightInfo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.9, 0.86, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.11, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 10
+text = "СЕКТОР 1"
+horizontal_alignment = 2
+
+[node name="ObjectiveLabel" type="Label" parent="HUD/TopBar/RightInfo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.64, 0.23, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.11, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 10
+text = "МЕТА: ДІЙТИ ДО МАЯКА"
+horizontal_alignment = 2
+
+[node name="EnemyLabel" type="Label" parent="HUD/TopBar/RightInfo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.77, 0.39, 0.95, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.11, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 10
+text = "ВОРОГИ: 0/6"
+horizontal_alignment = 2
+
+[node name="DeliveryBanner" type="Label" parent="HUD"]
+visible = false
+offset_left = 10.0
+offset_top = 74.0
+offset_right = 630.0
+offset_bottom = 90.0
+theme_override_colors/font_color = Color(0.42, 0.96, 1, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.11, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 10
+text = "ЛІКИ"
+horizontal_alignment = 1
+
+[node name="ToastLabel" type="Label" parent="HUD"]
+visible = false
+offset_left = 40.0
+offset_top = 94.0
+offset_right = 600.0
+offset_bottom = 114.0
+theme_override_colors/font_color = Color(1, 0.86, 0.35, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.11, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 11
+text = ""
+horizontal_alignment = 1
+
+[node name="BossBarContainer" type="VBoxContainer" parent="HUD"]
+visible = false
+offset_left = 140.0
+offset_top = 312.0
+offset_right = 500.0
+offset_bottom = 338.0
+theme_override_constants/separation = 2
+
+[node name="BossNameLabel" type="Label" parent="HUD/BossBarContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.45, 0.95, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.11, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 10
+text = "INTER VIRUS"
+horizontal_alignment = 1
+
+[node name="BossHPBar" type="ProgressBar" parent="HUD/BossBarContainer"]
+custom_minimum_size = Vector2(360, 10)
+layout_mode = 2
+value = 100.0
+show_percentage = false
+
+[node name="HintLabel" type="Label" parent="HUD"]
+offset_left = 10.0
+offset_top = 342.0
+offset_right = 630.0
+offset_bottom = 357.0
+theme_override_colors/font_color = Color(0.88, 0.9, 0.86, 0.88)
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.11, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 8
+text = "A/D: Біг | Space/W: Стрибок x2 | ЛКМ: Вогонь 360° | 1/2: Зброя | Shift/ПКМ: Джетпак"
+
+[node name="StateOverlay" type="ColorRect" parent="HUD"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.06, 0.05, 0.09, 0.8)
+
+[node name="Center" type="CenterContainer" parent="HUD/StateOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="HUD/StateOverlay/Center"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TitleLabel" type="Label" parent="HUD/StateOverlay/Center/VBox"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.11, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 18
+text = "СЕКТОР ПРОЙДЕНО"
+horizontal_alignment = 1
+
+[node name="DetailsLabel" type="Label" parent="HUD/StateOverlay/Center/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.94, 0.9, 1)
+theme_override_font_sizes/font_size = 11
+text = "Ворогів: 0/0"
+horizontal_alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="HUD/StateOverlay/Center/VBox"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 10
+
+[node name="NextButton" type="Button" parent="HUD/StateOverlay/Center/VBox/Buttons"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Наступний сектор ▶"
+
+[node name="ShopButton" type="Button" parent="HUD/StateOverlay/Center/VBox/Buttons"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "База / Магазин"
+
+[node name="RestartButton" type="Button" parent="HUD/StateOverlay/Center/VBox/Buttons"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Знову [R]"
+
+[node name="Reticle" type="Sprite2D" parent="HUD"]
+z_index = 20
+texture = ExtResource("15_reticle")

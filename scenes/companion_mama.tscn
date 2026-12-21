@@ -1,0 +1,13 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/companion_mama.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/companion_mama.png" id="2_tex"]
+
+[node name="CompanionMama" type="Node2D"]
+z_index = 1
+script = ExtResource("1_script")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -8)
+texture = ExtResource("2_tex")
+hframes = 4

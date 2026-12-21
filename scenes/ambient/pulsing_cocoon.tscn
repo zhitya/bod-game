@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/ambient_cocoon.png" id="1_tex"]
+[ext_resource type="Script" path="res://scripts/ambient_cocoon.gd" id="2_script"]
+
+[node name="PulsingCocoon" type="Sprite2D"]
+z_index = -1
+texture = ExtResource("1_tex")
+hframes = 2
+script = ExtResource("2_script")

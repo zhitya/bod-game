@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="LevelMoodData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_mood_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+mood_name = "Багряний захід"
+sky_tint = Color(1.06, 0.78, 0.82, 1)
+far_tint = Color(0.96, 0.76, 0.84, 1)
+mid_tint = Color(0.9, 0.76, 0.86, 1)
+world_tint = Color(0.98, 0.88, 0.92, 1)
+spore_amount = 66
+spore_color = Color(0.84, 0.54, 0.78, 0.52)

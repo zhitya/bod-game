@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="LevelMoodData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_mood_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+mood_name = "Гнилі урвища"
+sky_tint = Color(0.94, 0.82, 0.72, 1)
+far_tint = Color(0.88, 0.78, 0.72, 1)
+mid_tint = Color(0.82, 0.74, 0.7, 1)
+world_tint = Color(0.94, 0.88, 0.84, 1)
+spore_amount = 68
+spore_color = Color(0.8, 0.68, 0.52, 0.48)

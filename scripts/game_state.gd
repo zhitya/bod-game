@@ -1,0 +1,782 @@
+extends Node
+
+## Global campaign manager (Sectors 1..10 + Secret Level), 3 Difficulty modes (always NORMAL on launch),
+## anti-farm coin economy, shop upgrades (HP, Carbine, Shotgun, Shield, Jetpack, Коломойчик),
+## secret codes (Sguvno, platonluchuyfr), JSON persistence, and local bullet-time scale.
+signal coins_changed(banked: int, run_collected: int)
+signal upgrades_changed
+signal difficulty_changed(new_difficulty: int)
+signal progress_saved(timestamp: String)
+
+enum Difficulty { NORMAL, HARD, VETERAN }
+
+const SAVE_VERSION: int = 2
+const SAVE_PATH: String = "user://save_bod.json"
+const SAVE_BACKUP_PATH: String = "user://save_bod.json.bak"
+const SAVE_TEMP_PATH: String = "user://save_bod.json.tmp"
+const MAIN_MENU_SCENE_PATH: String = "res://scenes/main_menu.tscn"
+const SHOP_SCENE_PATH: String = "res://scenes/shop_screen.tscn"
+const SECRET_LEVEL_PATH: String = "res://scenes/levels/secret_new_year.tscn"
+const CUTSCENE_S16_PATH: String = "res://scenes/cutscene_sector16_house.tscn"
+const SGUVNO_TEX: Texture2D = preload("res://assets/sprites/enemy_sguvno.png")
+const FESTIVE_HAT_TEX: Texture2D = preload("res://assets/sprites/festive_hat_small.png")
+const MINI_XMAS_TREE_TEX: Texture2D = preload("res://assets/sprites/prop_mini_xmas_tree.png")
+const GARLAND_TEX: Texture2D = preload("res://assets/sprites/festive_garland.png")
+
+## Seasonal override for tests: 0 = automatic system date, 1 = force ON, -1 = force OFF
+var force_new_year_override: int = 0
+
+const LEVEL_SCENES: Array[String] = [
+	"res://scenes/main.tscn",
+	"res://scenes/levels/level_02.tscn",
+	"res://scenes/levels/level_03.tscn",
+	"res://scenes/levels/level_04.tscn",
+	"res://scenes/levels/level_05.tscn",
+	"res://scenes/levels/level_06.tscn",
+	"res://scenes/levels/level_07.tscn",
+	"res://scenes/levels/level_08.tscn",
+	"res://scenes/levels/level_09.tscn",
+	"res://scenes/levels/level_10_boss.tscn",
+	"res://scenes/levels/level_11.tscn",
+	"res://scenes/levels/level_12.tscn",
+	"res://scenes/levels/level_13.tscn",
+	"res://scenes/levels/level_14.tscn",
+	"res://scenes/levels/level_15.tscn",
+	"res://scenes/levels/level_16.tscn",
+	"res://scenes/levels/level_17.tscn",
+	"res://scenes/levels/level_18.tscn",
+	"res://scenes/levels/level_19.tscn",
+	"res://scenes/levels/level_20_boss.tscn",
+]
+
+const HP_UPGRADE_COSTS: Array[int] = [150, 300, 500]
+const CARBINE_UPGRADE_COSTS: Array[int] = [220, 400]
+const SHIELD_UPGRADE_COSTS: Array[int] = [300, 600]
+const SHOTGUN_COST: int = 350
+const JETPACK_COST: int = 350
+const KOLOMOYCHYK_COST: int = 67
+
+# Biome 2 («Заражене місто») new weapon & unique upgrades
+const RAIL_RIFLE_COSTS: Array[int] = [550, 700, 950]
+const SLOWMO_UPGRADE_COSTS: Array[int] = [450, 750]
+const DASH_UPGRADE_COSTS: Array[int] = [400, 700]
+const JETPACK_MK2_COST: int = 600
+const MAGNET_UPGRADE_COSTS: Array[int] = [350, 650]
+
+var banked_coins: int = 0
+var run_coins: int = 0
+var enemy_time_scale: float = 1.0
+
+## Always defaults to NORMAL automatically at game launch!
+var difficulty: Difficulty = Difficulty.NORMAL
+
+var current_level_index: int = 1
+var highest_unlocked_level: int = 1
+var completed_levels: Array[int] = []
+var total_kills: int = 0
+var last_saved_at: String = ""
+
+var bonus_max_hp: int = 0
+var carbine_tier: int = 1
+var shotgun_unlocked: bool = false
+var shield_level: int = 0
+var jetpack_unlocked: bool = false
+var equipped_weapon_index: int = 0
+var slowmo_level: int = 0
+
+## Biome 2 upgrades & Story Ally Companion
+var rail_rifle_tier: int = 0
+var dash_level: int = 0
+var jetpack_mk2_unlocked: bool = false
+var magnet_level: int = 0
+var ally_companion_recruited: bool = false
+
+## Secret codes & Easter-egg progression
+var sguvno_mode: bool = false
+var platon_code_active: bool = false
+var secret_friend_helped: bool = false
+var kolomoychyk_unlocked: bool = false
+var kolomoychyk_bought: bool = false
+var mama_companion_active: bool = false
+
+## Persistent Audio Volume settings (0.0..1.0)
+var vol_master: float = 0.85
+var vol_music: float = 0.65
+var vol_sfx: float = 0.85
+var vol_ambience: float = 0.60
+
+
+func _ready() -> void:
+	difficulty = Difficulty.NORMAL
+	load_progress()
+	difficulty = Difficulty.NORMAL
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		if has_save_data():
+			save_progress()
+		get_tree().quit()
+
+
+func has_save_data() -> bool:
+	return FileAccess.file_exists(SAVE_PATH) or FileAccess.file_exists(SAVE_BACKUP_PATH) or not completed_levels.is_empty() or banked_coins > 0 or highest_unlocked_level > 1
+
+
+func is_level_completed(level_idx: int) -> bool:
+	return level_idx in completed_levels
+
+
+func record_enemy_kill() -> void:
+	total_kills += 1
+
+
+func set_equipped_weapon_index(idx: int) -> void:
+	if equipped_weapon_index == idx:
+		return
+	equipped_weapon_index = max(0, idx)
+	save_progress()
+
+
+func get_resume_level() -> int:
+	return clampi(highest_unlocked_level, 1, LEVEL_SCENES.size())
+
+
+func get_hero_stats_dict() -> Dictionary:
+	var weapons: Array[String] = []
+	for w in get_owned_weapons():
+		weapons.append(w.weapon_name)
+	return {
+		"max_hp": 5 + bonus_max_hp,
+		"move_speed_mult": get_sprint_speed_mult(),
+		"shield_level": shield_level,
+		"shield_regen_sec": get_shield_regen_seconds(),
+		"jetpack_unlocked": jetpack_unlocked,
+		"jetpack_mk2_unlocked": jetpack_mk2_unlocked,
+		"jetpack_max_fuel_sec": 10.0 if (jetpack_unlocked and jetpack_mk2_unlocked) else (6.5 if jetpack_unlocked else 0.0),
+		"slowmo_level": slowmo_level,
+		"slowmo_duration_sec": get_slowmo_duration(),
+		"dash_level": dash_level,
+		"dash_cooldown_sec": get_dash_cooldown(),
+		"magnet_level": magnet_level,
+		"magnet_radius_px": get_magnet_radius(),
+		"magnet_coin_mult": get_magnet_coin_mult(),
+		"ally_companion_recruited": ally_companion_recruited,
+		"owned_weapons": weapons,
+	}
+
+
+func get_hero_summary_text() -> String:
+	var parts: Array[String] = []
+	parts.append("HP: %d" % (5 + bonus_max_hp))
+	parts.append("Carbine Mk.%d" % carbine_tier)
+	if shotgun_unlocked:
+		parts.append("Shotgun")
+	if rail_rifle_tier > 0:
+		parts.append("Rail Mk.%d" % rail_rifle_tier)
+	if kolomoychyk_bought:
+		parts.append("Новорічне РПГ")
+	if shield_level > 0:
+		parts.append("Щит Lv.%d" % shield_level)
+	if jetpack_unlocked:
+		parts.append("Джетпак Mk.II" if jetpack_mk2_unlocked else "Джетпак")
+	if slowmo_level > 0:
+		parts.append("Bullet-Time Lv.%d" % slowmo_level)
+	if dash_level > 0:
+		parts.append("Ривок Lv.%d" % dash_level)
+	if magnet_level > 0:
+		parts.append("Магніт Lv.%d" % magnet_level)
+	if ally_companion_recruited:
+		parts.append("Напарник")
+	return " | ".join(parts)
+
+
+func is_new_year_date(month: int, day: int) -> bool:
+	return (month == 12 and day >= 10) or (month == 1 and day <= 5)
+
+
+func is_new_year_season() -> bool:
+	if force_new_year_override > 0:
+		return true
+	if force_new_year_override < 0:
+		return false
+	var dt: Dictionary = Time.get_date_dict_from_system()
+	return is_new_year_date(int(dt.get("month", 1)), int(dt.get("day", 1)))
+
+
+func attach_festive_hat(target: Node2D, offset: Vector2, hat_scale: Vector2 = Vector2.ONE) -> void:
+	if target == null or target.get_node_or_null("FestiveHat") != null:
+		return
+	var hat := Sprite2D.new()
+	hat.name = "FestiveHat"
+	hat.texture = FESTIVE_HAT_TEX
+	hat.position = offset
+	hat.scale = hat_scale
+	hat.z_index = 4
+	target.add_child(hat)
+
+
+func apply_sguvno_if_active(enemy_sprite: Sprite2D, target_scale: Vector2 = Vector2.ONE) -> bool:
+	if not sguvno_mode or enemy_sprite == null:
+		return false
+	enemy_sprite.texture = SGUVNO_TEX
+	enemy_sprite.hframes = 2
+	enemy_sprite.vframes = 1
+	enemy_sprite.frame = 0
+	enemy_sprite.scale = target_scale
+	return true
+
+
+func redeem_code(raw_code: String) -> String:
+	var code: String = raw_code.strip_edges().to_lower()
+	match code:
+		"sguvno":
+			sguvno_mode = not sguvno_mode
+			save_progress()
+			return "Код Sguvno: УВІМКНЕНО!" if sguvno_mode else "Код Sguvno: ВИМКНЕНО"
+		"platonluchuyfr":
+			platon_code_active = true
+			save_progress()
+			return "Секрет активовано! Перевір 1-шу яму на Секторі 9..."
+		"mamamimi":
+			mama_companion_active = not mama_companion_active
+			save_progress()
+			return "Код mamamimi: МАМА В КОМАНДІ! (Тапок раз на 10с)" if mama_companion_active else "Код mamamimi: ВИМКНЕНО"
+		_:
+			return "Невідомий код: '%s'" % raw_code
+
+
+func try_spend_total_coins(cost: int) -> bool:
+	if cost <= 0:
+		return true
+	if banked_coins + run_coins < cost:
+		return false
+	var from_run: int = min(run_coins, cost)
+	run_coins -= from_run
+	var rem: int = cost - from_run
+	banked_coins -= rem
+	save_progress()
+	coins_changed.emit(banked_coins, run_coins)
+	return true
+
+
+func mark_secret_friend_helped() -> void:
+	secret_friend_helped = true
+	save_progress()
+
+
+func buy_kolomoychyk() -> bool:
+	if not kolomoychyk_unlocked or kolomoychyk_bought or not spend_coins(KOLOMOYCHYK_COST):
+		return false
+	kolomoychyk_bought = true
+	save_progress()
+	upgrades_changed.emit()
+	return true
+
+
+func set_difficulty(diff: Difficulty) -> void:
+	difficulty = diff
+	difficulty_changed.emit(int(difficulty))
+
+
+func get_difficulty_name() -> String:
+	match difficulty:
+		Difficulty.HARD: return "Складна"
+		Difficulty.VETERAN: return "Ветеран"
+		_: return "Нормальна"
+
+
+func get_enemy_hp_mult() -> float:
+	match difficulty:
+		Difficulty.HARD: return 1.5
+		Difficulty.VETERAN: return 2.0
+		_: return 1.0
+
+
+func get_player_shot_damage_mult() -> float:
+	return 0.75 if difficulty == Difficulty.VETERAN else 1.0
+
+
+func get_coin_mult() -> float:
+	return 0.5 if difficulty == Difficulty.VETERAN else 1.0
+
+
+func scale_damage_to_player(base_damage: int) -> int:
+	if base_damage <= 0:
+		return 0
+	match difficulty:
+		Difficulty.NORMAL:
+			return base_damage
+		Difficulty.HARD:
+			return 2 if base_damage == 1 else 3
+		Difficulty.VETERAN:
+			return 2 if base_damage == 1 else 4
+	return base_damage
+
+
+func scale_coin_reward(base_coins: int) -> int:
+	if base_coins <= 0:
+		return 0
+	return max(1, int(round(float(base_coins) * get_coin_mult() * get_magnet_coin_mult())))
+
+
+func start_level_run(level_idx: int = -1) -> void:
+	if level_idx >= 1:
+		current_level_index = level_idx
+	run_coins = 0
+	enemy_time_scale = 1.0
+	coins_changed.emit(banked_coins, run_coins)
+
+
+func add_run_coins(amount: int) -> void:
+	if amount <= 0:
+		return
+	run_coins += amount
+	coins_changed.emit(banked_coins, run_coins)
+
+
+func commit_run_coins(level_bonus: int = 0) -> int:
+	var earned: int = run_coins + max(0, level_bonus)
+	banked_coins += earned
+	run_coins = 0
+	if not (current_level_index in completed_levels):
+		completed_levels.append(current_level_index)
+		completed_levels.sort()
+	if current_level_index >= highest_unlocked_level and current_level_index < LEVEL_SCENES.size():
+		highest_unlocked_level = current_level_index + 1
+	# Unlock Коломойчик in Shop once player helped the friend and completed the level!
+	if secret_friend_helped and not kolomoychyk_unlocked:
+		kolomoychyk_unlocked = true
+	save_progress()
+	coins_changed.emit(banked_coins, run_coins)
+	return earned
+
+
+func discard_run_coins() -> void:
+	run_coins = 0
+	coins_changed.emit(banked_coins, run_coins)
+
+
+func spend_coins(cost: int) -> bool:
+	if cost <= 0 or banked_coins < cost:
+		return false
+	banked_coins -= cost
+	coins_changed.emit(banked_coins, run_coins)
+	return true
+
+
+func get_next_hp_cost() -> int:
+	return -1 if bonus_max_hp >= HP_UPGRADE_COSTS.size() else HP_UPGRADE_COSTS[bonus_max_hp]
+
+
+func buy_max_hp_upgrade() -> bool:
+	var cost: int = get_next_hp_cost()
+	if cost < 0 or not spend_coins(cost):
+		return false
+	bonus_max_hp += 1
+	save_progress()
+	upgrades_changed.emit()
+	return true
+
+
+func get_next_carbine_cost() -> int:
+	var idx: int = carbine_tier - 1
+	return -1 if (idx < 0 or idx >= CARBINE_UPGRADE_COSTS.size()) else CARBINE_UPGRADE_COSTS[idx]
+
+
+func buy_carbine_upgrade() -> bool:
+	var cost: int = get_next_carbine_cost()
+	if cost < 0 or not spend_coins(cost):
+		return false
+	carbine_tier += 1
+	save_progress()
+	upgrades_changed.emit()
+	return true
+
+
+func buy_shotgun() -> bool:
+	if shotgun_unlocked or not spend_coins(SHOTGUN_COST):
+		return false
+	shotgun_unlocked = true
+	save_progress()
+	upgrades_changed.emit()
+	return true
+
+
+func get_next_shield_cost() -> int:
+	return -1 if shield_level >= SHIELD_UPGRADE_COSTS.size() else SHIELD_UPGRADE_COSTS[shield_level]
+
+
+func buy_shield_upgrade() -> bool:
+	var cost: int = get_next_shield_cost()
+	if cost < 0 or not spend_coins(cost):
+		return false
+	shield_level += 1
+	save_progress()
+	upgrades_changed.emit()
+	return true
+
+
+func get_shield_regen_seconds() -> float:
+	if shield_level <= 0:
+		return 0.0
+	return 14.0 if shield_level == 1 else 10.0
+
+
+func buy_jetpack() -> bool:
+	if jetpack_unlocked or not spend_coins(JETPACK_COST):
+		return false
+	jetpack_unlocked = true
+	save_progress()
+	upgrades_changed.emit()
+	return true
+
+
+# --- Biome 2 Weapon & Unique Upgrades ---
+func get_next_rail_cost() -> int:
+	return -1 if rail_rifle_tier >= RAIL_RIFLE_COSTS.size() else RAIL_RIFLE_COSTS[rail_rifle_tier]
+
+
+func buy_rail_rifle_upgrade() -> bool:
+	var cost: int = get_next_rail_cost()
+	if cost < 0 or not spend_coins(cost):
+		return false
+	rail_rifle_tier += 1
+	save_progress()
+	upgrades_changed.emit()
+	return true
+
+
+func get_next_slowmo_cost() -> int:
+	return -1 if slowmo_level >= SLOWMO_UPGRADE_COSTS.size() else SLOWMO_UPGRADE_COSTS[slowmo_level]
+
+
+func buy_slowmo_upgrade() -> bool:
+	var cost: int = get_next_slowmo_cost()
+	if cost < 0 or not spend_coins(cost):
+		return false
+	slowmo_level += 1
+	save_progress()
+	upgrades_changed.emit()
+	return true
+
+
+func get_slowmo_duration() -> float:
+	if slowmo_level <= 0:
+		return 0.0
+	return 3.5 if slowmo_level == 1 else 5.0
+
+
+func get_slowmo_cooldown() -> float:
+	if slowmo_level <= 0:
+		return 0.0
+	return 14.0 if slowmo_level == 1 else 10.0
+
+
+func get_next_dash_cost() -> int:
+	return -1 if dash_level >= DASH_UPGRADE_COSTS.size() else DASH_UPGRADE_COSTS[dash_level]
+
+
+func buy_dash_upgrade() -> bool:
+	var cost: int = get_next_dash_cost()
+	if cost < 0 or not spend_coins(cost):
+		return false
+	dash_level += 1
+	save_progress()
+	upgrades_changed.emit()
+	return true
+
+
+func get_sprint_speed_mult() -> float:
+	if dash_level == 1:
+		return 1.18
+	if dash_level >= 2:
+		return 1.30
+	return 1.0
+
+
+func get_dash_cooldown() -> float:
+	if dash_level <= 0:
+		return 0.0
+	return 2.2 if dash_level == 1 else 1.4
+
+
+func buy_jetpack_mk2() -> bool:
+	if not jetpack_unlocked or jetpack_mk2_unlocked or not spend_coins(JETPACK_MK2_COST):
+		return false
+	jetpack_mk2_unlocked = true
+	save_progress()
+	upgrades_changed.emit()
+	return true
+
+
+func get_next_magnet_cost() -> int:
+	return -1 if magnet_level >= MAGNET_UPGRADE_COSTS.size() else MAGNET_UPGRADE_COSTS[magnet_level]
+
+
+func buy_magnet_upgrade() -> bool:
+	var cost: int = get_next_magnet_cost()
+	if cost < 0 or not spend_coins(cost):
+		return false
+	magnet_level += 1
+	save_progress()
+	upgrades_changed.emit()
+	return true
+
+
+func get_magnet_radius() -> float:
+	if magnet_level == 1:
+		return 160.0
+	if magnet_level >= 2:
+		return 240.0
+	return 72.0
+
+
+func get_magnet_coin_mult() -> float:
+	if magnet_level == 1:
+		return 1.25
+	if magnet_level >= 2:
+		return 1.50
+	return 1.0
+
+
+func get_owned_weapons() -> Array[WeaponData]:
+	var list: Array[WeaponData] = []
+	var carbine_path: String = "res://resources/weapons/uv_carbine_lv%d.tres" % clampi(carbine_tier, 1, 3)
+	var carbine := load(carbine_path) as WeaponData
+	if carbine != null:
+		list.append(carbine)
+	if shotgun_unlocked:
+		var sg := load("res://resources/weapons/bio_shotgun_lv1.tres") as WeaponData
+		if sg != null:
+			list.append(sg)
+	if rail_rifle_tier > 0:
+		var rail_path: String = "res://resources/weapons/rail_rifle_lv%d.tres" % clampi(rail_rifle_tier, 1, 3)
+		var rail := load(rail_path) as WeaponData
+		if rail != null:
+			list.append(rail)
+	if kolomoychyk_bought:
+		var rpg := load("res://resources/weapons/festive_rpg.tres") as WeaponData
+		if rpg != null:
+			list.append(rpg)
+	return list
+
+
+func get_level_path(level_idx: int) -> String:
+	var clamped: int = clampi(level_idx, 1, LEVEL_SCENES.size())
+	return LEVEL_SCENES[clamped - 1]
+
+
+func has_next_level() -> bool:
+	return current_level_index < LEVEL_SCENES.size()
+
+
+func go_to_level(level_idx: int) -> void:
+	get_tree().paused = false
+	current_level_index = clampi(level_idx, 1, LEVEL_SCENES.size())
+	get_tree().change_scene_to_file(get_level_path(current_level_index))
+
+
+func set_ally_recruited(val: bool) -> void:
+	ally_companion_recruited = val
+	save_progress()
+
+
+func go_to_sector16_cutscene() -> void:
+	get_tree().change_scene_to_file(CUTSCENE_S16_PATH)
+
+
+func go_to_secret_level() -> void:
+	get_tree().change_scene_to_file(SECRET_LEVEL_PATH)
+
+
+func go_to_main_menu() -> void:
+	get_tree().paused = false
+	get_tree().change_scene_to_file(MAIN_MENU_SCENE_PATH)
+
+
+func go_to_shop() -> void:
+	get_tree().paused = false
+	get_tree().change_scene_to_file(SHOP_SCENE_PATH)
+
+
+func save_progress() -> void:
+	last_saved_at = Time.get_datetime_string_from_system(false, true)
+	var data := {
+		"save_version": SAVE_VERSION,
+		"saved_at": last_saved_at,
+		"banked_coins": banked_coins,
+		"highest_unlocked_level": highest_unlocked_level,
+		"current_level_index": current_level_index,
+		"completed_levels": completed_levels,
+		"total_kills": total_kills,
+		"bonus_max_hp": bonus_max_hp,
+		"carbine_tier": carbine_tier,
+		"shotgun_unlocked": shotgun_unlocked,
+		"shield_level": shield_level,
+		"jetpack_unlocked": jetpack_unlocked,
+		"equipped_weapon_index": equipped_weapon_index,
+		"slowmo_level": slowmo_level,
+		"rail_rifle_tier": rail_rifle_tier,
+		"dash_level": dash_level,
+		"jetpack_mk2_unlocked": jetpack_mk2_unlocked,
+		"magnet_level": magnet_level,
+		"ally_companion_recruited": ally_companion_recruited,
+		"sguvno_mode": sguvno_mode,
+		"platon_code_active": platon_code_active,
+		"secret_friend_helped": secret_friend_helped,
+		"kolomoychyk_unlocked": kolomoychyk_unlocked,
+		"kolomoychyk_bought": kolomoychyk_bought,
+		"mama_companion_active": mama_companion_active,
+		"vol_master": vol_master,
+		"vol_music": vol_music,
+		"vol_sfx": vol_sfx,
+		"vol_ambience": vol_ambience,
+		"hero_stats": get_hero_stats_dict(),
+	}
+	var json_str: String = JSON.stringify(data, "\t")
+	if OS.has_feature("web"):
+		# Browser IndexedDB virtual FS: direct write + flush is most reliable!
+		var wf := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+		if wf != null:
+			wf.store_string(json_str)
+			wf.flush()
+			wf.close()
+		progress_saved.emit(last_saved_at)
+		return
+
+	# Atomic write on desktop: write .tmp -> backup current save to .bak -> replace main save
+	var tf := FileAccess.open(SAVE_TEMP_PATH, FileAccess.WRITE)
+	if tf == null:
+		return
+	tf.store_string(json_str)
+	tf.flush()
+	tf.close()
+
+	var abs_save: String = ProjectSettings.globalize_path(SAVE_PATH)
+	var abs_bak: String = ProjectSettings.globalize_path(SAVE_BACKUP_PATH)
+	var abs_tmp: String = ProjectSettings.globalize_path(SAVE_TEMP_PATH)
+
+	if FileAccess.file_exists(SAVE_PATH):
+		var cur := FileAccess.open(SAVE_PATH, FileAccess.READ)
+		if cur != null:
+			var cur_txt: String = cur.get_as_text()
+			cur.close()
+			var jp := JSON.new()
+			if jp.parse(cur_txt) == OK and typeof(jp.data) == TYPE_DICTIONARY:
+				var bf := FileAccess.open(SAVE_BACKUP_PATH, FileAccess.WRITE)
+				if bf != null:
+					bf.store_string(cur_txt)
+					bf.close()
+		DirAccess.remove_absolute(abs_save)
+
+	var err: int = DirAccess.rename_absolute(abs_tmp, abs_save)
+	if err != OK:
+		# Fallback direct write if rename fails on locked filesystem
+		var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+		if f != null:
+			f.store_string(json_str)
+			f.close()
+		if FileAccess.file_exists(SAVE_TEMP_PATH):
+			DirAccess.remove_absolute(abs_tmp)
+	progress_saved.emit(last_saved_at)
+
+
+func _read_save_dict(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		return {}
+	var txt: String = f.get_as_text()
+	f.close()
+	var jp := JSON.new()
+	if jp.parse(txt) != OK:
+		return {}
+	return jp.data if typeof(jp.data) == TYPE_DICTIONARY else {}
+
+
+func load_progress() -> void:
+	var d: Dictionary = _read_save_dict(SAVE_PATH)
+	if d.is_empty():
+		# Automatic corruption recovery from .bak!
+		d = _read_save_dict(SAVE_BACKUP_PATH)
+	if d.is_empty():
+		return
+
+	last_saved_at = str(d.get("saved_at", ""))
+	banked_coins = int(d.get("banked_coins", 0))
+	highest_unlocked_level = clampi(int(d.get("highest_unlocked_level", 1)), 1, LEVEL_SCENES.size())
+	current_level_index = clampi(int(d.get("current_level_index", 1)), 1, LEVEL_SCENES.size())
+	total_kills = max(0, int(d.get("total_kills", 0)))
+
+	completed_levels.clear()
+	var raw_comp: Variant = d.get("completed_levels", null)
+	if typeof(raw_comp) == TYPE_ARRAY:
+		for item in raw_comp:
+			var lvl_i: int = int(item)
+			if lvl_i >= 1 and lvl_i <= LEVEL_SCENES.size() and not (lvl_i in completed_levels):
+				completed_levels.append(lvl_i)
+	elif highest_unlocked_level > 1:
+		# Seamless v1 -> v2 migration: mark previously passed levels as completed!
+		for i in range(1, highest_unlocked_level):
+			completed_levels.append(i)
+	completed_levels.sort()
+
+	bonus_max_hp = clampi(int(d.get("bonus_max_hp", 0)), 0, HP_UPGRADE_COSTS.size())
+	carbine_tier = clampi(int(d.get("carbine_tier", 1)), 1, 3)
+	shotgun_unlocked = bool(d.get("shotgun_unlocked", false))
+	shield_level = clampi(int(d.get("shield_level", 0)), 0, SHIELD_UPGRADE_COSTS.size())
+	jetpack_unlocked = bool(d.get("jetpack_unlocked", false))
+	equipped_weapon_index = max(0, int(d.get("equipped_weapon_index", 0)))
+	slowmo_level = clampi(int(d.get("slowmo_level", 0)), 0, SLOWMO_UPGRADE_COSTS.size())
+	rail_rifle_tier = clampi(int(d.get("rail_rifle_tier", 0)), 0, RAIL_RIFLE_COSTS.size())
+	dash_level = clampi(int(d.get("dash_level", 0)), 0, DASH_UPGRADE_COSTS.size())
+	jetpack_mk2_unlocked = bool(d.get("jetpack_mk2_unlocked", false))
+	magnet_level = clampi(int(d.get("magnet_level", 0)), 0, MAGNET_UPGRADE_COSTS.size())
+	ally_companion_recruited = bool(d.get("ally_companion_recruited", false))
+	sguvno_mode = bool(d.get("sguvno_mode", false))
+	platon_code_active = bool(d.get("platon_code_active", false))
+	secret_friend_helped = bool(d.get("secret_friend_helped", false))
+	kolomoychyk_unlocked = bool(d.get("kolomoychyk_unlocked", false))
+	kolomoychyk_bought = bool(d.get("kolomoychyk_bought", false))
+	mama_companion_active = bool(d.get("mama_companion_active", false))
+	vol_master = clampf(float(d.get("vol_master", 0.85)), 0.0, 1.0)
+	vol_music = clampf(float(d.get("vol_music", 0.65)), 0.0, 1.0)
+	vol_sfx = clampf(float(d.get("vol_sfx", 0.85)), 0.0, 1.0)
+	vol_ambience = clampf(float(d.get("vol_ambience", 0.60)), 0.0, 1.0)
+
+
+func reset_progress() -> void:
+	banked_coins = 0
+	run_coins = 0
+	difficulty = Difficulty.NORMAL
+	current_level_index = 1
+	highest_unlocked_level = 1
+	completed_levels.clear()
+	total_kills = 0
+	last_saved_at = ""
+	bonus_max_hp = 0
+	carbine_tier = 1
+	shotgun_unlocked = false
+	shield_level = 0
+	jetpack_unlocked = false
+	equipped_weapon_index = 0
+	slowmo_level = 0
+	rail_rifle_tier = 0
+	dash_level = 0
+	jetpack_mk2_unlocked = false
+	magnet_level = 0
+	ally_companion_recruited = false
+	sguvno_mode = false
+	platon_code_active = false
+	secret_friend_helped = false
+	kolomoychyk_unlocked = false
+	kolomoychyk_bought = false
+	mama_companion_active = false
+	for p in [SAVE_PATH, SAVE_BACKUP_PATH, SAVE_TEMP_PATH]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+	coins_changed.emit(banked_coins, run_coins)
+	upgrades_changed.emit()
+	difficulty_changed.emit(int(difficulty))

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="LevelMoodData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_mood_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+mood_name = "Шпитальний смог"
+sky_tint = Color(0.96, 1.02, 0.84, 1)
+far_tint = Color(0.94, 0.98, 0.84, 1)
+mid_tint = Color(0.92, 0.94, 0.84, 1)
+world_tint = Color(0.98, 1.0, 0.92, 1)
+spore_amount = 46
+spore_color = Color(0.78, 0.84, 0.58, 0.42)

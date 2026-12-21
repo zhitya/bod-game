@@ -1,0 +1,74 @@
+# Technical Architecture (Godot 4.8)
+
+> **Статус документа:** Living Document (синхронізовано з Milestone 4.2)  
+> **Проєкт:** `B.O.D. (Bads Own Dimension)`  
+> **Рушій:** `Godot v4.8-stable` (`GL Compatibility`), запуск: [open_godot.bat](file:///c:/Users/PC/googleprojects/firstsimplegame/open_godot.bat) / [play_game.bat](file:///c:/Users/PC/googleprojects/firstsimplegame/play_game.bat), збірка Windows: [export_presets.cfg](file:///c:/Users/PC/googleprojects/firstsimplegame/export_presets.cfg) → `build/windows/B.O.D.exe` (`embed_pck=true`, автономний `.exe`)
+
+---
+
+## 1. Конфігурація проєкту (`project.godot`) `[Implemented]`
+
+- **В'юпорт:** `640×360` (`16×16` тайли, `1280×720` вікно `2×`, `stretch/mode="viewport"`, `Nearest`, pixel snap).
+- **Стартова сцена (`run/main_scene`):** `res://scenes/main_menu.tscn` — Головне меню з відображенням збереженого профілю героя, кнопкою `Продовжити: Сектор N`, доступом до Бази/Магазину та 2-кліковим захищеним скиданням сейву.
+- **Autoload `GameState` (`scripts/game_state.gd`):**
+  - `LEVEL_SCENES`: 20 рівнів (`1..10` Біом 1 + `11..20` Біом 2 `scenes/levels/level_11..20_boss.tscn`).
+  - `enum Difficulty { NORMAL, HARD, VETERAN }`: при старті `_ready()` завжди виставляється `NORMAL` (не перезаписується із сейву).
+  - Масштабування: `get_enemy_hp_mult()`, `get_player_shot_damage_mult()`, `get_coin_mult()`, `get_magnet_coin_mult()`, `scale_damage_to_player()`, `scale_coin_reward()`.
+  - **Атомарне автозбереження v2 (`user://save_bod.json` + бекап `user://save_bod.json.bak`):** запис через `.tmp` з автоматичним відновленням із `.bak` при пошкодженні, міграція v1→v2, збереження `completed_levels`, `total_kills`, `saved_at`, `hero_stats`-зліпка, всіх рівнів апгрейдів/зброї, обраного слота зброї, напарника, секретних кодів, рівнів гучності (`vol_master`, `vol_music`, `vol_sfx`, `vol_ambience`) + автосейв при закритті вікна (`NOTIFICATION_WM_CLOSE_REQUEST`).
+- **Autoload `AudioManager` (`scripts/audio_manager.gd`) `[Implemented M5]`:**
+  - 4 шини звуку (`Master` + `AudioEffectLimiter`, `Music` + `AudioEffectLowPassFilter`, `SFX`, `Ambience`).
+  - 16-канальний пул SFX з `anti-spam` (`min_interval_ms`), `pitch`-рандомізацією та наростаючим тоном серії монет (`play_coin_pickup()`).
+  - Безшовний 2-дековий кросфейд музики (`play_music`, підтримує `.wav` і користувацькі `.ogg`-заміни у `assets/audio/music/`), безперервний луп Джетпака (`set_jetpack_active`), динамічні фільтри `Bullet-Time` (LowPass + pitch `0.78×`) і `Pause` (LowPass).
+  - **Універсальне меню паузи `[ESC]` (`hud.gd`):** працює на всіх 20 рівнях (`PROCESS_MODE_ALWAYS`) + слайдери гучності `Музика`/`SFX` + індикатор `💾 Прогрес збережено`.
+
+---
+
+## 2. Матриця фізичних шарів (2D Physics Layers 1–6) `[Implemented]`
+
+| Номер | Бітова маска | Назва | Використання |
+|---:|---:|---|---|
+| **1** | `1` | `World` | `TileMapLayer` (`tiles_infected_nature.tres` / `tiles_infected_city.tres`) |
+| **2** | `2` | `Player` | `Player`, `Player/Hurtbox`, `DeliveryItem/Hurtbox` |
+| **3** | `4` | `Enemies` | Усі вороги Біому 1–2 (`Man 1/2/3`, включно з `Man 2/BatHitbox`) + `BossInterVirus` |
+| **4** | `8` | `PlayerBullets` | `Bullet` (`bullet.tscn`, підтримує `pierce_count`), `SlipperProjectile` |
+| **5** | `16` | `EnemyBullets` | `EnemyBullet`, `EnemyCityBullet`, `Boss1Bullet`, `Boss1TentacleSlash` |
+| **6** | `32` | `Pickups` | `Coin/PickupArea`, `DeliveryItem/PickupArea` |
+
+- **`World/KillZone` (`Area2D`):** `collision_layer = 0`, `collision_mask = 6` (`Player + Enemies`). Вбиває ворогів у прірвах із прямим зарахуванням коїнів у `run_coins`.
+
+---
+
+## 3. Нові вузли та контракти Milestone 3
+
+1. **Зональний урон (`bullet.gd` → `boss_inter_virus.gd`):**
+   - `bullet.gd::_on_area_entered` перевіряє `area.has_meta("damage_multiplier")` і викликає `parent.take_zone_damage(damage, pos, mult, is_armor)`.
+   - Сірі іскри броні для `is_armor == true` (`ArmorHurtbox`, `0.35×`), яскраві бірюзові іскри й білий flash для `UpperCoreHurtbox`/`LowerCoreHurtbox` (`1.0×`).
+2. **Float HP на всіх ворогах і босі:**
+   - `enemy_virus.gd`, `enemy_virus2.gd`, `enemy_proto_rat.gd`, `enemy_wulf_infected.gd` і `boss_inter_virus.gd` використовують `hp: float` із масштабуванням `GameState.get_enemy_hp_mult()` та `GameState.get_player_shot_damage_mult()` (`0.75×` у Ветерані), що унеможливлює округлення до `0`.
+3. **Джетпак та Енергощит (`player.tscn` + `player.gd`):**
+   - `JetpackSprite` (`z_index = -1`, `jetpack.png`, 2 кадри) + кастомний `_draw()` вертикальної червоної лінії палива (`6.5 с` польоту, вичерпання → падіння, `2.0 с` зарядки на землі).
+   - `ShieldSprite` (`z_index = 2`, `shield_ring.png`), сигнал `shield_changed(ready, ratio, lvl)` у `hud.gd`, повне поглинання 1 удару + регенерація (`14с` / `10с`).
+4. **Бос-менеджмент у `level.gd` + `hud.gd`:**
+   - `ObjectiveType.BOSS_FIGHT`, експортовані `boss_objective_text` / `boss_victory_text`, підключення `boss_health_changed`, `minion_spawn_requested` (`MAX_BOSS_MINIONS = 2`), `HUD/BossBarContainer`, динамічні `festive_hat_offset` / `festive_hat_scale` на скриптах ворогів.
+
+---
+
+## 4. Нові вузли та контракти Milestone 4.1 (Біом 2: «Заражене місто»)
+
+1. **Пробивні постріли (`weapon_data.gd` + `bullet.gd`):**
+   - `WeaponData.pierce_count: int` (`rail_rifle_lv1..3.tres`: `1 / 2 / 3`); `bullet.gd` відстежує `_hit_targets: Array[Node]` і пробиває до `pierce_count` ворогів, але завжди зупиняється на `World`-стінах та броні боса.
+2. **Активні здібності Біому 2 (`player.gd` + `hud.gd`):**
+   - **Bullet-Time (`activate_bullet_time()`, `[Q]`/`[F]`):** виставляє `GameState.enemy_time_scale = 0.35`, скидає на `1.0` у `_exit_tree()` і при смерті; динамічні HUD-вузли `BulletTimeVignette` та `AbilityLabel` створюються в `hud.gd::_ready()` автоматично для всіх рівнів (1–15).
+   - **Тактичний ривок + Спринт (`trigger_dash()`, `[C]`/`[Ctrl]`):** горизонтальний імпульс `260 px/s` на `0.16 с` + `i-frames`, множник бігу `1.18× / 1.30×`.
+   - **Джетпак `Mk.II`:** `jetpack_max_fuel = 10.0`, `jetpack_recharge_duration = 1.1`, `jetpack_fly_speed = -138.0`, золотисто-помаранчева лінія палива.
+   - **Біо-Магніт (`coin.gd`):** динамічний радіус `GameState.get_magnet_radius()` (`72 / 160 / 240 px`).
+3. **Нові міські вороги (`enemy_infected_man1..3.gd`) та стаціонарна стрільба:**
+   - `enemy_infected_man2.gd`: окремий `BatHitbox` (`Area2D`, активний лише у фазі `SWING`, база `2` dmg, досяжність `~38 px`).
+   - `enemy_infected_man3.gd`: `SightRay` (`RayCast2D`, `mask=1`) для перевірки прямої видимості на 360°; у станах `AIM_STAND`, `FIRE_BURST`, `RECOVER` жорстко блокує `velocity.x = 0.0` і `knockback_x = 0.0` (`is_shooting_stance() == true`).
+4. **Вкладки Магазину (`shop_screen.tscn/.gd`):**
+   - Перемикач `Biome1TabBtn` / `Biome2TabBtn` (`ShopGrid` ↔ `ShopGridB2`), динамічна генерація 10 кнопок секторів на біом (усі 20 секторів Біому 1–2 розблоковуються послідовно).
+5. **Контракти Milestone 4.2 (Катсцена, Напарник, СБУ-щит, Бос 2 БТР):**
+   - `cutscene_sector16_house.tscn/.gd`: ізольована інтерактивна сцена-інтер'єр без бойового вводу (нульовий конфлікт `[Q]` з Bullet-Time), запис `GameState.ally_companion_recruited`.
+   - `companion_ally.tscn/.gd`: автоматично спавниться в `level.gd` за умови `ally_companion_recruited`, використовує `follow_offset_x = 38.0` при активному `mamamimi` (інакше `24.0`), перевіряє `SightRay` (`mask=1`) і стріляє `ally_bullet.tscn`.
+   - `enemy_infected_sbu.gd`: двозональна модель влучання (`FrontShieldHurtbox` `0.35×` / `is_armor=true` vs `BodyWeakHurtbox` `1.0×` / `is_armor=false`), динамічне віддзеркалення зон за `facing`.
+   - `boss_military_apc.gd` + параметризований `level.gd` (`boss_minion_scene`, `max_boss_minions = 4`, `max_boss_minion_coin_drops = 10`, сигнал `boss_warning`): зональна броня (`0.35×` корпус / `1.0×` башта / `1.25×` перегрів), цикл мінігану 50 куль / 12 с та спавн `enemy_infected_soldier.tscn` (`is_boss_minion = true`).

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="LevelMoodData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_mood_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+mood_name = "Блокпост (Іржавий вечір)"
+sky_tint = Color(1.08, 0.94, 0.82, 1)
+far_tint = Color(1.02, 0.92, 0.82, 1)
+mid_tint = Color(0.98, 0.9, 0.82, 1)
+world_tint = Color(1.02, 0.96, 0.9, 1)
+spore_amount = 40
+spore_color = Color(0.86, 0.72, 0.56, 0.4)

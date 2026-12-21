@@ -1,0 +1,589 @@
+extends CharacterBody2D
+
+signal health_changed(current_hp: int, max_hp: int)
+signal shield_changed(shield_ready: bool, regen_ratio: float, shield_level: int)
+signal bullet_time_changed(active: bool, ratio: float, level: int)
+signal dash_changed(ready: bool, ratio: float, level: int)
+signal weapon_changed(weapon_name: String)
+signal died
+signal shot_fired(bullet: Node2D)
+
+# Рух та фізика (синхронізовано з docs/GDD.md)
+@export var move_speed: float = 95.0
+@export var jump_velocity: float = -235.0
+@export var gravity: float = 680.0
+@export var max_jumps: int = 2
+@export var coyote_duration: float = 0.10
+
+# Джетпак (купується в магазині за 350 коїнів; Mk.II: 10с, 1.1с заряд, -138 підйом)
+@export var jetpack_max_fuel: float = 6.5
+@export var jetpack_recharge_duration: float = 2.0
+@export var jetpack_fly_speed: float = -115.0
+
+# Тактичний ривок (Biome 2: [C] / [Ctrl])
+@export var dash_speed: float = 260.0
+@export var dash_duration: float = 0.16
+
+# Бойові параметри
+@export var max_hp: int = 5
+@export var invulnerability_duration: float = 0.80
+@export var hurt_knockback: Vector2 = Vector2(120.0, -140.0)
+@export var weapon: WeaponData
+
+const DEFAULT_BULLET_SCENE: PackedScene = preload("res://scenes/bullet.tscn")
+const SANTA_SKIN_TEX: Texture2D = preload("res://assets/sprites/player_santa.png")
+const MUZZLE_ORIGIN: Vector2 = Vector2(0.0, -7.0)
+const MUZZLE_RADIUS: float = 9.0
+
+@onready var sprite: Sprite2D = $Sprite2D
+@onready var jetpack_sprite: Sprite2D = $JetpackSprite
+@onready var shield_sprite: Sprite2D = $ShieldSprite
+@onready var muzzle: Marker2D = $Muzzle
+@onready var muzzle_flash: ColorRect = $Muzzle/Flash
+@onready var camera: Camera2D = $Camera2D
+@onready var hurtbox: Area2D = $Hurtbox
+
+var current_hp: int = 5
+var owned_weapons: Array[WeaponData] = []
+var weapon_index: int = 0
+var carried_cargo: Node2D = null
+
+# Енергощит (Lv.1 = 14s, Lv.2 = 10s)
+var shield_ready: bool = false
+var shield_regen_timer: float = 0.0
+
+# Джетпак
+var has_jetpack: bool = false
+var has_jetpack_mk2: bool = false
+var jetpack_fuel: float = 6.5
+var jetpack_exhausted: bool = false
+var jetpack_flying: bool = false
+
+# Biome 2 активні здібності: Bullet-Time ([Q]/[F]) + Тактичний ривок ([C]/[Ctrl])
+var bullet_time_active: bool = false
+var bullet_time_timer: float = 0.0
+var bullet_time_cd: float = 0.0
+var dash_timer: float = 0.0
+var dash_cd: float = 0.0
+var dash_dir: float = 1.0
+var _base_move_speed: float = 95.0
+
+var facing: float = 1.0
+var aim_direction: Vector2 = Vector2.RIGHT
+var jumps_left: int = 2
+var coyote_timer: float = 0.0
+var shoot_timer: float = 0.0
+var flash_timer: float = 0.0
+var invuln_timer: float = 0.0
+var hurt_anim_timer: float = 0.0
+var anim_timer: float = 0.0
+var is_dead: bool = false
+var _was_on_floor: bool = true
+var level_bounds: Rect2 = Rect2(0.0, 0.0, 1600.0, 360.0)
+var last_safe_position: Vector2 = Vector2(64.0, 312.0)
+
+
+func _ready() -> void:
+	add_to_group("player")
+	owned_weapons = GameState.get_owned_weapons()
+	if owned_weapons.is_empty():
+		if weapon == null:
+			weapon = WeaponData.new()
+			weapon.bullet_scene = DEFAULT_BULLET_SCENE
+		owned_weapons.append(weapon)
+	weapon_index = clampi(GameState.equipped_weapon_index, 0, owned_weapons.size() - 1)
+	weapon = owned_weapons[weapon_index]
+
+	max_hp += GameState.bonus_max_hp
+	current_hp = max_hp
+
+	# Ініціалізація Енергощита
+	shield_ready = GameState.shield_level > 0
+	shield_regen_timer = 0.0
+	shield_sprite.visible = shield_ready
+	shield_changed.emit(shield_ready, 1.0 if shield_ready else 0.0, GameState.shield_level)
+
+	# Скін Новорічного Санти (після покупки Коломойчика!) — Sguvno НІКОЛИ не чіпає героя
+	if GameState.kolomoychyk_bought:
+		sprite.texture = SANTA_SKIN_TEX
+
+	# Ініціалізація Джетпака (Mk.I = 6.5с, Mk.II = 10.0с + швидший підйом та перезарядка)
+	has_jetpack = GameState.jetpack_unlocked
+	has_jetpack_mk2 = GameState.jetpack_unlocked and GameState.jetpack_mk2_unlocked
+	if has_jetpack_mk2:
+		jetpack_max_fuel = 10.0
+		jetpack_recharge_duration = 1.1
+		jetpack_fly_speed = -138.0
+	jetpack_fuel = jetpack_max_fuel
+	jetpack_exhausted = false
+	jetpack_sprite.visible = has_jetpack
+
+	# Ініціалізація Biome 2 Спринту, Ривка та Bullet-Time
+	_base_move_speed = move_speed
+	move_speed = _base_move_speed * GameState.get_sprint_speed_mult()
+	bullet_time_active = false
+	bullet_time_timer = 0.0
+	bullet_time_cd = 0.0
+	GameState.enemy_time_scale = 1.0
+	dash_timer = 0.0
+	dash_cd = 0.0
+	bullet_time_changed.emit(false, 1.0, GameState.slowmo_level)
+	dash_changed.emit(true, 1.0, GameState.dash_level)
+
+	last_safe_position = global_position
+	muzzle_flash.color = weapon.muzzle_flash_color
+	hurtbox.area_entered.connect(_on_hurtbox_area_entered)
+	health_changed.emit(current_hp, max_hp)
+	weapon_changed.emit(weapon.weapon_name)
+
+
+func _exit_tree() -> void:
+	GameState.enemy_time_scale = 1.0
+	AudioManager.set_jetpack_active(false)
+	AudioManager.set_bullet_time_fx(false)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if is_dead:
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode == KEY_1:
+			_equip_weapon(0)
+		elif event.physical_keycode == KEY_2:
+			_equip_weapon(1)
+		elif event.physical_keycode == KEY_3:
+			_equip_weapon(2)
+		elif event.physical_keycode == KEY_4:
+			_equip_weapon(3)
+		elif event.physical_keycode == KEY_5:
+			_equip_weapon(4)
+		elif event.physical_keycode == KEY_Q or event.physical_keycode == KEY_F:
+			activate_bullet_time()
+		elif event.physical_keycode == KEY_C or event.physical_keycode == KEY_CTRL:
+			trigger_dash()
+		elif event.physical_keycode == KEY_E:
+			if carried_cargo != null and is_instance_valid(carried_cargo) and carried_cargo.has_method("drop_to_ground"):
+				carried_cargo.drop_to_ground()
+	elif event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP and owned_weapons.size() > 1:
+			_equip_weapon((weapon_index + 1) % owned_weapons.size())
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and owned_weapons.size() > 1:
+			_equip_weapon((weapon_index - 1 + owned_weapons.size()) % owned_weapons.size())
+
+
+func activate_bullet_time() -> bool:
+	if is_dead or GameState.slowmo_level <= 0 or bullet_time_active or bullet_time_cd > 0.0:
+		return false
+	bullet_time_active = true
+	bullet_time_timer = GameState.get_slowmo_duration()
+	GameState.enemy_time_scale = 0.35
+	AudioManager.set_bullet_time_fx(true)
+	bullet_time_changed.emit(true, 1.0, GameState.slowmo_level)
+	return true
+
+
+func trigger_dash() -> bool:
+	if is_dead or GameState.dash_level <= 0 or dash_timer > 0.0 or dash_cd > 0.0:
+		return false
+	var input_dir: float = Input.get_axis("move_left", "move_right")
+	dash_dir = sign(input_dir) if abs(input_dir) > 0.05 else facing
+	facing = dash_dir
+	dash_timer = dash_duration
+	dash_cd = GameState.get_dash_cooldown()
+	invuln_timer = max(invuln_timer, dash_duration + 0.08)
+	velocity.x = dash_dir * dash_speed
+	velocity.y = 0.0
+	AudioManager.play_sfx("dash_whoosh", -3.0, 0.06)
+	_spawn_dash_particles()
+	dash_changed.emit(false, 0.0, GameState.dash_level)
+	return true
+
+
+func _equip_weapon(idx: int) -> void:
+	if idx < 0 or idx >= owned_weapons.size() or idx == weapon_index:
+		return
+	weapon_index = idx
+	GameState.set_equipped_weapon_index(idx)
+	weapon = owned_weapons[idx]
+	muzzle_flash.color = weapon.muzzle_flash_color
+	AudioManager.play_sfx("weapon_switch", -5.0, 0.05)
+	weapon_changed.emit(weapon.weapon_name)
+
+
+func set_carried_cargo(cargo: Node2D) -> void:
+	carried_cargo = cargo
+
+
+func set_level_bounds(bounds: Rect2) -> void:
+	level_bounds = bounds
+	if camera != null:
+		camera.limit_left = int(bounds.position.x)
+		camera.limit_top = int(bounds.position.y)
+		camera.limit_right = int(bounds.position.x + bounds.size.x)
+		camera.limit_bottom = int(bounds.position.y + bounds.size.y)
+
+
+func respawn_at(pos: Vector2) -> void:
+	global_position = pos
+	velocity = Vector2.ZERO
+	jumps_left = max_jumps
+	invuln_timer = max(invuln_timer, 0.6)
+
+
+func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO, apply_difficulty_scale: bool = true) -> void:
+	if is_dead or invuln_timer > 0.0 or amount <= 0:
+		return
+
+	var final_damage: int = GameState.scale_damage_to_player(amount) if apply_difficulty_scale else amount
+
+	# Енергощит повністю поглинає 1 удар (включно з важкими ударами боса!)
+	if shield_ready:
+		shield_ready = false
+		shield_sprite.visible = false
+		shield_regen_timer = GameState.get_shield_regen_seconds()
+		invuln_timer = 0.65
+		AudioManager.play_sfx("shield_block", -2.0, 0.05)
+		_spawn_shield_break_particles()
+		shield_changed.emit(false, 0.0, GameState.shield_level)
+		return
+
+	# Скидаємо таймер регенерації щита при отриманні шкоди
+	if GameState.shield_level > 0:
+		shield_regen_timer = GameState.get_shield_regen_seconds()
+		shield_changed.emit(false, 0.0, GameState.shield_level)
+
+	current_hp = max(0, current_hp - final_damage)
+	health_changed.emit(current_hp, max_hp)
+
+	# Якщо несемо крихкий вантаж — при ударі по герою контейнер теж втрачає 1 HP
+	if carried_cargo != null and is_instance_valid(carried_cargo) and carried_cargo.has_method("take_damage"):
+		carried_cargo.take_damage(1, source_position)
+
+	if current_hp <= 0:
+		is_dead = true
+		jetpack_flying = false
+		bullet_time_active = false
+		GameState.enemy_time_scale = 1.0
+		AudioManager.set_jetpack_active(false)
+		AudioManager.set_bullet_time_fx(false)
+		AudioManager.play_sfx("player_death", -1.0, 0.03)
+		bullet_time_changed.emit(false, 0.0, GameState.slowmo_level)
+		velocity = Vector2.ZERO
+		sprite.frame = 5
+		sprite.modulate = Color(1.0, 0.55, 0.55, 0.85)
+		queue_redraw()
+		died.emit()
+		return
+
+	AudioManager.play_sfx("player_hurt", -2.0, 0.08)
+
+	invuln_timer = invulnerability_duration
+	hurt_anim_timer = 0.20
+	var push_dir: float = -facing
+	if source_position != Vector2.ZERO:
+		var dx: float = global_position.x - source_position.x
+		if abs(dx) > 0.5:
+			push_dir = sign(dx)
+	velocity.x = push_dir * hurt_knockback.x
+	velocity.y = hurt_knockback.y
+
+
+func _physics_process(delta: float) -> void:
+	if is_dead:
+		return
+
+	# 0. Регенерація Енергощита
+	if GameState.shield_level > 0 and not shield_ready:
+		var total_regen: float = GameState.get_shield_regen_seconds()
+		shield_regen_timer = max(0.0, shield_regen_timer - delta)
+		var ratio: float = 1.0 - (shield_regen_timer / max(0.01, total_regen))
+		if shield_regen_timer <= 0.0:
+			shield_ready = true
+			shield_sprite.visible = true
+			AudioManager.play_sfx("shield_ready", -4.0, 0.04)
+			shield_changed.emit(true, 1.0, GameState.shield_level)
+		else:
+			shield_changed.emit(false, ratio, GameState.shield_level)
+
+	# 0.5. Таймери Bullet-Time та Тактичного ривка
+	if GameState.slowmo_level > 0:
+		if bullet_time_active:
+			bullet_time_timer = max(0.0, bullet_time_timer - delta)
+			var dur: float = max(0.01, GameState.get_slowmo_duration())
+			if bullet_time_timer <= 0.0:
+				bullet_time_active = false
+				GameState.enemy_time_scale = 1.0
+				AudioManager.set_bullet_time_fx(false)
+				bullet_time_cd = GameState.get_slowmo_cooldown()
+				bullet_time_changed.emit(false, 0.0, GameState.slowmo_level)
+			else:
+				bullet_time_changed.emit(true, bullet_time_timer / dur, GameState.slowmo_level)
+		elif bullet_time_cd > 0.0:
+			bullet_time_cd = max(0.0, bullet_time_cd - delta)
+			var cd_max: float = max(0.01, GameState.get_slowmo_cooldown())
+			bullet_time_changed.emit(false, 1.0 - (bullet_time_cd / cd_max), GameState.slowmo_level)
+
+	if GameState.dash_level > 0 and dash_cd > 0.0:
+		dash_cd = max(0.0, dash_cd - delta)
+		var d_max: float = max(0.01, GameState.get_dash_cooldown())
+		dash_changed.emit(dash_cd <= 0.0, 1.0 - (dash_cd / d_max), GameState.dash_level)
+
+	var is_dashing: bool = dash_timer > 0.0
+	if is_dashing:
+		dash_timer = max(0.0, dash_timer - delta)
+		velocity.x = dash_dir * dash_speed
+		velocity.y = 0.0
+		jetpack_flying = false
+	else:
+		# 1. Джетпак (утримання Shift або ПКМ: 6.5с/10.0с польоту + падіння при 0 + перезарядка на землі)
+		var wants_fly: bool = has_jetpack and (Input.is_key_pressed(KEY_SHIFT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT))
+		jetpack_flying = false
+		if wants_fly and not jetpack_exhausted and jetpack_fuel > 0.0:
+			jetpack_flying = true
+			jetpack_fuel = max(0.0, jetpack_fuel - delta)
+			velocity.y = move_toward(velocity.y, jetpack_fly_speed, 760.0 * delta)
+			coyote_timer = 0.0
+			if jetpack_fuel <= 0.0:
+				jetpack_exhausted = true
+				jetpack_flying = false
+				AudioManager.play_sfx("jetpack_empty", -3.0, 0.05)
+		else:
+			# Звичайна гравітація, coyote time та зарядка джетпака на землі
+			if is_on_floor():
+				jumps_left = max_jumps
+				coyote_timer = coyote_duration
+				last_safe_position = global_position
+				if has_jetpack and jetpack_fuel < jetpack_max_fuel:
+					var rate: float = jetpack_max_fuel / max(0.1, jetpack_recharge_duration)
+					jetpack_fuel = min(jetpack_max_fuel, jetpack_fuel + rate * delta)
+					if jetpack_fuel >= jetpack_max_fuel:
+						jetpack_exhausted = false
+			else:
+				velocity.y += gravity * delta
+				coyote_timer = max(0.0, coyote_timer - delta)
+
+	# 2. Таймери невразливості
+	if invuln_timer > 0.0:
+		invuln_timer = max(0.0, invuln_timer - delta)
+		sprite.modulate.a = 0.35 if int(invuln_timer * 18.0) % 2 == 0 else 1.0
+		if invuln_timer <= 0.0:
+			sprite.modulate.a = 1.0
+			_check_overlapping_hazards()
+	if hurt_anim_timer > 0.0:
+		hurt_anim_timer = max(0.0, hurt_anim_timer - delta)
+
+	# 3. Рух ліворуч / праворуч (пропускаємо під час активного ривка)
+	var input_dir: float = Input.get_axis("move_left", "move_right")
+	if not is_dashing and hurt_anim_timer <= 0.08:
+		if input_dir != 0.0:
+			velocity.x = input_dir * move_speed
+			facing = sign(input_dir)
+		else:
+			velocity.x = move_toward(velocity.x, 0.0, move_speed * 14.0 * delta)
+
+	# 4. Стрибок + подвійний стрибок
+	if Input.is_action_just_pressed("jump") and not jetpack_flying and not is_dashing:
+		if coyote_timer > 0.0:
+			velocity.y = jump_velocity
+			jumps_left = max_jumps - 1
+			coyote_timer = 0.0
+			AudioManager.play_sfx("jump", -5.0, 0.08)
+		elif jumps_left > 0:
+			velocity.y = jump_velocity * 0.9
+			jumps_left -= 1
+			AudioManager.play_sfx("double_jump", -4.0, 0.08)
+
+	if Input.is_action_just_released("jump") and not jetpack_flying and not is_dashing and velocity.y < -80.0:
+		velocity.y *= 0.55
+
+	# 5. Прицілювання (ЛКМ = курсор 360°, клавіатура = горизонтально)
+	var mouse_shooting: bool = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	var origin_global: Vector2 = global_position + MUZZLE_ORIGIN
+	if mouse_shooting:
+		var to_mouse: Vector2 = get_global_mouse_position() - origin_global
+		if to_mouse.length_squared() > 1.0:
+			aim_direction = to_mouse.normalized()
+			if abs(aim_direction.x) > 0.05:
+				facing = sign(aim_direction.x)
+	else:
+		aim_direction = Vector2(facing, 0.0)
+
+	sprite.flip_h = facing < 0.0
+	jetpack_sprite.flip_h = facing < 0.0
+	jetpack_sprite.visible = has_jetpack
+	jetpack_sprite.frame = 1 if jetpack_flying else 0
+	muzzle.position = MUZZLE_ORIGIN + aim_direction * MUZZLE_RADIUS
+
+	# 6. Стрільба (WeaponData-driven, multi-pellet & spread)
+	shoot_timer = max(0.0, shoot_timer - delta)
+	if Input.is_action_pressed("shoot") and shoot_timer <= 0.0:
+		_shoot()
+		shoot_timer = weapon.fire_cooldown
+
+	if flash_timer > 0.0:
+		flash_timer -= delta
+		muzzle_flash.visible = flash_timer > 0.0
+
+	# 7. Фізика та утримання у межах рівня (включно з верхньою межею для джетпака)
+	move_and_slide()
+	if not _was_on_floor and is_on_floor():
+		AudioManager.play_sfx("land", -8.0, 0.10, 80)
+	_was_on_floor = is_on_floor()
+	AudioManager.set_jetpack_active(jetpack_flying and not is_dead, has_jetpack_mk2)
+	var min_x: float = level_bounds.position.x + 6.0
+	var max_x: float = level_bounds.position.x + level_bounds.size.x - 6.0
+	global_position.x = clamp(global_position.x, min_x, max_x)
+	if global_position.y < level_bounds.position.y + 18.0:
+		global_position.y = level_bounds.position.y + 18.0
+		velocity.y = max(0.0, velocity.y)
+
+	# 8. Анімація та перемальовування вертикальної червоної лінії джетпака
+	_update_animation(delta, input_dir)
+	if has_jetpack:
+		queue_redraw()
+
+
+func _draw() -> void:
+	# Вертикальна червона лінія палива джетпака поруч із героєм (показується під час польоту або зарядки)
+	if not has_jetpack or is_dead:
+		return
+	if not jetpack_flying and jetpack_fuel >= jetpack_max_fuel - 0.01:
+		return
+	var bar_x: float = -12.0 if facing >= 0.0 else 10.0
+	var bar_bottom: float = -1.0
+	var bar_height: float = 16.0
+	var ratio: float = clampf(jetpack_fuel / max(0.01, jetpack_max_fuel), 0.0, 1.0)
+	var fill_h: float = bar_height * ratio
+	# Темна рамка + яскрава вертикальна червона лінія
+	draw_rect(Rect2(bar_x - 1.0, bar_bottom - bar_height - 1.0, 4.0, bar_height + 2.0), Color(0.08, 0.05, 0.11, 0.85))
+	if fill_h > 0.5:
+		var line_col: Color
+		if has_jetpack_mk2:
+			line_col = Color(1.0, 0.68, 0.16, 1.0) if not jetpack_exhausted else Color(0.85, 0.45, 0.22, 0.9)
+		else:
+			line_col = Color(0.95, 0.2, 0.24, 1.0) if not jetpack_exhausted else Color(0.85, 0.45, 0.22, 0.9)
+		draw_rect(Rect2(bar_x, bar_bottom - fill_h, 2.0, fill_h), line_col)
+
+
+func _shoot() -> void:
+	var scene_to_spawn: PackedScene = weapon.bullet_scene if weapon.bullet_scene != null else DEFAULT_BULLET_SCENE
+	var count: int = max(1, weapon.pellets)
+	var spread_rad: float = deg_to_rad(weapon.spread_deg)
+	for i in range(count):
+		var angle_offset: float = 0.0
+		if count == 1:
+			angle_offset = randf_range(-spread_rad * 0.5, spread_rad * 0.5)
+		else:
+			var t: float = float(i) / float(count - 1) - 0.5
+			angle_offset = t * spread_rad + randf_range(-0.025, 0.025)
+		var shot_dir: Vector2 = aim_direction.rotated(angle_offset)
+		var bullet := scene_to_spawn.instantiate()
+		bullet.global_position = muzzle.global_position
+		if bullet.has_method("setup"):
+			bullet.setup(shot_dir, weapon)
+		shot_fired.emit(bullet)
+
+	flash_timer = 0.05
+	muzzle_flash.color = weapon.muzzle_flash_color
+	muzzle_flash.visible = true
+	_play_weapon_sfx()
+
+
+func _play_weapon_sfx() -> void:
+	var wid: String = weapon.weapon_id if weapon != null else ""
+	if wid.begins_with("bio_shotgun"):
+		AudioManager.play_sfx("bio_shotgun", -3.0, 0.07)
+	elif wid.begins_with("rail_rifle"):
+		AudioManager.play_sfx("rail_pulse_fire", -3.0, 0.06)
+	elif wid.begins_with("festive_rpg"):
+		AudioManager.play_sfx("xmas_rpg_fire", -2.5, 0.05)
+	elif weapon != null and weapon.tier >= 2:
+		AudioManager.play_sfx("uv_carbine_3", -5.0, 0.08)
+	else:
+		AudioManager.play_sfx("uv_carbine_1", -5.5, 0.09)
+
+
+func _update_animation(delta: float, input_dir: float) -> void:
+	if hurt_anim_timer > 0.0:
+		sprite.frame = 5
+		return
+	if jetpack_flying:
+		sprite.frame = 3
+		return
+	if not is_on_floor():
+		sprite.frame = 3 if velocity.y < 0.0 else 4
+	elif abs(input_dir) > 0.01:
+		anim_timer += delta
+		if anim_timer >= 0.12:
+			anim_timer = 0.0
+			sprite.frame = 2 if sprite.frame == 1 else 1
+			if sprite.frame == 1:
+				var step_id: String = "step_city" if GameState.current_level_index >= 11 else "step_nature"
+				AudioManager.play_sfx(step_id, -11.0, 0.12, 160)
+	else:
+		sprite.frame = 0
+		anim_timer = 0.0
+
+
+func _spawn_dash_particles() -> void:
+	var parent_node := get_parent()
+	if parent_node == null:
+		return
+	var burst := CPUParticles2D.new()
+	burst.global_position = global_position + Vector2(0.0, -8.0)
+	burst.one_shot = true
+	burst.emitting = true
+	burst.amount = 10
+	burst.lifetime = 0.22
+	burst.explosiveness = 0.92
+	burst.direction = Vector2(-dash_dir, 0.0)
+	burst.spread = 32.0
+	burst.initial_velocity_min = 35.0
+	burst.initial_velocity_max = 85.0
+	burst.gravity = Vector2.ZERO
+	burst.color = Color(0.56, 0.96, 1.0, 0.9)
+	parent_node.add_child(burst)
+	get_tree().create_timer(0.3).timeout.connect(burst.queue_free)
+
+
+func _spawn_shield_break_particles() -> void:
+	var parent_node := get_parent()
+	if parent_node == null:
+		return
+	var burst := CPUParticles2D.new()
+	burst.global_position = global_position + Vector2(0.0, -8.0)
+	burst.one_shot = true
+	burst.emitting = true
+	burst.amount = 14
+	burst.lifetime = 0.3
+	burst.explosiveness = 0.95
+	burst.spread = 180.0
+	burst.initial_velocity_min = 35.0
+	burst.initial_velocity_max = 95.0
+	burst.gravity = Vector2.ZERO
+	burst.color = Color(0.42, 0.96, 1.0, 1.0)
+	parent_node.add_child(burst)
+	get_tree().create_timer(0.4).timeout.connect(burst.queue_free)
+
+
+func _on_hurtbox_area_entered(area: Area2D) -> void:
+	_apply_hazard_from_area(area)
+
+
+func _check_overlapping_hazards() -> void:
+	for area in hurtbox.get_overlapping_areas():
+		_apply_hazard_from_area(area)
+		if invuln_timer > 0.0 or is_dead:
+			return
+
+
+func _apply_hazard_from_area(area: Area2D) -> void:
+	if area == null or is_dead or invuln_timer > 0.0:
+		return
+	var dmg: int = 0
+	if area.has_meta("contact_damage"):
+		dmg = int(area.get_meta("contact_damage"))
+	elif area.get_parent() != null and "contact_damage" in area.get_parent():
+		dmg = int(area.get_parent().contact_damage)
+	if dmg > 0:
+		take_damage(dmg, area.global_position, true)

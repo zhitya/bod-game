@@ -1,0 +1,45 @@
+# Art Bible & Pixel-Art Standards
+
+> **Статус документа:** Living Document (синхронізовано з Milestone 4.2)  
+> **Проєкт:** `B.O.D. (Bads Own Dimension)`  
+> **Стиль:** Стилізований **dark-arcade (~12+)**, в'юпорт **`640×360`**, тайли **`16×16`**, формат **`32bpp RGBA`**.
+
+---
+
+## Реєстр усіх ігрових асетів (`assets/sprites/`) `[All 32bpp RGBA]`
+
+| Файл | Розмір | Кадри | Статус | Опис |
+|---|---|---:|---|---|
+| `player.png` | `96×16` (`16×16`/к) | `6` | `[Implemented]` | Виживальник (`idle, run1-2, jump, fall, hurt`) |
+| `jetpack.png` | `32×16` (`16×16`/к) | `2` | `[Implemented M3]` | Джетпак позаду героя (`0=спокій`, `1=полум'я польоту`) |
+| `shield_ring.png` | `24×24` | `1` | `[Implemented M3]` | Напівпрозоре бірюзове кільце Енергощита |
+| `bullet.png`, `bullet_uv_mk2.png`, `bullet_shotgun.png` | `8×4`, `10×5`, `6×4` | `1` | `[Implemented]` | Снаряди `UV Carbine Mk.I/II/III` та `Bio-Shotgun` |
+| `reticle.png`, `coin.png`, `delivery_cure.png` | `9×9`, `32×8`, `48×16` | `1/4/3` | `[Implemented]` | Приціл, Bio-Coin, контейнер ліків |
+| `enemy_virus.png`, `enemy_virus2.png`, `enemy_virus2_bullet.png` | `144×24`, `168×24`, `20×6` | `6/6/2` | `[Implemented]` | `Virus 1`, `Virus 2` (біо-лайм), кислотна куля |
+| `enemy_proto_rat.png`, `enemy_wulf_infected.png` | `192×24`, `216×24` | `6/6` | `[Implemented]` | Наземні мутовані тварини Біому 1 |
+| `boss_inter_virus.png` | `384×96` (`96×96`/к) | `4` | `[Implemented M3]` | Бос 1 **`Inter Virus`** (`0..2` панцир/ядра/щупальця, `3` розрив смерті) |
+| `boss1_bullet.png` | `28×8` (`14×8`/к) | `2` | `[Implemented M3]` | Далека атака `Inter Virus` за референсом `temp/boss1-virus bullet.jpg` |
+| `boss1_tentacle_slash.png` | `252×64` (`84×64`/к) | `3` | `[Implemented M3]` | Збільшена ближня атака щупальцями за референсом `temp/boss1-tantacle slash.jpg` |
+| `ambient_bird.png`, `ambient_spider.png`, `ambient_cocoon.png` | `32×8`, `16×8`, `24×16` | `2/2/2` | `[Implemented]` | Фонова живність Біому 1 без колізій |
+| `bg_nature_{sky,far,mid}.png` | `640×360` | `1` | `[Implemented]` | 3 безшовні `Parallax2D` шари Біому 1 (+ 10 профілів `LevelMoodData`) |
+| `tiles_infected_nature.png`, `prop_*.png` | `64×48`, `16×16`–`32×32` | — | `[Implemented]` | Тайлсет та пропси зараженої природи |
+| `enemy_sguvno.png` | `64×32` (`32×32`/к) | `2` | `[Implemented]` | Секретний код `Sguvno` — заміна спрайтів усіх ворогів і боса |
+| `player_santa.png` | `96×16` (`16×16`/к) | `6` | `[Implemented]` | Скін Новорічного Санти (після покупки `Коломойчика`) |
+| `bullet_xmas_tree.png` | `12×8` | `1` | `[Implemented]` | Снаряд-ялинка для `Новорічного РПГ` |
+| `secret_big_tree.png`, `npc_friend.png` | `64×96`, `32×16` | `1/2` | `[Implemented]` | Секретний рівень (`platonluchuyfr`): велика ялинка та піксельний друг |
+| `companion_mama.png`, `projectile_slipper.png` | `64×16`, `12×8` | `4/1` | `[Implemented]` | Код `mamamimi`: компаньйон Мама та надпотужний Тапок (`25` dmg / 10с) |
+| `festive_hat_small.png`, `prop_mini_xmas_tree.png`, `festive_garland.png` | `12×8`, `24×36`, `128×10` | `1/1/2` | `[Implemented]` | Сезонний Новорічний івент (`10.12–05.01`): шапки, міні-ялинки, миготлива гірлянда |
+| `tiles_infected_city.png` | `64×48` (`4×3` × `16×16`) | — | `[Implemented M4.1]` | Тайлсет Біому 2: тріснутий асфальт, решітка зливостоку, бетон, стара цегла/плющ, іржаві балкони та естакади |
+| `bg_city_{sky,far,mid}.png` | `640×360` | `1` | `[Implemented M4.1]` | 3 безшовні `Parallax2D` шари Біому 2 (без фіолетового на фоні — цегляні будинки, сітки, стовпи/дроти, тусклі бурштинові ліхтарі) |
+| `prop_city_{lamp,trashbin,sign,car,fence}.png` | `32×48`..`48×24` | `2/1/1/1/1` | `[Implemented M4.1]` | Пропси зараженого міста (миготливий ліхтар, контейнер, знак карантину, іржаве авто, сітка) |
+| `ambient_crow.png`, `ambient_sewer_rat.png` | `32×8`, `24×8` | `2/2` | `[Implemented M4.1]` | Фонова міська живність без колізій (ворони в небі, нейтрально-сірі щури 8px на тротуарі) |
+| `enemy_infected_man1.png` | `120×24` (`20×24`/к) | `6` | `[Implemented M4.1]` | Заражений чоловік 1 (синє худі, рюкзак, фіолетове око/рука, ближній бій голіруч; за `temp/infected man 1.jpeg`) |
+| `enemy_infected_man2.png` | `224×28` (`32×28`/к) | `7` | `[Implemented M4.1]` | Заражений чоловік 2 (оливкова куртка, масивна фіолетова рука, бейсбольна бита; за `temp/infected man 2.jpeg`) |
+| `enemy_infected_man3.png` | `144×24` (`24×24`/к) | `6` | `[Implemented M4.1]` | Заражений чоловік 3 (тактична куртка, карго, мутована рука, пістолет, фіксована стійка стрільби; за `temp/infected man 3.jpeg`) |
+| `enemy_city_bullet.png`, `bullet_rail_mk{1,3}.png` | `20×4`, `14×4`, `16×5` | `2/1/1` | `[Implemented M4.1]` | Трасер пістолета `Man 3` та пробивні заряди `Rail-Pulse Rifle Mk.I–III` |
+| `companion_ally.png`, `ally_bullet.png` | `100×20`, `8×4` | `5/1` | `[Implemented M4.2]` | Сюжетний Напарник-виживальник (коричнева шкіряна куртка, борода, пістолет, без фіолетового) та його куля |
+| `enemy_infected_soldier.png`, `enemy_ak_bullet.png` | `168×26`, `24×4` | `6/2` | `[Implemented M4.2]` | Заражений військовий із камуфляжем та АК-47 (дерев'яний приклад, фіолетова рука) + оранжево-червоний трасер |
+| `enemy_infected_sbu.png`, `enemy_sbu_bullet.png` | `192×26`, `28×4` | `6/2` | `[Implemented M4.2]` | Заражений спецпризначенець СБУ в чорному шоломі з окулярами, антеною, фронтальним балістичним щитом і гвинтівкою |
+| `boss_military_apc.png`, `boss2_minigun_bullet.png` | `640×64` (`128×64`/к), `24×4` | `5/2` | `[Implemented M4.2]` | Бос 2 — Військова бронемашина (`ARMORED APC`) з роторним мініганом і десантним люком + трасер мінігану |
+| `prop_safehouse_door.png`, `bg_safehouse_interior.png` | `48×56`, `640×360` | `1/1` | `[Implemented M4.2]` | Вхід до будинку на Секторі 16 та теплий інтер'єр укриття для катсцени вибору Напарника |
+| `temp/*` | `1024×1024` / `1728×2304` `24bpp` | — | `[Reference Only]` | Концепт-референси користувача |

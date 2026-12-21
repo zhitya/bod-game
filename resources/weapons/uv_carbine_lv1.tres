@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/bullet.tscn" id="2_bullet"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bullet.png" id="3_tex"]
+
+[resource]
+script = ExtResource("1_script")
+weapon_id = "uv_carbine_lv1"
+weapon_name = "UV Carbine Mk.I"
+tier = 1
+damage = 1
+bullet_speed = 260.0
+fire_cooldown = 0.18
+bullet_lifetime = 1.6
+pellets = 1
+spread_deg = 1.0
+homing_turn_rate = 0.0
+projectile_color = Color(1, 1, 1, 1)
+muzzle_flash_color = Color(0.42, 0.96, 1, 1)
+projectile_texture = ExtResource("3_tex")
+bullet_scene = ExtResource("2_bullet")

@@ -1,0 +1,154 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/cutscene_sector16_house.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bg_safehouse_interior.png" id="2_bg"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player.png" id="3_hero"]
+[ext_resource type="Texture2D" path="res://assets/sprites/companion_ally.png" id="4_ally"]
+
+[node name="CutsceneSector16House" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="BG" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="HeroSprite" type="Sprite2D" parent="."]
+position = Vector2(80, 260)
+scale = Vector2(2, 2)
+texture = ExtResource("3_hero")
+hframes = 6
+
+[node name="AllySprite" type="Sprite2D" parent="."]
+position = Vector2(436, 256)
+scale = Vector2(2, 2)
+texture = ExtResource("4_ally")
+flip_h = true
+hframes = 5
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="TopBar" type="ColorRect" parent="UI"]
+offset_right = 640.0
+offset_bottom = 26.0
+color = Color(0.05, 0.04, 0.07, 0.92)
+
+[node name="SceneTitle" type="Label" parent="UI/TopBar"]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 5.0
+offset_right = 626.0
+offset_bottom = 22.0
+theme_override_colors/font_color = Color(0.95, 0.78, 0.42, 1)
+theme_override_font_sizes/font_size = 10
+text = "СЕКТОР 16 — УКРИТТЯ В ЖИТЛОВОМУ БУДИНКУ"
+horizontal_alignment = 1
+
+[node name="BottomBar" type="ColorRect" parent="UI"]
+offset_top = 334.0
+offset_right = 640.0
+offset_bottom = 360.0
+color = Color(0.05, 0.04, 0.07, 0.92)
+
+[node name="AllySpeech" type="Label" parent="UI"]
+visible = false
+offset_left = 290.0
+offset_top = 152.0
+offset_right = 616.0
+offset_bottom = 204.0
+theme_override_colors/font_color = Color(1, 0.93, 0.72, 1)
+theme_override_colors/font_outline_color = Color(0.06, 0.04, 0.09, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 10
+text = "«Привіт, друже! Треба допомога у врятуванні світу.»"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="HeroSpeech" type="Label" parent="UI"]
+visible = false
+offset_left = 40.0
+offset_top = 166.0
+offset_right = 380.0
+offset_bottom = 212.0
+theme_override_colors/font_color = Color(0.45, 0.96, 1, 1)
+theme_override_colors/font_outline_color = Color(0.06, 0.04, 0.09, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 10
+text = ""
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="HeroChoiceBox" type="VBoxContainer" parent="UI"]
+visible = false
+offset_left = 44.0
+offset_top = 92.0
+offset_right = 390.0
+offset_bottom = 172.0
+theme_override_constants/separation = 6
+
+[node name="Prompt" type="Label" parent="UI/HeroChoiceBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.96, 1, 1)
+theme_override_colors/font_outline_color = Color(0.06, 0.04, 0.09, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 9
+text = "Обери відповідь героя:"
+
+[node name="AcceptBtn" type="Button" parent="UI/HeroChoiceBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "1) Так, я не проти друга — натисніть [E]"
+alignment = 0
+
+[node name="RefuseBtn" type="Button" parent="UI/HeroChoiceBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "2) Ні, я не хочу ні з ким бути — натисніть [Q]"
+alignment = 0
+
+[node name="DonePanel" type="ColorRect" parent="UI"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.04, 0.09, 0.82)
+
+[node name="Center" type="CenterContainer" parent="UI/DonePanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="UI/DonePanel/Center"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="UI/DonePanel/Center/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.42, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "СЕКТОР 16 ПРОЙДЕНО!"
+horizontal_alignment = 1
+
+[node name="Details" type="Label" parent="UI/DonePanel/Center/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.95, 0.93, 1)
+theme_override_font_sizes/font_size = 10
+text = ""
+horizontal_alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="UI/DonePanel/Center/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="NextBtn" type="Button" parent="UI/DonePanel/Center/VBox/Buttons"]
+layout_mode = 2
+text = "Сектор 17 ▶"
+
+[node name="ShopBtn" type="Button" parent="UI/DonePanel/Center/VBox/Buttons"]
+layout_mode = 2
+text = "База / Магазин"

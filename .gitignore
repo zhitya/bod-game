@@ -1,0 +1,15 @@
+# Godot 4 cache & local editor files
+.godot/
+*.translation
+
+# Raw reference images (not game assets)
+temp/
+
+# Compiled builds (B.O.D.exe > 100 MB is published via GitHub Releases; web build via gh-pages)
+build/
+
+# Local helper scripts & OS clutter
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
