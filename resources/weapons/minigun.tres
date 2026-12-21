@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/bullet.tscn" id="2_bullet"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bullet_minigun.png" id="3_tex"]
+
+[resource]
+script = ExtResource("1_script")
+weapon_id = "minigun"
+weapon_name = "Minigun"
+tier = 3
+damage = 4
+bullet_speed = 480.0
+fire_cooldown = 0.065
+bullet_lifetime = 1.6
+pellets = 1
+spread_deg = 4.5
+explosion_radius = 0.0
+explosion_damage = 0
+pierce_count = 1
+homing_turn_rate = 0.0
+mag_size = 20
+reload_duration = 5.0
+root_while_firing = true
+root_while_reloading = true
+projectile_color = Color(1, 1, 1, 1)
+muzzle_flash_color = Color(1, 0.84, 0.32, 1)
+projectile_texture = ExtResource("3_tex")
+bullet_scene = ExtResource("2_bullet")

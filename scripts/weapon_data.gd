@@ -16,6 +16,10 @@ extends Resource
 @export var explosion_damage: int = 0
 @export var pierce_count: int = 0
 @export var homing_turn_rate: float = 0.0
+@export var mag_size: int = 0
+@export var reload_duration: float = 0.0
+@export var root_while_firing: bool = false
+@export var root_while_reloading: bool = false
 @export var projectile_color: Color = Color(1.0, 1.0, 1.0, 1.0)
 @export var muzzle_flash_color: Color = Color(0.42, 0.96, 1.0, 1.0)
 @export var projectile_texture: Texture2D

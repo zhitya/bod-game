@@ -82,11 +82,12 @@
    - Сигнал `language_changed(new_lang: String)` оновлює на льоту `main_menu.gd`, `shop_screen.gd`, `hud.gd` (включно з меню паузи `[ESC]`), `level.gd`, `boss_inter_virus.gd` та `boss_military_apc.gd`.
    - Поле `"language"` персиститься в `user://save_bod.json` (`GameState.save_progress()` / `load_progress()`); старі сейви без поля автоматично встановлюють `"en"`.
 2. **Англомовні коментарі у коді (`.agents/skills/code-comments-and-localization/SKILL.md`):**
-   - Усі 44 скрипти у `scripts/*.gd` містять стислі англійські doc-коментарі (`##`) та пояснення складної логіки (`0` кириличних коментарів у коді; український текст ізольовано виключно у `scripts/loc.gd`).
+   - Усі 46 скриптів у `scripts/*.gd` містять стислі англійські doc-коментарі (`##`) та пояснення складної логіки (`0` кириличних коментарів у коді; український текст ізольовано виключно у `scripts/loc.gd`).
 
 ---
 
-## 6. Контракти Milestone 5.2A (`kirieshki` + Міні-біом Пекло)
+## 6. Контракти Milestone 5.2A–5.2B (`kirieshki`: Пекло → Гелловін → Гоблін → Мініган)
 
-- **Прогресія в `game_state.gd`:** `enum KirieshkiStage { LOCKED, ACTIVE, HELL_UNLOCKED, HALLOWEEN_UNLOCKED, GOBLIN_UNLOCKED, MINIGUN_OWNED }`, масив `veteran_completed_levels` (`1..20` у довільному порядку), `hell_highest_unlocked` (`1..3`), `current_secret_stage`, `pending_hell_teleport` — усе зберігається у `save_bod.json`.
-- **Рівні та актори Пекла:** `level.gd` підтримує `@export var secret_stage_id` (`"hell_1".."hell_3"`), вимикає новорічний сніг у Пеклі, запускає `bgm_hell` / `bgm_boss_hell_lord`, та маршрутизує `hell_1 → hell_2 → hell_3`. Актори: `enemy_imp.gd`, `enemy_winged_demon.gd`, `boss_hell_lord.gd` (`fixed_max_hp = 420` без інфляції Ветерана), `hell_sword_wave.gd`, `hell_lava_geyser.gd`.
+- **Прогресія в `game_state.gd`:** `enum KirieshkiStage { LOCKED, ACTIVE, HELL_UNLOCKED, HALLOWEEN_UNLOCKED, GOBLIN_UNLOCKED, MINIGUN_OWNED }`, масив `veteran_completed_levels` (`1..20` у довільному порядку), `hell_highest_unlocked` (`1..3`), `minigun_unlocked`, `current_secret_stage`, `pending_hell_teleport` — усе зберігається у `save_bod.json`.
+- **Рівні та актори Пекла / Гобліна:** `level.gd` підтримує `@export var secret_stage_id` (`"hell_1".."hell_3"`, `"goblin_lair"`), маршрутизує `hell_1 → hell_2 → hell_3 → secret_halloween_room.tscn → secret_goblin_lair.tscn`. Актори: `enemy_imp.gd`, `enemy_winged_demon.gd`, `boss_hell_lord.gd` (`420 HP` фіксовано), `boss_goblin_lord.gd` (`600 HP` фіксовано), `secret_halloween_room.gd`.
+- **Механіка магазину, руту та перезарядки (`weapon_data.gd` + `player.gd` + `hud.gd`):** нові поля `mag_size`, `reload_duration`, `root_while_firing`, `root_while_reloading`; `player.gd` відстежує `weapon_mag_ammo[weapon_id]`, `is_reloading`, `is_rooted_by_weapon`, малює над героєм шкалу перезарядки, забороняє ходьбу/стрибки/ривок/джетпак під час стрільби та 5-секундної перезарядки, а при перемиканні зброї зберігає `0/20` до повного завершення перезарядки; сигнал `weapon_ammo_changed` оновлює `hud.gd`.

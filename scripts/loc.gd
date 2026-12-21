@@ -94,6 +94,7 @@ const STRINGS: Dictionary = {
 
 	# --- Hero Summary Tags ---
 	"tag_xmas_rpg": {"en": "Festive RPG", "de": "Fest-RPG", "uk": "Новорічне РПГ"},
+	"tag_minigun": {"en": "Minigun", "de": "Minigun", "uk": "Мініган"},
 	"tag_shield": {"en": "Shield Lv.%d", "de": "Schild Lv.%d", "uk": "Щит Lv.%d"},
 	"tag_jetpack": {"en": "Jetpack", "de": "Jetpack", "uk": "Джетпак"},
 	"tag_jetpack_mk2": {"en": "Jetpack Mk.II", "de": "Jetpack Mk.II", "uk": "Джетпак Mk.II"},
@@ -306,12 +307,80 @@ const STRINGS: Dictionary = {
 		"de": "🔥 VETERANEN-MEISTER (20/20)! TELEPORT IN DIE HÖLLE...",
 		"uk": "🔥 МАЙСТЕР ВЕТЕРАНА (20/20)! ТЕЛЕПОРТАЦІЯ В ПЕКЛО...",
 	},
+	# --- Halloween Trophy Room, Goblin Cutscene & Goblin Lair (M5.2B) ---
+	"hw_title": {
+		"en": "HALLOWEEN TROPHY ROOM",
+		"de": "HALLOWEEN-TROPHÄENRAUM",
+		"uk": "ГЕЛЛОВІН-КІМНАТА",
+	},
+	"hw_buy_prompt": {
+		"en": "Buy weapon? [E] (1000 coins)",
+		"de": "Waffe kaufen? [E] (1000 Münzen)",
+		"uk": "Купити зброю? [E] (1000 коїнів)",
+	},
+	"hw_no_coins": {
+		"en": "Not enough coins (need 1000)! Returning to Shop...",
+		"de": "Zu wenig Münzen (1000 nötig)! Zurück zum Shop...",
+		"uk": "Недостатньо коїнів (потрібно 1000)! Телепорт у Магазин...",
+	},
+	"hw_hero_hey": {
+		"en": "\"Hey, that's mine!\"",
+		"de": "\"Hey, das gehört mir!\"",
+		"uk": "«Гей, це моє!»",
+	},
+	"hw_goblin_laugh": {
+		"en": "\"Hehehe! Mine now!\"",
+		"de": "\"Hehehe! Jetzt meins!\"",
+		"uk": "«Хе-хе-хе! Тепер моє!»",
+	},
+	"goblin_lair_title": {
+		"en": "GOBLIN LAIR — GRAND GOBLIN LORD",
+		"de": "GOBLIN-VERSTECK — GROSSER GOBLIN-LORD",
+		"uk": "ЛІГВО ГОБЛІНА — ЛОРД ВЕЛИКИЙ ГОБЛІН",
+	},
+	"goblin_lair_hint": {
+		"en": "GOBLIN LORD: Dodge stolen Minigun bursts & bombs! Strike during his reload!",
+		"de": "GOBLIN-LORD: Weiche Minigun-Salven & Bomben aus! Greif beim Nachladen an!",
+		"uk": "ЛОРД ГОБЛІН: Ухиляйся від черг Мінігана й бомб! Бий під час його перезарядки!",
+	},
+	"goblin_intro_line": {
+		"en": "\"If you want yours back, you have to go through me!\"",
+		"de": "\"Wenn du deins zurückwillst, musst du an mir vorbei!\"",
+		"uk": "«Якщо ти хочеш своє дістати, то треба пройти через мене!»",
+	},
+	"boss_goblin_name": {
+		"en": "GRAND GOBLIN LORD",
+		"de": "GROSSER GOBLIN-LORD",
+		"uk": "ЛОРД ВЕЛИКИЙ ГОБЛІН",
+	},
+	"obj_goblin_boss": {
+		"en": "GOBLIN LAIR: DEFEAT THE GRAND GOBLIN LORD",
+		"de": "GOBLIN-VERSTECK: BESIEGE DEN GOBLIN-LORD",
+		"uk": "ЛІГВО ГОБЛІНА: ПЕРЕМОГТИ ЛОРДА ГОБЛІНА",
+	},
+	"win_goblin_boss": {
+		"en": "GOBLIN LORD DEFEATED! MINIGUN UNLOCKED IN ARSENAL!",
+		"de": "GOBLIN-LORD BESIEGT! MINIGUN IM ARSENAL FREIGESCHALTET!",
+		"uk": "ЛОРДА ГОБЛІНА ПЕРЕМОЖЕНО! МІНІГАН ВІДКРИТО В АРСЕНАЛІ!",
+	},
+	"goblin_warn_burst": {
+		"en": "⚠ STOLEN MINIGUN BURST — DODGE!",
+		"de": "⚠ MINIGUN-SALVE — AUSWEICHEN!",
+		"uk": "⚠ ЧЕРГА З МІНІГАНА — УХИЛЯЙСЯ!",
+	},
+	"goblin_warn_bombs": {
+		"en": "⚠ GOBLIN BOMBS INCOMING!",
+		"de": "⚠ GOBLIN-BOMBEN IM ANFLUG!",
+		"uk": "⚠ ЛЕТЯТЬ ГОБЛІНСЬКІ БОМБИ!",
+	},
 
 	# --- HUD & Pause ---
 	"hud_shield_ready": {"en": "SHIELD Lv.%d: READY", "de": "SCHILD Lv.%d: BEREIT", "uk": "ЩИТ Lv.%d: АКТИВНИЙ"},
 	"hud_shield_charge": {"en": "SHIELD Lv.%d: %d%%", "de": "SCHILD Lv.%d: %d%%", "uk": "ЩИТ Lv.%d: ЗАРЯД %d%%"},
 	"hud_coins": {"en": "COINS: %d (+%d)", "de": "MÜNZEN: %d (+%d)", "uk": "КОЇНИ: %d (+%d)"},
 	"hud_weapon": {"en": "WEAPON: %s", "de": "WAFFE: %s", "uk": "ЗБРОЯ: %s"},
+	"hud_weapon_ammo": {"en": "WEAPON: %s [%d/%d]", "de": "WAFFE: %s [%d/%d]", "uk": "ЗБРОЯ: %s [%d/%d]"},
+	"hud_weapon_reload": {"en": "WEAPON: %s [RELOAD %.1fs]", "de": "WAFFE: %s [LADEN %.1fs]", "uk": "ЗБРОЯ: %s [ПЕРЕЗАРЯДКА %.1fс]"},
 	"hud_enemies": {"en": "ENEMIES: %d/%d", "de": "GEGNER: %d/%d", "uk": "ВОРОГИ: %d/%d"},
 	"hud_time_active": {"en": "[Q] TIME: %d%%", "de": "[Q] ZEIT: %d%%", "uk": "[Q] ЧАС: %d%%"},
 	"hud_time_ready": {"en": "[Q] TIME: READY", "de": "[Q] ZEIT: BEREIT", "uk": "[Q] ЧАС: ГОТОВО"},
@@ -638,6 +707,7 @@ func get_secret_title(stage_id: String) -> String:
 		"hell_1": return t("hell_title_1")
 		"hell_2": return t("hell_title_2")
 		"hell_3": return t("hell_title_3")
+		"goblin_lair": return t("goblin_lair_title")
 	return stage_id
 
 
@@ -647,4 +717,5 @@ func get_secret_hint(stage_id: String) -> String:
 		"hell_1": return t("hell_hint_1")
 		"hell_2": return t("hell_hint_2")
 		"hell_3": return t("hell_hint_3")
+		"goblin_lair": return t("goblin_lair_hint")
 	return t("default_b2")

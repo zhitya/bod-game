@@ -268,8 +268,10 @@ func _refresh_ui() -> void:
 			_secret_portal_btn.text = Loc.tf("btn_portal_hell", [GameState.hell_highest_unlocked])
 		elif stage == GameState.KirieshkiStage.HALLOWEEN_UNLOCKED:
 			_secret_portal_btn.text = Loc.t("btn_portal_halloween")
-		elif stage >= GameState.KirieshkiStage.GOBLIN_UNLOCKED:
+		elif stage == GameState.KirieshkiStage.GOBLIN_UNLOCKED:
 			_secret_portal_btn.text = Loc.t("btn_portal_goblin")
+		elif stage >= GameState.KirieshkiStage.MINIGUN_OWNED:
+			_secret_portal_btn.text = Loc.tf("btn_portal_hell", [GameState.hell_highest_unlocked])
 
 	# Biome tabs state
 	var b2_unlocked: bool = GameState.highest_unlocked_level >= 11
@@ -426,8 +428,13 @@ func _on_play_next() -> void:
 
 func _on_secret_portal_pressed() -> void:
 	AudioManager.play_sfx("hell_portal", -2.0, 0.04)
-	# In M5.2A, portal launches the highest unlocked Hell stage (1..3); M5.2B routes Halloween/Goblin stages.
-	GameState.go_to_hell_level(GameState.hell_highest_unlocked)
+	match GameState.kirieshki_stage:
+		GameState.KirieshkiStage.HALLOWEEN_UNLOCKED:
+			GameState.go_to_halloween_room()
+		GameState.KirieshkiStage.GOBLIN_UNLOCKED:
+			GameState.go_to_goblin_lair()
+		_:
+			GameState.go_to_hell_level(GameState.hell_highest_unlocked)
 
 
 func _on_reset() -> void:

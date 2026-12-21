@@ -26,6 +26,9 @@ const MAIN_MENU_SCENE_PATH: String = "res://scenes/main_menu.tscn"
 const SHOP_SCENE_PATH: String = "res://scenes/shop_screen.tscn"
 const SECRET_LEVEL_PATH: String = "res://scenes/levels/secret_new_year.tscn"
 const CUTSCENE_S16_PATH: String = "res://scenes/cutscene_sector16_house.tscn"
+const HALLOWEEN_ROOM_PATH: String = "res://scenes/secret_halloween_room.tscn"
+const GOBLIN_LAIR_PATH: String = "res://scenes/levels/secret_goblin_lair.tscn"
+const MINIGUN_COST: int = 1000
 const SGUVNO_TEX: Texture2D = preload("res://assets/sprites/enemy_sguvno.png")
 const FESTIVE_HAT_TEX: Texture2D = preload("res://assets/sprites/festive_hat_small.png")
 const MINI_XMAS_TREE_TEX: Texture2D = preload("res://assets/sprites/prop_mini_xmas_tree.png")
@@ -112,6 +115,7 @@ var kirieshki_code_active: bool = false
 var kirieshki_stage: int = KirieshkiStage.LOCKED
 var veteran_completed_levels: Array[int] = []
 var hell_highest_unlocked: int = 1
+var minigun_unlocked: bool = false
 var current_secret_stage: String = ""
 var pending_hell_teleport: bool = false
 
@@ -205,6 +209,8 @@ func get_hero_summary_text() -> String:
 		parts.append("Rail Mk.%d" % rail_rifle_tier)
 	if kolomoychyk_bought:
 		parts.append(Loc.t("tag_xmas_rpg"))
+	if minigun_unlocked:
+		parts.append(Loc.t("tag_minigun"))
 	if shield_level > 0:
 		parts.append(Loc.tf("tag_shield", [shield_level]))
 	if jetpack_unlocked:
@@ -606,6 +612,10 @@ func get_owned_weapons() -> Array[WeaponData]:
 		var rpg := load("res://resources/weapons/festive_rpg.tres") as WeaponData
 		if rpg != null:
 			list.append(rpg)
+	if minigun_unlocked:
+		var mg := load("res://resources/weapons/minigun.tres") as WeaponData
+		if mg != null:
+			list.append(mg)
 	return list
 
 
@@ -645,6 +655,37 @@ func mark_hell_stage_cleared(hell_idx: int) -> void:
 		if kirieshki_stage < KirieshkiStage.HALLOWEEN_UNLOCKED:
 			kirieshki_stage = KirieshkiStage.HALLOWEEN_UNLOCKED
 	save_progress()
+
+
+## Enter the spooky Halloween Trophy Room where the framed Minigun awaits.
+func go_to_halloween_room() -> void:
+	get_tree().paused = false
+	current_secret_stage = "halloween_room"
+	get_tree().change_scene_to_file(HALLOWEEN_ROOM_PATH)
+
+
+## Record that the Goblin stole the purchased Minigun and unlock the Goblin Lair.
+func mark_minigun_stolen() -> void:
+	if kirieshki_stage < KirieshkiStage.GOBLIN_UNLOCKED:
+		kirieshki_stage = KirieshkiStage.GOBLIN_UNLOCKED
+	save_progress()
+
+
+## Enter the Goblin Lair boss arena to confront the Grand Goblin Lord.
+func go_to_goblin_lair() -> void:
+	get_tree().paused = false
+	current_secret_stage = "goblin_lair"
+	difficulty = Difficulty.VETERAN
+	difficulty_changed.emit(int(difficulty))
+	get_tree().change_scene_to_file(GOBLIN_LAIR_PATH)
+
+
+## Permanently grant the Minigun to the player's arsenal after defeating the Goblin Lord.
+func unlock_minigun_reward() -> void:
+	minigun_unlocked = true
+	kirieshki_stage = KirieshkiStage.MINIGUN_OWNED
+	save_progress()
+	upgrades_changed.emit()
 
 
 func set_ally_recruited(val: bool) -> void:
@@ -704,6 +745,7 @@ func save_progress() -> void:
 		"kirieshki_stage": kirieshki_stage,
 		"veteran_completed_levels": veteran_completed_levels,
 		"hell_highest_unlocked": hell_highest_unlocked,
+		"minigun_unlocked": minigun_unlocked,
 		"vol_master": vol_master,
 		"vol_music": vol_music,
 		"vol_sfx": vol_sfx,
@@ -821,6 +863,7 @@ func load_progress() -> void:
 	kirieshki_code_active = bool(d.get("kirieshki_code_active", false))
 	kirieshki_stage = clampi(int(d.get("kirieshki_stage", KirieshkiStage.LOCKED)), 0, KirieshkiStage.MINIGUN_OWNED)
 	hell_highest_unlocked = clampi(int(d.get("hell_highest_unlocked", 1)), 1, HELL_SCENES.size())
+	minigun_unlocked = bool(d.get("minigun_unlocked", false))
 	veteran_completed_levels.clear()
 	var raw_vet: Variant = d.get("veteran_completed_levels", null)
 	if typeof(raw_vet) == TYPE_ARRAY:
@@ -871,6 +914,7 @@ func reset_progress() -> void:
 	kirieshki_stage = KirieshkiStage.LOCKED
 	veteran_completed_levels.clear()
 	hell_highest_unlocked = 1
+	minigun_unlocked = false
 	current_secret_stage = ""
 	pending_hell_teleport = false
 	for p in [SAVE_PATH, SAVE_BACKUP_PATH, SAVE_TEMP_PATH]:

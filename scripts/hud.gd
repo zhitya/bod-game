@@ -394,8 +394,30 @@ func update_coins(banked: int, run_collected: int) -> void:
 
 func update_weapon(weapon_name: String) -> void:
 	_cached_weapon = weapon_name
-	var display_name: String = Loc.t("tag_xmas_rpg") if weapon_name == "Festive RPG" else weapon_name
+	var display_name: String = _localized_weapon_name(weapon_name)
 	weapon_label.text = Loc.tf("hud_weapon", [display_name])
+
+
+func update_weapon_ammo(weapon_name: String, ammo: int, mag_size: int, reloading: bool, reload_left: float) -> void:
+	_cached_weapon = weapon_name
+	var display_name: String = _localized_weapon_name(weapon_name)
+	if mag_size <= 0:
+		weapon_label.text = Loc.tf("hud_weapon", [display_name])
+		weapon_label.add_theme_color_override("font_color", Color(0.65, 0.94, 1.0, 1.0))
+	elif reloading:
+		weapon_label.text = Loc.tf("hud_weapon_reload", [display_name, reload_left])
+		weapon_label.add_theme_color_override("font_color", Color(1.0, 0.42, 0.24, 1.0))
+	else:
+		weapon_label.text = Loc.tf("hud_weapon_ammo", [display_name, ammo, mag_size])
+		weapon_label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.34, 1.0))
+
+
+func _localized_weapon_name(weapon_name: String) -> String:
+	if weapon_name == "Festive RPG":
+		return Loc.t("tag_xmas_rpg")
+	if weapon_name == "Minigun":
+		return Loc.t("tag_minigun")
+	return weapon_name
 
 
 func update_sector_title(title: String) -> void:

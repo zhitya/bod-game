@@ -8,6 +8,7 @@ signal shield_changed(shield_ready: bool, regen_ratio: float, shield_level: int)
 signal bullet_time_changed(active: bool, ratio: float, level: int)
 signal dash_changed(ready: bool, ratio: float, level: int)
 signal weapon_changed(weapon_name: String)
+signal weapon_ammo_changed(weapon_name: String, ammo: int, mag_size: int, reloading: bool, reload_left: float)
 signal died
 signal shot_fired(bullet: Node2D)
 
@@ -50,6 +51,13 @@ var current_hp: int = 5
 var owned_weapons: Array[WeaponData] = []
 var weapon_index: int = 0
 var carried_cargo: Node2D = null
+
+# Magazine & rooted reload state (used by Minigun: 20-shot mag, 5.0s rooted reload)
+var weapon_mag_ammo: Dictionary = {}
+var is_reloading: bool = false
+var reload_timer: float = 0.0
+var is_rooted_by_weapon: bool = false
+var force_shoot_held: bool = false
 
 # Energy Shield (Lv.1 = 14s regen, Lv.2 = 10s regen)
 var shield_ready: bool = false
@@ -96,6 +104,9 @@ func _ready() -> void:
 		owned_weapons.append(weapon)
 	weapon_index = clampi(GameState.equipped_weapon_index, 0, owned_weapons.size() - 1)
 	weapon = owned_weapons[weapon_index]
+	for w in owned_weapons:
+		if w.mag_size > 0:
+			weapon_mag_ammo[w.weapon_id] = w.mag_size
 
 	max_hp += GameState.bonus_max_hp
 	current_hp = max_hp
@@ -138,6 +149,7 @@ func _ready() -> void:
 	hurtbox.area_entered.connect(_on_hurtbox_area_entered)
 	health_changed.emit(current_hp, max_hp)
 	weapon_changed.emit(weapon.weapon_name)
+	_emit_weapon_ammo()
 
 
 func _exit_tree() -> void:
@@ -186,7 +198,7 @@ func activate_bullet_time() -> bool:
 
 
 func trigger_dash() -> bool:
-	if is_dead or GameState.dash_level <= 0 or dash_timer > 0.0 or dash_cd > 0.0:
+	if is_dead or is_rooted_by_weapon or GameState.dash_level <= 0 or dash_timer > 0.0 or dash_cd > 0.0:
 		return false
 	var input_dir: float = Input.get_axis("move_left", "move_right")
 	dash_dir = sign(input_dir) if abs(input_dir) > 0.05 else facing
@@ -205,12 +217,38 @@ func trigger_dash() -> bool:
 func _equip_weapon(idx: int) -> void:
 	if idx < 0 or idx >= owned_weapons.size() or idx == weapon_index:
 		return
+	# Switching away during reload cancels the timer while keeping empty mag (0/20) so reload cannot be skipped
+	if is_reloading:
+		is_reloading = false
+		reload_timer = 0.0
 	weapon_index = idx
 	GameState.set_equipped_weapon_index(idx)
 	weapon = owned_weapons[idx]
 	muzzle_flash.color = weapon.muzzle_flash_color
 	AudioManager.play_sfx("weapon_switch", -5.0, 0.05)
+	if weapon.mag_size > 0:
+		if not weapon_mag_ammo.has(weapon.weapon_id):
+			weapon_mag_ammo[weapon.weapon_id] = weapon.mag_size
+		if int(weapon_mag_ammo[weapon.weapon_id]) <= 0:
+			_start_weapon_reload()
 	weapon_changed.emit(weapon.weapon_name)
+	_emit_weapon_ammo()
+
+
+func _start_weapon_reload() -> void:
+	if weapon == null or weapon.mag_size <= 0 or is_reloading:
+		return
+	is_reloading = true
+	reload_timer = max(0.2, weapon.reload_duration)
+	AudioManager.play_sfx("minigun_reload_start", -2.0, 0.03)
+	_emit_weapon_ammo()
+
+
+func _emit_weapon_ammo() -> void:
+	if weapon == null:
+		return
+	var cur_ammo: int = int(weapon_mag_ammo.get(weapon.weapon_id, weapon.mag_size)) if weapon.mag_size > 0 else -1
+	weapon_ammo_changed.emit(weapon.weapon_name, cur_ammo, weapon.mag_size, is_reloading, reload_timer)
 
 
 func set_carried_cargo(cargo: Node2D) -> void:
@@ -332,14 +370,36 @@ func _physics_process(delta: float) -> void:
 		dash_changed.emit(dash_cd <= 0.0, 1.0 - (dash_cd / d_max), GameState.dash_level)
 
 	var is_dashing: bool = dash_timer > 0.0
-	if is_dashing:
+	var wants_shoot: bool = Input.is_action_pressed("shoot") or force_shoot_held
+
+	# 0.75. Magazine reload countdown and weapon movement-root check (Minigun)
+	if weapon != null and weapon.mag_size > 0:
+		var cur_ammo: int = int(weapon_mag_ammo.get(weapon.weapon_id, weapon.mag_size))
+		if is_reloading:
+			reload_timer = max(0.0, reload_timer - delta)
+			if reload_timer <= 0.0:
+				is_reloading = false
+				weapon_mag_ammo[weapon.weapon_id] = weapon.mag_size
+				AudioManager.play_sfx("minigun_reload_done", -2.0, 0.03)
+			_emit_weapon_ammo()
+		elif cur_ammo <= 0:
+			_start_weapon_reload()
+		var live_ammo: int = int(weapon_mag_ammo.get(weapon.weapon_id, weapon.mag_size))
+		is_rooted_by_weapon = (is_reloading and weapon.root_while_reloading) or (wants_shoot and weapon.root_while_firing and not is_reloading and live_ammo > 0)
+	else:
+		is_reloading = false
+		is_rooted_by_weapon = false
+
+	if is_dashing and not is_rooted_by_weapon:
 		dash_timer = max(0.0, dash_timer - delta)
 		velocity.x = dash_dir * dash_speed
 		velocity.y = 0.0
 		jetpack_flying = false
 	else:
+		if is_rooted_by_weapon:
+			dash_timer = 0.0
 		# 1. Jetpack thrust (hold Shift or RMB: 6.5s / 10.0s flight, falls at 0, recharges on floor)
-		var wants_fly: bool = has_jetpack and (Input.is_key_pressed(KEY_SHIFT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT))
+		var wants_fly: bool = has_jetpack and not is_rooted_by_weapon and (Input.is_key_pressed(KEY_SHIFT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT))
 		jetpack_flying = false
 		if wants_fly and not jetpack_exhausted and jetpack_fuel > 0.0:
 			jetpack_flying = true
@@ -375,17 +435,19 @@ func _physics_process(delta: float) -> void:
 	if hurt_anim_timer > 0.0:
 		hurt_anim_timer = max(0.0, hurt_anim_timer - delta)
 
-	# 3. Horizontal movement (paused while dashing or in brief hurt knockback)
+	# 3. Horizontal movement (blocked while rooted by Minigun firing/reloading, dashing, or hurt)
 	var input_dir: float = Input.get_axis("move_left", "move_right")
-	if not is_dashing and hurt_anim_timer <= 0.08:
+	if is_rooted_by_weapon:
+		velocity.x = 0.0
+	elif not is_dashing and hurt_anim_timer <= 0.08:
 		if input_dir != 0.0:
 			velocity.x = input_dir * move_speed
 			facing = sign(input_dir)
 		else:
 			velocity.x = move_toward(velocity.x, 0.0, move_speed * 14.0 * delta)
 
-	# 4. Jump and double jump (with variable jump height on release)
-	if Input.is_action_just_pressed("jump") and not jetpack_flying and not is_dashing:
+	# 4. Jump and double jump (blocked while rooted by Minigun firing/reloading)
+	if Input.is_action_just_pressed("jump") and not jetpack_flying and not is_dashing and not is_rooted_by_weapon:
 		if coyote_timer > 0.0:
 			velocity.y = jump_velocity
 			jumps_left = max_jumps - 1
@@ -417,11 +479,25 @@ func _physics_process(delta: float) -> void:
 	jetpack_sprite.frame = 1 if jetpack_flying else 0
 	muzzle.position = MUZZLE_ORIGIN + aim_direction * MUZZLE_RADIUS
 
-	# 6. Firing (WeaponData-driven multi-pellet & spread)
+	# 6. Firing (WeaponData-driven multi-pellet, spread, and magazine consumption)
 	shoot_timer = max(0.0, shoot_timer - delta)
-	if Input.is_action_pressed("shoot") and shoot_timer <= 0.0:
-		_shoot()
-		shoot_timer = weapon.fire_cooldown
+	if wants_shoot and shoot_timer <= 0.0 and not is_reloading:
+		var can_fire: bool = true
+		if weapon != null and weapon.mag_size > 0:
+			var rem: int = int(weapon_mag_ammo.get(weapon.weapon_id, weapon.mag_size))
+			if rem <= 0:
+				can_fire = false
+				_start_weapon_reload()
+		if can_fire:
+			_shoot()
+			shoot_timer = weapon.fire_cooldown
+			if weapon != null and weapon.mag_size > 0:
+				var after_rem: int = max(0, int(weapon_mag_ammo.get(weapon.weapon_id, weapon.mag_size)) - 1)
+				weapon_mag_ammo[weapon.weapon_id] = after_rem
+				if after_rem <= 0:
+					_start_weapon_reload()
+				else:
+					_emit_weapon_ammo()
 
 	if flash_timer > 0.0:
 		flash_timer -= delta
@@ -440,15 +516,27 @@ func _physics_process(delta: float) -> void:
 		global_position.y = level_bounds.position.y + 18.0
 		velocity.y = max(0.0, velocity.y)
 
-	# 8. Sprite animation and vertical jetpack fuel bar redraw
-	_update_animation(delta, input_dir)
-	if has_jetpack:
+	# 8. Sprite animation, jetpack fuel bar, and Minigun reload gauge redraw
+	_update_animation(delta, 0.0 if is_rooted_by_weapon else input_dir)
+	if has_jetpack or is_reloading or (weapon != null and weapon.mag_size > 0):
 		queue_redraw()
 
 
 func _draw() -> void:
+	if is_dead:
+		return
+	# Over-hero flashing reload progress bar during mandatory Minigun 5.0s reload
+	if is_reloading and weapon != null and weapon.reload_duration > 0.0:
+		var w_bar: float = 24.0
+		var prog: float = 1.0 - clampf(reload_timer / weapon.reload_duration, 0.0, 1.0)
+		var bx: float = -w_bar * 0.5
+		var by: float = -24.0
+		draw_rect(Rect2(bx - 1.0, by - 1.0, w_bar + 2.0, 5.0), Color(0.08, 0.04, 0.10, 0.92))
+		var pulse_col: Color = Color(1.0, 0.36, 0.20, 1.0) if int(reload_timer * 6.0) % 2 == 0 else Color(1.0, 0.82, 0.25, 1.0)
+		draw_rect(Rect2(bx, by, w_bar * prog, 3.0), pulse_col)
+
 	# Vertical red/gold jetpack fuel bar beside the hero (shown while flying or recharging)
-	if not has_jetpack or is_dead:
+	if not has_jetpack:
 		return
 	if not jetpack_flying and jetpack_fuel >= jetpack_max_fuel - 0.01:
 		return
@@ -500,6 +588,8 @@ func _play_weapon_sfx() -> void:
 		AudioManager.play_sfx("rail_pulse_fire", -3.0, 0.06)
 	elif wid.begins_with("festive_rpg"):
 		AudioManager.play_sfx("xmas_rpg_fire", -2.5, 0.05)
+	elif wid == "minigun":
+		AudioManager.play_sfx("minigun_player_shot", -3.5, 0.08, 40)
 	elif weapon != null and weapon.tier >= 2:
 		AudioManager.play_sfx("uv_carbine_3", -5.0, 0.08)
 	else:

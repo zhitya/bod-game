@@ -62,7 +62,7 @@ func _ready() -> void:
 	_start_level_audio()
 
 	_apply_mood()
-	if GameState.is_new_year_season() and not secret_stage_id.begins_with("hell_"):
+	if GameState.is_new_year_season() and secret_stage_id.is_empty():
 		_apply_new_year_season()
 
 	player.global_position = spawn_point.global_position
@@ -72,6 +72,7 @@ func _ready() -> void:
 	player.bullet_time_changed.connect(_on_player_bullet_time_changed)
 	player.dash_changed.connect(_on_player_dash_changed)
 	player.weapon_changed.connect(_on_player_weapon_changed)
+	player.weapon_ammo_changed.connect(_on_player_weapon_ammo_changed)
 	player.died.connect(_on_player_died)
 	player.shot_fired.connect(_on_player_shot_fired)
 
@@ -112,7 +113,7 @@ func _ready() -> void:
 	hud.update_enemy_counter(killed_enemies, total_enemies)
 	hud.update_coins(GameState.banked_coins, GameState.run_coins)
 
-	if GameState.is_new_year_season() and not secret_stage_id.begins_with("hell_"):
+	if GameState.is_new_year_season() and secret_stage_id.is_empty():
 		_apply_new_year_actors()
 
 	if objective_type == ObjectiveType.DELIVERY:
@@ -125,8 +126,7 @@ func _ready() -> void:
 
 ## Refresh sector title, objective banner, and bottom control hint for the active language.
 func _refresh_localized_texts() -> void:
-	var is_hell: bool = secret_stage_id.begins_with("hell_")
-	var ny_tag: String = " ❄" if (GameState.is_new_year_season() and not is_hell) else ""
+	var ny_tag: String = " ❄" if (GameState.is_new_year_season() and secret_stage_id.is_empty()) else ""
 	var sec_title: String = Loc.get_secret_title(secret_stage_id) if not secret_stage_id.is_empty() else Loc.get_sector_title(level_index, level_title)
 	hud.update_sector_title("%s [%s]%s" % [sec_title, GameState.get_difficulty_name(), ny_tag])
 	hud.update_controls_hint(Loc.get_secret_hint(secret_stage_id) if not secret_stage_id.is_empty() else Loc.get_level_hint(level_index, int(objective_type)))
@@ -138,7 +138,7 @@ func _refresh_localized_texts() -> void:
 		ObjectiveType.DELIVERY:
 			hud.update_objective(Loc.t("obj_delivery"))
 		ObjectiveType.BOSS_FIGHT:
-			var obj_key: String = "obj_hell_boss" if secret_stage_id == "hell_3" else ("obj_boss2" if level_index >= 11 else "obj_boss1")
+			var obj_key: String = "obj_goblin_boss" if secret_stage_id == "goblin_lair" else ("obj_hell_boss" if secret_stage_id == "hell_3" else ("obj_boss2" if level_index >= 11 else "obj_boss1"))
 			hud.update_objective(Loc.t(obj_key))
 
 
@@ -169,7 +169,9 @@ func _start_level_audio() -> void:
 	var amb: String = ambience_id
 	var pitch: float = 1.0
 	if track.is_empty():
-		if secret_stage_id == "hell_3":
+		if secret_stage_id == "goblin_lair":
+			track = "bgm_boss_goblin"
+		elif secret_stage_id == "hell_3":
 			track = "bgm_boss_hell_lord"
 		elif secret_stage_id.begins_with("hell_"):
 			track = "bgm_hell"
@@ -183,7 +185,7 @@ func _start_level_audio() -> void:
 			track = "bgm_biome1_nature"
 			if level_index >= 7:
 				pitch = 1.04
-	if amb.is_empty() and objective_type != ObjectiveType.BOSS_FIGHT and not secret_stage_id.begins_with("hell_"):
+	if amb.is_empty() and objective_type != ObjectiveType.BOSS_FIGHT and secret_stage_id.is_empty():
 		amb = "amb_city" if level_index >= 11 else "amb_nature"
 	AudioManager.play_music(track, pitch)
 	AudioManager.play_ambience(amb)
@@ -430,6 +432,10 @@ func _on_player_weapon_changed(weapon_name: String) -> void:
 	hud.update_weapon(weapon_name)
 
 
+func _on_player_weapon_ammo_changed(weapon_name: String, ammo: int, mag_size: int, reloading: bool, reload_left: float) -> void:
+	hud.update_weapon_ammo(weapon_name, ammo, mag_size, reloading, reload_left)
+
+
 func _on_player_shot_fired(bullet: Node2D) -> void:
 	projectiles_container.add_child(bullet)
 
@@ -459,7 +465,7 @@ func _on_enemy_died(enemy: Node2D) -> void:
 		_win_level()
 	elif not level_finished and objective_type == ObjectiveType.BOSS_FIGHT and enemy.has_signal("boss_health_changed"):
 		hud.hide_boss_bar()
-		var win_key: String = "win_hell_boss" if secret_stage_id == "hell_3" else ("win_boss2" if level_index >= 11 else "win_boss1")
+		var win_key: String = "win_goblin_boss" if secret_stage_id == "goblin_lair" else ("win_hell_boss" if secret_stage_id == "hell_3" else ("win_boss2" if level_index >= 11 else "win_boss1"))
 		_win_level(Loc.t(win_key))
 
 
@@ -546,7 +552,7 @@ func _win_level(custom_title: String = "") -> void:
 		_trigger_hell_teleport()
 		return
 
-	# Secret Hell progression (Hell 1 -> Hell 2 -> Hell 3 -> Halloween Room unlocked)
+	# Secret Hell & Goblin Lair progression
 	var has_next: bool = GameState.has_next_level()
 	if secret_stage_id == "hell_1":
 		GameState.mark_hell_stage_cleared(1)
@@ -555,7 +561,17 @@ func _win_level(custom_title: String = "") -> void:
 		GameState.mark_hell_stage_cleared(2)
 		has_next = true
 	elif secret_stage_id == "hell_3":
+		# Defeating Hell Lord automatically teleports hero into the Halloween Trophy Room!
 		GameState.mark_hell_stage_cleared(3)
+		AudioManager.play_sfx("hell_portal", -1.5, 0.02)
+		hud.show_toast(Loc.t("win_hell_boss"), Color(1.0, 0.68, 0.22, 1.0), 2.2)
+		get_tree().create_timer(1.6).timeout.connect(func() -> void:
+			if is_instance_valid(self):
+				GameState.go_to_halloween_room()
+		)
+		return
+	elif secret_stage_id == "goblin_lair":
+		GameState.unlock_minigun_reward()
 		has_next = false
 
 	var title_str: String = custom_title if not custom_title.is_empty() else Loc.t("win_sector")
@@ -591,6 +607,9 @@ func _on_next_level_requested() -> void:
 		GameState.go_to_hell_level(3)
 		return
 	elif secret_stage_id == "hell_3":
+		GameState.go_to_halloween_room()
+		return
+	elif secret_stage_id == "goblin_lair":
 		GameState.go_to_shop()
 		return
 	if GameState.has_next_level():
