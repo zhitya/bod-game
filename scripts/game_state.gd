@@ -23,6 +23,7 @@ const SAVE_PATH: String = "user://save_bod.json"
 const SAVE_BACKUP_PATH: String = "user://save_bod.json.bak"
 const SAVE_TEMP_PATH: String = "user://save_bod.json.tmp"
 const MAIN_MENU_SCENE_PATH: String = "res://scenes/main_menu.tscn"
+const INTRO_COMIC_SCENE_PATH: String = "res://scenes/intro_comic.tscn"
 const SHOP_SCENE_PATH: String = "res://scenes/shop_screen.tscn"
 const SECRET_LEVEL_PATH: String = "res://scenes/levels/secret_new_year.tscn"
 const CUTSCENE_S16_PATH: String = "res://scenes/cutscene_sector16_house.tscn"
@@ -129,6 +130,7 @@ var vol_music: float = 0.65
 var vol_sfx: float = 0.85
 var vol_ambience: float = 0.60
 var language: String = "en"
+var intro_seen: bool = false
 
 
 func _ready() -> void:
@@ -757,6 +759,17 @@ func go_to_main_menu() -> void:
 	get_tree().change_scene_to_file(MAIN_MENU_SCENE_PATH)
 
 
+## Launch the 7-panel illustrated Intro Story Comic Cutscene (optionally returning to Main Menu on finish).
+var intro_return_to_menu: bool = false
+
+
+func go_to_intro_comic(return_to_menu: bool = false) -> void:
+	get_tree().paused = false
+	current_secret_stage = ""
+	intro_return_to_menu = return_to_menu
+	get_tree().change_scene_to_file(INTRO_COMIC_SCENE_PATH)
+
+
 func go_to_shop() -> void:
 	get_tree().paused = false
 	current_secret_stage = ""
@@ -803,6 +816,7 @@ func save_progress() -> void:
 		"vol_sfx": vol_sfx,
 		"vol_ambience": vol_ambience,
 		"language": language,
+		"intro_seen": intro_seen,
 		"hero_stats": get_hero_stats_dict(),
 	}
 	var json_str: String = JSON.stringify(data, "\t")
@@ -935,6 +949,7 @@ func load_progress() -> void:
 	vol_ambience = clampf(float(d.get("vol_ambience", 0.60)), 0.0, 1.0)
 	var loaded_lang: String = str(d.get("language", "en")).to_lower()
 	language = loaded_lang if loaded_lang in ["en", "de", "uk"] else "en"
+	intro_seen = bool(d.get("intro_seen", false))
 	var loc_node: Node = get_node_or_null("/root/Loc")
 	if loc_node != null:
 		loc_node.set("current_language", language)
@@ -974,6 +989,7 @@ func reset_progress() -> void:
 	minigun_unlocked = false
 	minigun_tier = 1
 	horseman_defeated = false
+	intro_seen = false
 	current_secret_stage = ""
 	pending_hell_teleport = false
 	for p in [SAVE_PATH, SAVE_BACKUP_PATH, SAVE_TEMP_PATH]:

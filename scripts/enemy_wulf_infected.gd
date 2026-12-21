@@ -86,7 +86,7 @@ func _physics_process(delta: float) -> void:
 
 	match state:
 		State.PATROL:
-			if player_alive and dist <= detect_radius:
+			if player_alive and dist <= detect_radius and abs(to_player.y) <= 78.0:
 				state = State.CHASE
 			else:
 				if is_on_floor():
@@ -94,7 +94,7 @@ func _physics_process(delta: float) -> void:
 						facing = -facing
 				velocity.x = (facing * patrol_speed + knockback_x) * GameState.enemy_time_scale
 		State.CHASE:
-			if not player_alive or dist > detect_radius * 1.45:
+			if not player_alive or dist > detect_radius * 1.45 or abs(to_player.y) > 120.0:
 				state = State.PATROL
 			else:
 				if abs(to_player.x) > 4.0:

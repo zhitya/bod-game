@@ -93,6 +93,16 @@ var _was_on_floor: bool = true
 var level_bounds: Rect2 = Rect2(0.0, 0.0, 1600.0, 360.0)
 var last_safe_position: Vector2 = Vector2(64.0, 312.0)
 
+# M6.2 Traversal & Hazard state: Ladders, Slime/Slow debuff, Unsafe ground guard
+@export var climb_speed: float = 78.0
+var overlapping_ladders: Array[Area2D] = []
+var is_climbing: bool = false
+var ladder_jump_lockout: float = 0.0
+var slime_overlap_count: int = 0
+var unsafe_ground_count: int = 0
+var slow_debuff_timer: float = 0.0
+var _space_jump_just_pressed: bool = false
+
 
 func _ready() -> void:
 	add_to_group("player")
@@ -176,7 +186,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			activate_bullet_time()
 		elif event.physical_keycode == KEY_C or event.physical_keycode == KEY_CTRL:
 			trigger_dash()
+		elif event.physical_keycode == KEY_SPACE:
+			_space_jump_just_pressed = true
 		elif event.physical_keycode == KEY_E:
+			if _try_interact_nearby():
+				return
 			if carried_cargo != null and is_instance_valid(carried_cargo) and carried_cargo.has_method("drop_to_ground"):
 				carried_cargo.drop_to_ground()
 	elif event is InputEventMouseButton and event.pressed:
@@ -198,8 +212,9 @@ func activate_bullet_time() -> bool:
 
 
 func trigger_dash() -> bool:
-	if is_dead or is_rooted_by_weapon or GameState.dash_level <= 0 or dash_timer > 0.0 or dash_cd > 0.0:
+	if is_dead or is_rooted_by_weapon or slime_overlap_count > 0 or GameState.dash_level <= 0 or dash_timer > 0.0 or dash_cd > 0.0:
 		return false
+	is_climbing = false
 	var input_dir: float = Input.get_axis("move_left", "move_right")
 	dash_dir = sign(input_dir) if abs(input_dir) > 0.05 else facing
 	facing = dash_dir
@@ -271,8 +286,89 @@ func set_level_bounds(bounds: Rect2) -> void:
 func respawn_at(pos: Vector2) -> void:
 	global_position = pos
 	velocity = Vector2.ZERO
+	is_climbing = false
 	jumps_left = max_jumps
 	invuln_timer = max(invuln_timer, 0.6)
+
+
+## Revive the player at an activated mid-level Checkpoint Beacon with full HP and brief i-frames.
+func revive_at_checkpoint(pos: Vector2) -> void:
+	is_dead = false
+	is_climbing = false
+	is_reloading = false
+	reload_timer = 0.0
+	current_hp = max_hp
+	global_position = pos
+	velocity = Vector2.ZERO
+	jumps_left = max_jumps
+	invuln_timer = 1.4
+	hurt_anim_timer = 0.0
+	sprite.modulate = Color(1.0, 1.0, 1.0, 1.0)
+	sprite.frame = 0
+	last_safe_position = pos
+	health_changed.emit(current_hp, max_hp)
+	_emit_weapon_ammo()
+
+
+## Heal the player by up to amount HP (used on Normal difficulty checkpoint activation).
+func heal(amount: int) -> void:
+	if is_dead or amount <= 0:
+		return
+	var next_hp: int = min(max_hp, current_hp + amount)
+	if next_hp != current_hp:
+		current_hp = next_hp
+		health_changed.emit(current_hp, max_hp)
+
+
+func register_ladder(ladder_area: Area2D) -> void:
+	if ladder_area != null and not (ladder_area in overlapping_ladders):
+		overlapping_ladders.append(ladder_area)
+
+
+func unregister_ladder(ladder_area: Area2D) -> void:
+	overlapping_ladders.erase(ladder_area)
+	if overlapping_ladders.is_empty():
+		is_climbing = false
+
+
+func enter_slime() -> void:
+	slime_overlap_count += 1
+	if slime_overlap_count == 1:
+		AudioManager.play_sfx("slime_step", -6.0, 0.10, 180)
+
+
+func exit_slime() -> void:
+	slime_overlap_count = max(0, slime_overlap_count - 1)
+
+
+func enter_unsafe_ground() -> void:
+	unsafe_ground_count += 1
+
+
+func exit_unsafe_ground() -> void:
+	unsafe_ground_count = max(0, unsafe_ground_count - 1)
+
+
+func apply_slow_debuff(duration: float) -> void:
+	slow_debuff_timer = max(slow_debuff_timer, duration)
+
+
+func _try_interact_nearby() -> bool:
+	var best: Node2D = null
+	var best_d2: float = 28.0 * 28.0
+	for n in get_tree().get_nodes_in_group("interactable"):
+		if not (n is Node2D) or not is_instance_valid(n):
+			continue
+		if n.has_method("can_interact") and not n.can_interact(self):
+			continue
+		var d2: float = (n as Node2D).global_position.distance_squared_to(global_position)
+		if d2 <= best_d2:
+			best_d2 = d2
+			best = n as Node2D
+	if best != null and best.has_method("interact"):
+		best.interact(self)
+		return true
+	return false
 
 
 func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO, apply_difficulty_scale: bool = true) -> void:
@@ -337,6 +433,22 @@ func _physics_process(delta: float) -> void:
 	if is_dead:
 		return
 
+	# Clean any freed ladder references and advance slow / lockout timers
+	overlapping_ladders = overlapping_ladders.filter(func(a: Area2D) -> bool: return is_instance_valid(a))
+	if overlapping_ladders.is_empty():
+		is_climbing = false
+	if ladder_jump_lockout > 0.0:
+		ladder_jump_lockout = max(0.0, ladder_jump_lockout - delta)
+	if slow_debuff_timer > 0.0:
+		slow_debuff_timer = max(0.0, slow_debuff_timer - delta)
+
+	var is_slowed: bool = slime_overlap_count > 0 or slow_debuff_timer > 0.0
+	var eff_move_speed: float = move_speed * (0.48 if slime_overlap_count > 0 else (0.62 if slow_debuff_timer > 0.0 else 1.0))
+	var eff_jump_vel: float = jump_velocity * (0.74 if slime_overlap_count > 0 else 1.0)
+	var climb_axis: float = Input.get_axis("climb_up", "climb_down")
+	var space_pressed_now: bool = _space_jump_just_pressed
+	_space_jump_just_pressed = false
+
 	# 0. Energy Shield regeneration
 	if GameState.shield_level > 0 and not shield_ready:
 		var total_regen: float = GameState.get_shield_regen_seconds()
@@ -399,13 +511,16 @@ func _physics_process(delta: float) -> void:
 		velocity.x = dash_dir * dash_speed
 		velocity.y = 0.0
 		jetpack_flying = false
+		is_climbing = false
 	else:
 		if is_rooted_by_weapon:
 			dash_timer = 0.0
+			is_climbing = false
 		# 1. Jetpack thrust (hold Shift or RMB: 6.5s / 10.0s flight, falls at 0, recharges on floor)
 		var wants_fly: bool = has_jetpack and not is_rooted_by_weapon and (Input.is_key_pressed(KEY_SHIFT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT))
 		jetpack_flying = false
 		if wants_fly and not jetpack_exhausted and jetpack_fuel > 0.0:
+			is_climbing = false
 			jetpack_flying = true
 			jetpack_fuel = max(0.0, jetpack_fuel - delta)
 			velocity.y = move_toward(velocity.y, jetpack_fly_speed, 760.0 * delta)
@@ -415,19 +530,34 @@ func _physics_process(delta: float) -> void:
 				jetpack_flying = false
 				AudioManager.play_sfx("jetpack_empty", -3.0, 0.05)
 		else:
-			# Standard gravity, coyote time, and ground jetpack recharge
-			if is_on_floor():
+			# 1.5. Ladder engagement & climbing state (W/Up or S/Down while overlapping a ladder)
+			if not overlapping_ladders.is_empty() and ladder_jump_lockout <= 0.0 and not is_rooted_by_weapon:
+				if not is_climbing and abs(climb_axis) > 0.1:
+					if climb_axis < 0.0 or not is_on_floor():
+						is_climbing = true
+						jumps_left = max_jumps
+						velocity.y = 0.0
+			if is_climbing:
 				jumps_left = max_jumps
 				coyote_timer = coyote_duration
-				last_safe_position = global_position
-				if has_jetpack and jetpack_fuel < jetpack_max_fuel:
-					var rate: float = jetpack_max_fuel / max(0.1, jetpack_recharge_duration)
-					jetpack_fuel = min(jetpack_max_fuel, jetpack_fuel + rate * delta)
-					if jetpack_fuel >= jetpack_max_fuel:
-						jetpack_exhausted = false
+				velocity.y = climb_axis * climb_speed
+				if is_on_floor() and climb_axis > 0.1:
+					is_climbing = false
 			else:
-				velocity.y += gravity * delta
-				coyote_timer = max(0.0, coyote_timer - delta)
+				# Standard gravity, coyote time, and ground jetpack recharge
+				if is_on_floor():
+					jumps_left = max_jumps
+					coyote_timer = coyote_duration
+					if unsafe_ground_count <= 0 and slime_overlap_count <= 0:
+						last_safe_position = global_position
+					if has_jetpack and jetpack_fuel < jetpack_max_fuel:
+						var rate: float = jetpack_max_fuel / max(0.1, jetpack_recharge_duration)
+						jetpack_fuel = min(jetpack_max_fuel, jetpack_fuel + rate * delta)
+						if jetpack_fuel >= jetpack_max_fuel:
+							jetpack_exhausted = false
+				else:
+					velocity.y += gravity * delta
+					coyote_timer = max(0.0, coyote_timer - delta)
 
 	# 2. Invulnerability blink and overlap re-check
 	if invuln_timer > 0.0:
@@ -438,31 +568,51 @@ func _physics_process(delta: float) -> void:
 			_check_overlapping_hazards()
 	if hurt_anim_timer > 0.0:
 		hurt_anim_timer = max(0.0, hurt_anim_timer - delta)
+	# Subtle slime/slow tint feedback on hero sprite when not dead
+	if invuln_timer <= 0.0 and not is_dead:
+		sprite.modulate = Color(0.76, 1.0, 0.78, 1.0) if is_slowed else Color(1.0, 1.0, 1.0, 1.0)
 
 	# 3. Horizontal movement (blocked while rooted by Minigun firing/reloading, dashing, or hurt)
 	var input_dir: float = Input.get_axis("move_left", "move_right")
 	if is_rooted_by_weapon:
 		velocity.x = 0.0
-	elif not is_dashing and hurt_anim_timer <= 0.08:
-		if input_dir != 0.0:
-			velocity.x = input_dir * move_speed
+	elif is_climbing:
+		if abs(input_dir) > 0.05:
+			velocity.x = input_dir * (eff_move_speed * 0.65)
 			facing = sign(input_dir)
 		else:
-			velocity.x = move_toward(velocity.x, 0.0, move_speed * 14.0 * delta)
+			velocity.x = 0.0
+			if not overlapping_ladders.is_empty():
+				global_position.x = move_toward(global_position.x, overlapping_ladders[0].global_position.x, 90.0 * delta)
+	elif not is_dashing and hurt_anim_timer <= 0.08:
+		if input_dir != 0.0:
+			velocity.x = input_dir * eff_move_speed
+			facing = sign(input_dir)
+		else:
+			velocity.x = move_toward(velocity.x, 0.0, eff_move_speed * 14.0 * delta)
 
-	# 4. Jump and double jump (blocked while rooted by Minigun firing/reloading)
-	if Input.is_action_just_pressed("jump") and not jetpack_flying and not is_dashing and not is_rooted_by_weapon:
-		if coyote_timer > 0.0:
-			velocity.y = jump_velocity
+	# 4. Jump and double jump (suppress W/Up jump while grabbing a ladder; Space jumps off ladders)
+	var ladder_suppresses_jump: bool = (is_climbing or (not overlapping_ladders.is_empty() and Input.is_action_pressed("climb_up"))) and not space_pressed_now
+	var wants_jump: bool = (space_pressed_now if is_climbing else (Input.is_action_just_pressed("jump") and not ladder_suppresses_jump))
+	if wants_jump and not jetpack_flying and not is_dashing and not is_rooted_by_weapon:
+		if is_climbing:
+			is_climbing = false
+			ladder_jump_lockout = 0.22
+			velocity.y = eff_jump_vel * 0.92
+			jumps_left = max_jumps - 1
+			coyote_timer = 0.0
+			AudioManager.play_sfx("jump", -5.0, 0.08)
+		elif coyote_timer > 0.0:
+			velocity.y = eff_jump_vel
 			jumps_left = max_jumps - 1
 			coyote_timer = 0.0
 			AudioManager.play_sfx("jump", -5.0, 0.08)
 		elif jumps_left > 0:
-			velocity.y = jump_velocity * 0.9
+			velocity.y = eff_jump_vel * 0.9
 			jumps_left -= 1
 			AudioManager.play_sfx("double_jump", -4.0, 0.08)
 
-	if Input.is_action_just_released("jump") and not jetpack_flying and not is_dashing and velocity.y < -80.0:
+	if Input.is_action_just_released("jump") and not is_climbing and not jetpack_flying and not is_dashing and velocity.y < -80.0:
 		velocity.y *= 0.55
 
 	# 5. Aiming (LMB = 360-degree mouse aim, keyboard = horizontal facing)
@@ -606,6 +756,16 @@ func _update_animation(delta: float, input_dir: float) -> void:
 		return
 	if jetpack_flying:
 		sprite.frame = 3
+		return
+	if is_climbing:
+		if abs(velocity.y) > 4.0:
+			anim_timer += delta
+			if anim_timer >= 0.16:
+				anim_timer = 0.0
+				sprite.frame = 2 if sprite.frame == 1 else 1
+				AudioManager.play_sfx("step_nature", -13.0, 0.15, 180)
+		else:
+			sprite.frame = 1
 		return
 	if not is_on_floor():
 		sprite.frame = 3 if velocity.y < 0.0 else 4

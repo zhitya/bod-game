@@ -147,7 +147,7 @@ alignment = 1
 
 [node name="NextBtn" type="Button" parent="UI/DonePanel/Center/VBox/Buttons"]
 layout_mode = 2
-text = "Сектор 17 ▶"
+text = "Сектор 17"
 
 [node name="ShopBtn" type="Button" parent="UI/DonePanel/Center/VBox/Buttons"]
 layout_mode = 2
