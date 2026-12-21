@@ -7,8 +7,8 @@
 [resource]
 script = ExtResource("1_script")
 weapon_id = "minigun"
-weapon_name = "Minigun"
-tier = 3
+weapon_name = "Minigun Mk.I"
+tier = 1
 damage = 10
 bullet_speed = 500.0
 fire_cooldown = 0.05

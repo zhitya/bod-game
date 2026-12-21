@@ -59,6 +59,8 @@ func _on_body_entered(body: Node2D) -> void:
 		_hit_targets.append(body)
 		if _remaining_pierces > 0:
 			_remaining_pierces -= 1
+			if explosion_radius > 0.0:
+				_trigger_explosion(body, true)
 			AudioManager.play_sfx("rail_pierce", -5.0, 0.08, 40)
 			_spawn_hit_spark(false)
 			return
@@ -84,6 +86,8 @@ func _on_area_entered(area: Area2D) -> void:
 		_hit_targets.append(parent_node)
 		if not is_armor and _remaining_pierces > 0:
 			_remaining_pierces -= 1
+			if explosion_radius > 0.0:
+				_trigger_explosion(parent_node, true)
 			AudioManager.play_sfx("rail_pierce", -5.0, 0.08, 40)
 			_spawn_hit_spark(false)
 			return
@@ -101,6 +105,8 @@ func _on_area_entered(area: Area2D) -> void:
 		_hit_targets.append(direct_target)
 		if _remaining_pierces > 0:
 			_remaining_pierces -= 1
+			if explosion_radius > 0.0:
+				_trigger_explosion(direct_target, true)
 			AudioManager.play_sfx("rail_pierce", -5.0, 0.08, 40)
 			_spawn_hit_spark(false)
 			return
@@ -127,15 +133,16 @@ func _try_damage(target: Node) -> bool:
 func _hit_and_free(armor_hit: bool = false, direct_target: Node = null) -> void:
 	_has_hit = true
 	if explosion_radius > 0.0:
-		AudioManager.play_sfx("xmas_rpg_boom", -1.5, 0.05, 80)
-		_trigger_festive_explosion(direct_target)
+		var is_micro: bool = explosion_radius <= 30.0
+		AudioManager.play_sfx("hit_crit" if is_micro else "xmas_rpg_boom", -4.5 if is_micro else -1.5, 0.08, 55)
+		_trigger_explosion(direct_target, is_micro)
 	else:
 		_spawn_hit_spark(armor_hit)
 	queue_free()
 
 
-func _trigger_festive_explosion(direct_target: Node) -> void:
-	# AoE splash damage to all enemies in explosion_radius!
+func _trigger_explosion(direct_target: Node, is_micro_incendiary: bool = false) -> void:
+	# AoE splash damage to nearby enemies within explosion_radius
 	var enemies_parent := get_tree().current_scene.get_node_or_null("Entities/Enemies")
 	if enemies_parent != null and explosion_damage > 0:
 		for enemy in enemies_parent.get_children():
@@ -145,27 +152,30 @@ func _trigger_festive_explosion(direct_target: Node) -> void:
 				if enemy.has_method("take_damage"):
 					enemy.take_damage(explosion_damage, global_position)
 
-	# Festive New Year red/green/gold explosion burst!
+	# Visual explosion burst (compact orange-red for Minigun Mk.III, festive red/green/gold for Festive RPG)
 	var parent_node := get_parent()
 	if parent_node == null:
 		return
-	for col in [Color(1.0, 0.25, 0.32, 1.0), Color(0.22, 0.88, 0.35, 1.0), Color(1.0, 0.88, 0.28, 1.0)]:
+	var colors: Array[Color] = [Color(1.0, 0.25, 0.32, 1.0), Color(0.22, 0.88, 0.35, 1.0), Color(1.0, 0.88, 0.28, 1.0)]
+	if is_micro_incendiary:
+		colors = [Color(1.0, 0.42, 0.16, 1.0), Color(1.0, 0.88, 0.32, 1.0)]
+	for col in colors:
 		var burst := CPUParticles2D.new()
 		burst.global_position = global_position
 		burst.one_shot = true
 		burst.emitting = true
-		burst.amount = 10
-		burst.lifetime = 0.36
+		burst.amount = 6 if is_micro_incendiary else 10
+		burst.lifetime = 0.22 if is_micro_incendiary else 0.36
 		burst.explosiveness = 0.95
 		burst.spread = 180.0
-		burst.initial_velocity_min = 35.0
-		burst.initial_velocity_max = 115.0
+		burst.initial_velocity_min = 24.0 if is_micro_incendiary else 35.0
+		burst.initial_velocity_max = 75.0 if is_micro_incendiary else 115.0
 		burst.gravity = Vector2(0.0, 95.0)
 		burst.color = col
-		burst.scale_amount_min = 1.5
-		burst.scale_amount_max = 3.0
+		burst.scale_amount_min = 1.2 if is_micro_incendiary else 1.5
+		burst.scale_amount_max = 2.4 if is_micro_incendiary else 3.0
 		parent_node.add_child(burst)
-		get_tree().create_timer(0.45).timeout.connect(burst.queue_free)
+		get_tree().create_timer(0.30 if is_micro_incendiary else 0.45).timeout.connect(burst.queue_free)
 
 
 func _spawn_hit_spark(armor_hit: bool = false) -> void:

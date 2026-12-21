@@ -415,8 +415,8 @@ func update_weapon_ammo(weapon_name: String, ammo: int, mag_size: int, reloading
 func _localized_weapon_name(weapon_name: String) -> String:
 	if weapon_name == "Festive RPG":
 		return Loc.t("tag_xmas_rpg")
-	if weapon_name == "Minigun":
-		return Loc.t("tag_minigun")
+	if weapon_name.begins_with("Minigun"):
+		return weapon_name.replace("Minigun", Loc.t("tag_minigun"))
 	return weapon_name
 
 

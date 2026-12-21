@@ -68,6 +68,10 @@ var _confirm_reset: bool = false
 var _menu_btn: Button = null
 var _vet_counter_lbl: Label = null
 var _secret_portal_btn: Button = null
+var _mg_box: VBoxContainer = null
+var _mg_name_lbl: Label = null
+var _mg_info_lbl: Label = null
+var _mg_btn: Button = null
 
 
 func _ready() -> void:
@@ -144,6 +148,31 @@ func _ready() -> void:
 		_secret_portal_btn.visible = false
 		_secret_portal_btn.pressed.connect(_on_secret_portal_pressed)
 		tab_row.add_child(_secret_portal_btn)
+
+	# Secret 6th upgrade card inside Biome 2 ShopGridB2 for Minigun Mk.I -> Mk.III (visible once unlocked)
+	if shop_grid_b2 != null and shop_grid_b2.get_node_or_null("MinigunBox") == null:
+		_mg_box = VBoxContainer.new()
+		_mg_box.name = "MinigunBox"
+		_mg_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_mg_box.visible = false
+		_mg_name_lbl = Label.new()
+		_mg_name_lbl.name = "Name"
+		_mg_name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_mg_name_lbl.add_theme_font_size_override("font_size", 9)
+		_mg_name_lbl.add_theme_color_override("font_color", Color(1.0, 0.82, 0.28, 1.0))
+		_mg_box.add_child(_mg_name_lbl)
+		_mg_info_lbl = Label.new()
+		_mg_info_lbl.name = "InfoLabel"
+		_mg_info_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_mg_info_lbl.add_theme_font_size_override("font_size", 8)
+		_mg_info_lbl.add_theme_color_override("font_color", Color(0.95, 0.88, 0.72, 1.0))
+		_mg_box.add_child(_mg_info_lbl)
+		_mg_btn = Button.new()
+		_mg_btn.name = "BuyMinigunButton"
+		_mg_btn.add_theme_font_size_override("font_size", 9)
+		_mg_btn.pressed.connect(func() -> void: _try_buy(GameState.buy_minigun_upgrade()))
+		_mg_box.add_child(_mg_btn)
+		shop_grid_b2.add_child(_mg_box)
 
 	if not Loc.language_changed.is_connected(_on_language_changed):
 		Loc.language_changed.connect(_on_language_changed)
@@ -390,6 +419,16 @@ func _refresh_ui() -> void:
 	magnet_info.text = Loc.t("upg_mag_%d" % clampi(GameState.magnet_level, 0, 2))
 	magnet_btn.text = Loc.t("btn_max") if m_cost < 0 else "Lv.%d (%d)" % [GameState.magnet_level + 1, m_cost]
 	magnet_btn.disabled = (m_cost < 0 or GameState.banked_coins < m_cost)
+
+	# Secret Minigun Mk.I -> Mk.III upgrade card (shown in Biome 2 tab once Minigun is unlocked)
+	if _mg_box != null:
+		_mg_box.visible = GameState.minigun_unlocked
+		if _mg_box.visible:
+			var mg_cost: int = GameState.get_next_minigun_cost()
+			_mg_name_lbl.text = Loc.t("upg_mg_name")
+			_mg_info_lbl.text = Loc.t("upg_mg_%d" % clampi(GameState.minigun_tier, 1, 3))
+			_mg_btn.text = Loc.t("btn_max") if mg_cost < 0 else "Mk.%d (%d)" % [GameState.minigun_tier + 1, mg_cost]
+			_mg_btn.disabled = (mg_cost < 0 or GameState.banked_coins < mg_cost)
 
 	# --- SECTOR BUTTONS FOR ACTIVE BIOME TAB ---
 	for row in [levels_row1, levels_row2]:

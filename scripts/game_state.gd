@@ -29,6 +29,7 @@ const CUTSCENE_S16_PATH: String = "res://scenes/cutscene_sector16_house.tscn"
 const HALLOWEEN_ROOM_PATH: String = "res://scenes/secret_halloween_room.tscn"
 const GOBLIN_LAIR_PATH: String = "res://scenes/levels/secret_goblin_lair.tscn"
 const MINIGUN_COST: int = 1000
+const MINIGUN_UPGRADE_COSTS: Array[int] = [900, 1500]
 const SGUVNO_TEX: Texture2D = preload("res://assets/sprites/enemy_sguvno.png")
 const FESTIVE_HAT_TEX: Texture2D = preload("res://assets/sprites/festive_hat_small.png")
 const MINI_XMAS_TREE_TEX: Texture2D = preload("res://assets/sprites/prop_mini_xmas_tree.png")
@@ -116,6 +117,7 @@ var kirieshki_stage: int = KirieshkiStage.LOCKED
 var veteran_completed_levels: Array[int] = []
 var hell_highest_unlocked: int = 1
 var minigun_unlocked: bool = false
+var minigun_tier: int = 1
 var current_secret_stage: String = ""
 var pending_hell_teleport: bool = false
 
@@ -210,7 +212,7 @@ func get_hero_summary_text() -> String:
 	if kolomoychyk_bought:
 		parts.append(Loc.t("tag_xmas_rpg"))
 	if minigun_unlocked:
-		parts.append(Loc.t("tag_minigun"))
+		parts.append("%s Mk.%d" % [Loc.t("tag_minigun"), minigun_tier])
 	if shield_level > 0:
 		parts.append(Loc.tf("tag_shield", [shield_level]))
 	if jetpack_unlocked:
@@ -613,10 +615,30 @@ func get_owned_weapons() -> Array[WeaponData]:
 		if rpg != null:
 			list.append(rpg)
 	if minigun_unlocked:
-		var mg := load("res://resources/weapons/minigun.tres") as WeaponData
+		var mg_path: String = "res://resources/weapons/minigun.tres" if minigun_tier <= 1 else ("res://resources/weapons/minigun_lv%d.tres" % clampi(minigun_tier, 2, 3))
+		var mg := load(mg_path) as WeaponData
 		if mg != null:
 			list.append(mg)
 	return list
+
+
+## Return the coin cost for the next Minigun tier (Mk.II = 900, Mk.III = 1500), or -1 if locked/maxed.
+func get_next_minigun_cost() -> int:
+	if not minigun_unlocked:
+		return -1
+	var idx: int = minigun_tier - 1
+	return -1 if (idx < 0 or idx >= MINIGUN_UPGRADE_COSTS.size()) else MINIGUN_UPGRADE_COSTS[idx]
+
+
+## Upgrade the unlocked Minigun from Mk.I -> Mk.II -> Mk.III.
+func buy_minigun_upgrade() -> bool:
+	var cost: int = get_next_minigun_cost()
+	if cost < 0 or not spend_coins(cost):
+		return false
+	minigun_tier = clampi(minigun_tier + 1, 1, 3)
+	save_progress()
+	upgrades_changed.emit()
+	return true
 
 
 func get_level_path(level_idx: int) -> String:
@@ -746,6 +768,7 @@ func save_progress() -> void:
 		"veteran_completed_levels": veteran_completed_levels,
 		"hell_highest_unlocked": hell_highest_unlocked,
 		"minigun_unlocked": minigun_unlocked,
+		"minigun_tier": minigun_tier,
 		"vol_master": vol_master,
 		"vol_music": vol_music,
 		"vol_sfx": vol_sfx,
@@ -864,6 +887,7 @@ func load_progress() -> void:
 	kirieshki_stage = clampi(int(d.get("kirieshki_stage", KirieshkiStage.LOCKED)), 0, KirieshkiStage.MINIGUN_OWNED)
 	hell_highest_unlocked = clampi(int(d.get("hell_highest_unlocked", 1)), 1, HELL_SCENES.size())
 	minigun_unlocked = bool(d.get("minigun_unlocked", false))
+	minigun_tier = clampi(int(d.get("minigun_tier", 1)), 1, 3)
 	veteran_completed_levels.clear()
 	var raw_vet: Variant = d.get("veteran_completed_levels", null)
 	if typeof(raw_vet) == TYPE_ARRAY:
@@ -915,6 +939,7 @@ func reset_progress() -> void:
 	veteran_completed_levels.clear()
 	hell_highest_unlocked = 1
 	minigun_unlocked = false
+	minigun_tier = 1
 	current_secret_stage = ""
 	pending_hell_teleport = false
 	for p in [SAVE_PATH, SAVE_BACKUP_PATH, SAVE_TEMP_PATH]:
