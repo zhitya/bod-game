@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/hazards/hazard_city_drip.gd" id="1_s"]
+
+[node name="HazardCityDrip" type="Node2D"]
+script = ExtResource("1_s")

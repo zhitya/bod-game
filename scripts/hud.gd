@@ -37,7 +37,9 @@ var _toast_timer: float = 0.0
 var _save_badge_timer: float = 0.0
 var _ability_label: Label = null
 var _slowmo_vignette: ColorRect = null
+var _save_badge_box: HBoxContainer = null
 var _save_badge: Label = null
+var _sector_snow_icon: TextureRect = null
 var _pause_overlay: ColorRect = null
 var _pause_title: Label = null
 var _pause_stats_label: Label = null
@@ -100,20 +102,43 @@ func _ready() -> void:
 	add_child(_slowmo_vignette)
 	move_child(_slowmo_vignette, 0)
 
-	# Auto-save confirmation badge at bottom-right
+	# Auto-save confirmation badge at bottom-right with crisp pixel floppy icon
+	_save_badge_box = HBoxContainer.new()
+	_save_badge_box.name = "SaveBadgeBox"
+	_save_badge_box.visible = false
+	_save_badge_box.offset_left = 450.0
+	_save_badge_box.offset_top = 324.0
+	_save_badge_box.offset_right = 630.0
+	_save_badge_box.offset_bottom = 340.0
+	_save_badge_box.alignment = BoxContainer.ALIGNMENT_END
+	_save_badge_box.add_theme_constant_override("separation", 4)
+	_save_badge_box.add_child(UiIcons.make_icon_rect(UiIcons.SAVE, "SaveIcon"))
 	_save_badge = Label.new()
 	_save_badge.name = "SaveBadge"
-	_save_badge.visible = false
-	_save_badge.offset_left = 470.0
-	_save_badge.offset_top = 324.0
-	_save_badge.offset_right = 630.0
-	_save_badge.offset_bottom = 340.0
 	_save_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_save_badge.add_theme_color_override("font_color", Color(0.48, 0.98, 0.62, 1.0))
 	_save_badge.add_theme_color_override("font_outline_color", Color(0.06, 0.04, 0.09, 1.0))
 	_save_badge.add_theme_constant_override("outline_size", 3)
 	_save_badge.add_theme_font_size_override("font_size", 8)
-	add_child(_save_badge)
+	_save_badge_box.add_child(_save_badge)
+	add_child(_save_badge_box)
+
+	# Wrap SectorLabel so a pixel snowflake icon can appear cleanly during the Winter Holiday season
+	var right_info := sector_label.get_parent()
+	if right_info != null and right_info.get_node_or_null("SectorRow") == null:
+		var sidx: int = sector_label.get_index()
+		var srow := HBoxContainer.new()
+		srow.name = "SectorRow"
+		srow.alignment = BoxContainer.ALIGNMENT_END
+		srow.add_theme_constant_override("separation", 4)
+		right_info.add_child(srow)
+		right_info.move_child(srow, sidx)
+		sector_label.reparent(srow)
+		_sector_snow_icon = UiIcons.make_icon_rect(UiIcons.SNOWFLAKE, "SectorSnowIcon")
+		_sector_snow_icon.visible = false
+		srow.add_child(_sector_snow_icon)
+
+	UiIcons.set_btn_icon(next_button, UiIcons.PLAY)
 
 	_build_pause_menu()
 	_refresh_localized_labels()
@@ -177,6 +202,7 @@ func _build_pause_menu() -> void:
 
 	_pause_resume_btn = Button.new()
 	_pause_resume_btn.add_theme_font_size_override("font_size", 10)
+	UiIcons.set_btn_icon(_pause_resume_btn, UiIcons.PLAY)
 	_pause_resume_btn.pressed.connect(func() -> void: set_paused(false))
 	vbox.add_child(_pause_resume_btn)
 
@@ -266,9 +292,9 @@ func _refresh_localized_labels() -> void:
 
 
 func _on_progress_saved(_ts: String) -> void:
-	if _save_badge != null:
+	if _save_badge != null and _save_badge_box != null:
 		_save_badge.text = Loc.t("hud_saved")
-		_save_badge.visible = true
+		_save_badge_box.visible = true
 		_save_badge_timer = 1.8
 
 
@@ -313,8 +339,8 @@ func _process(delta: float) -> void:
 			toast_label.visible = false
 	if _save_badge_timer > 0.0:
 		_save_badge_timer -= delta
-		if _save_badge_timer <= 0.0 and _save_badge != null:
-			_save_badge.visible = false
+		if _save_badge_timer <= 0.0 and _save_badge_box != null:
+			_save_badge_box.visible = false
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -420,8 +446,10 @@ func _localized_weapon_name(weapon_name: String) -> String:
 	return weapon_name
 
 
-func update_sector_title(title: String) -> void:
+func update_sector_title(title: String, show_snowflake: bool = false) -> void:
 	sector_label.text = title
+	if _sector_snow_icon != null:
+		_sector_snow_icon.visible = show_snowflake
 
 
 func update_controls_hint(text: String) -> void:

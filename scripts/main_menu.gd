@@ -23,6 +23,10 @@ var _lang_btns: Dictionary = {}
 var _music_lbl: Label = null
 var _sfx_lbl: Label = null
 var _lang_lbl: Label = null
+var _intro_btn: Button = null
+var _save_icon: TextureRect = null
+var _sub_icon_l: TextureRect = null
+var _sub_icon_r: TextureRect = null
 
 
 func _ready() -> void:
@@ -44,6 +48,8 @@ func _ready() -> void:
 
 	_build_language_bar()
 	_build_volume_bar()
+	_setup_pixel_icons()
+	_build_intro_button()
 
 	if not Loc.language_changed.is_connected(_on_language_changed):
 		Loc.language_changed.connect(_on_language_changed)
@@ -92,6 +98,56 @@ func _build_language_bar() -> void:
 
 	vbox.add_child(row)
 	vbox.move_child(row, 2)
+
+
+## Wrap key labels with crisp 10x10 pixel icons so Web exports never show emoji tofu boxes.
+func _setup_pixel_icons() -> void:
+	UiIcons.set_btn_icon(continue_btn, UiIcons.PLAY)
+	var save_box := save_header.get_parent()
+	if save_box != null and save_box.get_node_or_null("SaveHeaderRow") == null:
+		var idx: int = save_header.get_index()
+		var row := HBoxContainer.new()
+		row.name = "SaveHeaderRow"
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		row.add_theme_constant_override("separation", 5)
+		save_box.add_child(row)
+		save_box.move_child(row, idx)
+		_save_icon = UiIcons.make_icon_rect(UiIcons.SAVE, "SaveIcon")
+		row.add_child(_save_icon)
+		save_header.reparent(row)
+
+	var vbox := subtitle_label.get_parent()
+	if vbox != null and vbox.get_node_or_null("SubtitleRow") == null:
+		var sidx: int = subtitle_label.get_index()
+		var srow := HBoxContainer.new()
+		srow.name = "SubtitleRow"
+		srow.alignment = BoxContainer.ALIGNMENT_CENTER
+		srow.add_theme_constant_override("separation", 5)
+		vbox.add_child(srow)
+		vbox.move_child(srow, sidx)
+		_sub_icon_l = UiIcons.make_icon_rect(UiIcons.SNOWFLAKE, "SubSnowL")
+		_sub_icon_r = UiIcons.make_icon_rect(UiIcons.SNOWFLAKE, "SubSnowR")
+		srow.add_child(_sub_icon_l)
+		subtitle_label.reparent(srow)
+		srow.add_child(_sub_icon_r)
+
+
+## Add an Intro Comic replay button to the bottom row so players can re-watch the backstory anytime.
+func _build_intro_button() -> void:
+	var bottom_row := get_node_or_null("Center/Panel/Margin/VBox/Buttons/BottomRow")
+	if bottom_row == null or bottom_row.get_node_or_null("IntroBtn") != null:
+		return
+	_intro_btn = Button.new()
+	_intro_btn.name = "IntroBtn"
+	_intro_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_intro_btn.add_theme_font_size_override("font_size", 9)
+	UiIcons.set_btn_icon(_intro_btn, UiIcons.BOOK)
+	_intro_btn.pressed.connect(func() -> void:
+		AudioManager.play_sfx("ui_click", -5.0)
+		GameState.go_to_intro_comic(true)
+	)
+	bottom_row.add_child(_intro_btn)
+	bottom_row.move_child(_intro_btn, 0)
 
 
 ## Build compact Music and SFX volume sliders saved directly into GameState.
@@ -173,9 +229,16 @@ func _refresh_ui() -> void:
 		hero_preview.texture = SANTA_TEX
 	ally_preview.visible = GameState.ally_companion_recruited
 
-	subtitle_label.text = Loc.t("menu_subtitle_ny" if GameState.is_new_year_season() else "menu_subtitle")
+	var ny_active: bool = GameState.is_new_year_season()
+	subtitle_label.text = Loc.t("menu_subtitle_ny" if ny_active else "menu_subtitle")
+	if _sub_icon_l != null:
+		_sub_icon_l.visible = ny_active
+	if _sub_icon_r != null:
+		_sub_icon_r.visible = ny_active
 	shop_btn.text = Loc.t("menu_shop")
 	quit_btn.text = Loc.t("menu_quit")
+	if _intro_btn != null:
+		_intro_btn.text = Loc.t("menu_intro_btn")
 	if _lang_lbl != null:
 		_lang_lbl.text = Loc.t("lbl_lang")
 	if _music_lbl != null:
@@ -209,10 +272,15 @@ func _refresh_ui() -> void:
 
 	_confirm_reset = false
 	new_game_btn.text = Loc.t("menu_new_game")
+	UiIcons.set_btn_icon(new_game_btn, null)
 
 
 func _on_continue() -> void:
 	AudioManager.play_sfx("ui_click", -5.0)
+	# Play the 7-panel Intro Story Comic automatically on a fresh campaign start before Sector 1.
+	if not GameState.intro_seen and GameState.get_resume_level() == 1 and GameState.completed_levels.is_empty():
+		GameState.go_to_intro_comic(false)
+		return
 	GameState.go_to_level(GameState.get_resume_level())
 
 
@@ -221,6 +289,7 @@ func _on_new_game() -> void:
 	if not _confirm_reset:
 		_confirm_reset = true
 		new_game_btn.text = Loc.t("menu_new_game_confirm")
+		UiIcons.set_btn_icon(new_game_btn, UiIcons.WARN)
 		return
 	GameState.reset_progress()
 	_refresh_ui()

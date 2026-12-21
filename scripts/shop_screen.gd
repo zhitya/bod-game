@@ -66,12 +66,16 @@ var active_biome_tab: int = 1
 var _filtering_code: bool = false
 var _confirm_reset: bool = false
 var _menu_btn: Button = null
+var _vet_counter_box: HBoxContainer = null
 var _vet_counter_lbl: Label = null
 var _secret_portal_btn: Button = null
 var _mg_box: VBoxContainer = null
 var _mg_name_lbl: Label = null
 var _mg_info_lbl: Label = null
 var _mg_btn: Button = null
+var _title_snow_icon: TextureRect = null
+var _saved_box: HBoxContainer = null
+var _saved_tag_lbl: Label = null
 
 
 func _ready() -> void:
@@ -128,17 +132,48 @@ func _ready() -> void:
 		footer.add_child(_menu_btn)
 		footer.move_child(_menu_btn, 0)
 
-	# Veteran 20/20 tracker badge (visible when secret code 'kirieshki' is active)
+	# Header pixel icons: optional snowflake after title and floppy disk before "Saved"
+	var header := get_node_or_null("Margin/VBox/Header")
+	if header != null:
+		_title_snow_icon = UiIcons.make_icon_rect(UiIcons.SNOWFLAKE, "TitleSnowIcon")
+		_title_snow_icon.visible = false
+		header.add_child(_title_snow_icon)
+		header.move_child(_title_snow_icon, title_label.get_index() + 1)
+
+		_saved_box = HBoxContainer.new()
+		_saved_box.name = "SavedBadgeBox"
+		_saved_box.add_theme_constant_override("separation", 4)
+		_saved_box.visible = false
+		var pipe := Label.new()
+		pipe.text = "|"
+		pipe.add_theme_font_size_override("font_size", 11)
+		pipe.add_theme_color_override("font_color", Color(0.65, 0.72, 0.68, 1.0))
+		_saved_box.add_child(pipe)
+		_saved_box.add_child(UiIcons.make_icon_rect(UiIcons.SAVE, "SaveDiskIcon"))
+		_saved_tag_lbl = Label.new()
+		_saved_tag_lbl.add_theme_font_size_override("font_size", 11)
+		_saved_tag_lbl.add_theme_color_override("font_color", Color(0.48, 0.96, 0.66, 1.0))
+		_saved_box.add_child(_saved_tag_lbl)
+		header.add_child(_saved_box)
+
+	UiIcons.set_btn_icon(play_next_btn, UiIcons.PLAY)
+
+	# Veteran 20/20 tracker badge with pixel star icon (visible when secret code 'kirieshki' is active)
 	var diff_row := get_node_or_null("Margin/VBox/DiffRow")
-	if diff_row != null and diff_row.get_node_or_null("VetCounterLabel") == null:
+	if diff_row != null and diff_row.get_node_or_null("VetCounterBox") == null:
+		_vet_counter_box = HBoxContainer.new()
+		_vet_counter_box.name = "VetCounterBox"
+		_vet_counter_box.add_theme_constant_override("separation", 3)
+		_vet_counter_box.visible = false
+		_vet_counter_box.add_child(UiIcons.make_icon_rect(UiIcons.STAR, "VetStarIcon"))
 		_vet_counter_lbl = Label.new()
 		_vet_counter_lbl.name = "VetCounterLabel"
 		_vet_counter_lbl.add_theme_font_size_override("font_size", 9)
 		_vet_counter_lbl.add_theme_color_override("font_color", Color(1.0, 0.84, 0.30, 1.0))
-		_vet_counter_lbl.visible = false
-		diff_row.add_child(_vet_counter_lbl)
+		_vet_counter_box.add_child(_vet_counter_lbl)
+		diff_row.add_child(_vet_counter_box)
 
-	# Secret Hell / Halloween / Goblin return portal button (visible once Hell is unlocked)
+	# Secret Hell / Halloween / Goblin / Horseman return portal button
 	var tab_row := get_node_or_null("Margin/VBox/BiomeTabRow")
 	if tab_row != null and tab_row.get_node_or_null("SecretPortalBtn") == null:
 		_secret_portal_btn = Button.new()
@@ -155,12 +190,17 @@ func _ready() -> void:
 		_mg_box.name = "MinigunBox"
 		_mg_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_mg_box.visible = false
+		var mg_hdr := HBoxContainer.new()
+		mg_hdr.alignment = BoxContainer.ALIGNMENT_CENTER
+		mg_hdr.add_theme_constant_override("separation", 3)
 		_mg_name_lbl = Label.new()
 		_mg_name_lbl.name = "Name"
 		_mg_name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_mg_name_lbl.add_theme_font_size_override("font_size", 9)
 		_mg_name_lbl.add_theme_color_override("font_color", Color(1.0, 0.82, 0.28, 1.0))
-		_mg_box.add_child(_mg_name_lbl)
+		mg_hdr.add_child(_mg_name_lbl)
+		mg_hdr.add_child(UiIcons.make_icon_rect(UiIcons.STAR, "MgStarIcon"))
+		_mg_box.add_child(mg_hdr)
 		_mg_info_lbl = Label.new()
 		_mg_info_lbl.name = "InfoLabel"
 		_mg_info_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -258,9 +298,14 @@ func _set_diff(d: GameState.Difficulty) -> void:
 
 
 func _refresh_ui() -> void:
-	title_label.text = Loc.t("shop_title_ny" if GameState.is_new_year_season() else "shop_title")
-	var saved_tag: String = Loc.t("shop_saved_tag") if GameState.has_save_data() else ""
-	coins_label.text = Loc.tf("shop_bank", [GameState.banked_coins]) + saved_tag
+	var ny_now: bool = GameState.is_new_year_season()
+	title_label.text = Loc.t("shop_title_ny" if ny_now else "shop_title")
+	if _title_snow_icon != null:
+		_title_snow_icon.visible = ny_now
+	coins_label.text = Loc.tf("shop_bank", [GameState.banked_coins])
+	if _saved_box != null and _saved_tag_lbl != null:
+		_saved_box.visible = GameState.has_save_data()
+		_saved_tag_lbl.text = Loc.t("shop_saved_tag")
 	_confirm_reset = false
 	reset_btn.text = Loc.t("btn_reset")
 	code_label.text = Loc.t("lbl_codes")
@@ -280,10 +325,10 @@ func _refresh_ui() -> void:
 		GameState.Difficulty.HARD: diff_desc.text = Loc.t("diff_desc_hard")
 		GameState.Difficulty.VETERAN: diff_desc.text = Loc.t("diff_desc_veteran")
 
-	# Kirieshki Veteran counter (★ X/20) and secret Hell/Halloween/Goblin return portal
-	if _vet_counter_lbl != null:
-		_vet_counter_lbl.visible = GameState.kirieshki_code_active
-		if _vet_counter_lbl.visible:
+	# Kirieshki Veteran counter (X/20 with star pixel icon) and secret Hell/Halloween/Goblin/Horseman portal
+	if _vet_counter_box != null and _vet_counter_lbl != null:
+		_vet_counter_box.visible = GameState.kirieshki_code_active
+		if _vet_counter_box.visible:
 			var vc: int = GameState.get_veteran_completed_count()
 			_vet_counter_lbl.text = Loc.tf("vet_progress", [vc])
 			_vet_counter_lbl.add_theme_color_override(
@@ -295,29 +340,38 @@ func _refresh_ui() -> void:
 		_secret_portal_btn.visible = stage >= GameState.KirieshkiStage.HELL_UNLOCKED
 		if stage == GameState.KirieshkiStage.HELL_UNLOCKED:
 			_secret_portal_btn.text = Loc.tf("btn_portal_hell", [GameState.hell_highest_unlocked])
+			UiIcons.set_btn_icon(_secret_portal_btn, UiIcons.FIRE)
 		elif stage == GameState.KirieshkiStage.HALLOWEEN_UNLOCKED:
 			_secret_portal_btn.text = Loc.t("btn_portal_halloween")
+			UiIcons.set_btn_icon(_secret_portal_btn, UiIcons.PUMPKIN)
 		elif stage == GameState.KirieshkiStage.GOBLIN_UNLOCKED:
 			_secret_portal_btn.text = Loc.t("btn_portal_goblin")
+			UiIcons.set_btn_icon(_secret_portal_btn, UiIcons.GOBLIN)
 		elif stage == GameState.KirieshkiStage.HORSEMAN_UNLOCKED:
 			_secret_portal_btn.text = Loc.t("btn_portal_horseman")
+			UiIcons.set_btn_icon(_secret_portal_btn, UiIcons.PUMPKIN)
 		elif stage >= GameState.KirieshkiStage.HORSEMAN_DEFEATED:
 			_secret_portal_btn.text = Loc.t("btn_portal_horseman_won")
+			UiIcons.set_btn_icon(_secret_portal_btn, UiIcons.CROWN)
 		elif stage >= GameState.KirieshkiStage.MINIGUN_OWNED:
 			_secret_portal_btn.text = Loc.tf("btn_portal_hell", [GameState.hell_highest_unlocked])
+			UiIcons.set_btn_icon(_secret_portal_btn, UiIcons.FIRE)
 
-	# Biome tabs state
+	# Biome tabs state with pixel Play/Lock icons
 	var b2_unlocked: bool = GameState.highest_unlocked_level >= 11
 	if not b2_unlocked:
 		active_biome_tab = 1
 	biome1_tab_btn.text = Loc.t("tab_b1_active" if active_biome_tab == 1 else "tab_b1")
 	biome1_tab_btn.disabled = (active_biome_tab == 1)
+	UiIcons.set_btn_icon(biome1_tab_btn, UiIcons.PLAY if active_biome_tab == 1 else null)
 	if b2_unlocked:
 		biome2_tab_btn.text = Loc.t("tab_b2_active" if active_biome_tab == 2 else "tab_b2")
 		biome2_tab_btn.disabled = (active_biome_tab == 2)
+		UiIcons.set_btn_icon(biome2_tab_btn, UiIcons.PLAY if active_biome_tab == 2 else null)
 	else:
 		biome2_tab_btn.text = Loc.t("tab_b2_locked")
 		biome2_tab_btn.disabled = true
+		UiIcons.set_btn_icon(biome2_tab_btn, UiIcons.LOCK)
 
 	shop_grid_b1.visible = (active_biome_tab == 1)
 	shop_grid_b2.visible = (active_biome_tab == 2)
@@ -370,10 +424,12 @@ func _refresh_ui() -> void:
 		kolomoychyk_name.text = Loc.t("upg_kolo_name")
 		kolomoychyk_info.text = Loc.t("upg_kolo_info")
 		if GameState.kolomoychyk_bought:
-			kolomoychyk_btn.text = Loc.t("btn_bought") + " 🎅"
+			kolomoychyk_btn.text = Loc.t("btn_bought")
+			UiIcons.set_btn_icon(kolomoychyk_btn, UiIcons.SANTA)
 			kolomoychyk_btn.disabled = true
 		else:
 			kolomoychyk_btn.text = Loc.tf("btn_buy_cost", [GameState.KOLOMOYCHYK_COST])
+			UiIcons.set_btn_icon(kolomoychyk_btn, null)
 			kolomoychyk_btn.disabled = GameState.banked_coins < GameState.KOLOMOYCHYK_COST
 
 	# --- BIOME 2 UPGRADES ---
@@ -408,15 +464,18 @@ func _refresh_ui() -> void:
 	jetpack_mk2_name.text = Loc.t("upg_jpmk2_name")
 	if not GameState.jetpack_unlocked:
 		jetpack_mk2_info.text = Loc.t("upg_jpmk2_need")
-		jetpack_mk2_btn.text = "🔒 (%d)" % GameState.JETPACK_MK2_COST
+		jetpack_mk2_btn.text = "(%d)" % GameState.JETPACK_MK2_COST
+		UiIcons.set_btn_icon(jetpack_mk2_btn, UiIcons.LOCK)
 		jetpack_mk2_btn.disabled = true
 	elif GameState.jetpack_mk2_unlocked:
 		jetpack_mk2_info.text = Loc.t("upg_jpmk2_1")
 		jetpack_mk2_btn.text = Loc.t("btn_bought")
+		UiIcons.set_btn_icon(jetpack_mk2_btn, null)
 		jetpack_mk2_btn.disabled = true
 	else:
 		jetpack_mk2_info.text = Loc.t("upg_jpmk2_0")
 		jetpack_mk2_btn.text = Loc.tf("btn_buy_cost", [GameState.JETPACK_MK2_COST])
+		UiIcons.set_btn_icon(jetpack_mk2_btn, null)
 		jetpack_mk2_btn.disabled = GameState.banked_coins < GameState.JETPACK_MK2_COST
 
 	magnet_name.text = Loc.t("upg_mag_name")
@@ -447,8 +506,14 @@ func _refresh_ui() -> void:
 		var b := Button.new()
 		var unlocked: bool = lvl_idx <= GameState.highest_unlocked_level and lvl_idx <= GameState.LEVEL_SCENES.size()
 		var vet_done: bool = GameState.kirieshki_code_active and GameState.is_level_veteran_completed(lvl_idx)
-		var done_mark: String = "★ " if vet_done else ("✓ " if GameState.is_level_completed(lvl_idx) else "")
-		b.text = (done_mark + Loc.get_sector_short_name(lvl_idx)) if unlocked else ("🔒 %d" % lvl_idx)
+		var norm_done: bool = GameState.is_level_completed(lvl_idx)
+		b.text = Loc.get_sector_short_name(lvl_idx) if unlocked else ("%d" % lvl_idx)
+		if not unlocked:
+			UiIcons.set_btn_icon(b, UiIcons.LOCK)
+		elif vet_done:
+			UiIcons.set_btn_icon(b, UiIcons.STAR)
+		elif norm_done:
+			UiIcons.set_btn_icon(b, UiIcons.CHECK)
 		b.disabled = not unlocked
 		if vet_done:
 			b.add_theme_color_override("font_color", Color(1.0, 0.86, 0.32, 1.0))

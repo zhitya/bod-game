@@ -51,6 +51,7 @@ func _ready() -> void:
 	accept_btn.pressed.connect(func() -> void: choose_accept())
 	refuse_btn.pressed.connect(func() -> void: choose_refuse())
 	next_btn.pressed.connect(func() -> void: GameState.go_to_level(17))
+	UiIcons.set_btn_icon(next_btn, UiIcons.PLAY)
 	shop_btn.pressed.connect(func() -> void: GameState.go_to_shop())
 	_apply_localized_labels()
 

@@ -13,6 +13,7 @@ enum CargoState { ON_GROUND, CARRIED, DELIVERED, DESTROYED }
 @export var max_hp: int = 3
 @export var gravity: float = 680.0
 @export var invuln_duration: float = 0.65
+@export var kill_y: float = 400.0
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var pickup_area: Area2D = $PickupArea
@@ -58,7 +59,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			velocity.x = move_toward(velocity.x, 0.0, 300.0 * delta)
 		move_and_slide()
-		if global_position.y > 400.0:
+		if global_position.y > kill_y:
 			take_damage(max_hp)
 
 

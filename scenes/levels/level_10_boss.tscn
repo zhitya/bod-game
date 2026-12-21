@@ -355,7 +355,7 @@ theme_override_constants/separation = 10
 [node name="NextButton" type="Button" parent="HUD/StateOverlay/Center/VBox/Buttons"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
-text = "Наступний сектор ▶"
+text = "Наступний сектор"
 
 [node name="ShopButton" type="Button" parent="HUD/StateOverlay/Center/VBox/Buttons"]
 layout_mode = 2

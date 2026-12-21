@@ -47,6 +47,12 @@ var delivery_spawns: Array[Marker2D] = []
 var last_delivery_spawn_idx: int = -1
 var delivery_respawns_left: int = 1
 
+# Mid-level Checkpoint state (Option 1A: 1-2 beacons in long multi-floor sectors)
+var has_checkpoint: bool = false
+var active_checkpoint_pos: Vector2 = Vector2.ZERO
+var checkpoint_respawns_left: int = 2
+var _foe_compass_timer: float = 0.0
+
 
 func _ready() -> void:
 	if not secret_stage_id.is_empty():
@@ -62,6 +68,7 @@ func _ready() -> void:
 	_start_level_audio()
 
 	_apply_mood()
+	_align_tall_parallax()
 	if GameState.is_new_year_season() and secret_stage_id.is_empty():
 		_apply_new_year_season()
 
@@ -126,9 +133,9 @@ func _ready() -> void:
 
 ## Refresh sector title, objective banner, and bottom control hint for the active language.
 func _refresh_localized_texts() -> void:
-	var ny_tag: String = " ❄" if (GameState.is_new_year_season() and secret_stage_id.is_empty()) else ""
+	var show_snow: bool = GameState.is_new_year_season() and secret_stage_id.is_empty()
 	var sec_title: String = Loc.get_secret_title(secret_stage_id) if not secret_stage_id.is_empty() else Loc.get_sector_title(level_index, level_title)
-	hud.update_sector_title("%s [%s]%s" % [sec_title, GameState.get_difficulty_name(), ny_tag])
+	hud.update_sector_title("%s [%s]" % [sec_title, GameState.get_difficulty_name()], show_snow)
 	hud.update_controls_hint(Loc.get_secret_hint(secret_stage_id) if not secret_stage_id.is_empty() else Loc.get_level_hint(level_index, int(objective_type)))
 	match objective_type:
 		ObjectiveType.REACH_EXIT:
@@ -200,28 +207,76 @@ func _exit_tree() -> void:
 		Loc.language_changed.disconnect(_on_language_changed)
 
 
-func _process(_delta: float) -> void:
-	if level_finished or objective_type != ObjectiveType.DELIVERY:
+func _process(delta: float) -> void:
+	if level_finished:
 		return
-	if active_cargo != null and is_instance_valid(active_cargo):
-		var carried: bool = (player.carried_cargo == active_cargo)
-		var target_x: float = exit_zone.global_position.x if carried else active_cargo.global_position.x
-		var dx: float = target_x - player.global_position.x
-		var dir_arrow: String = "→" if dx >= 0.0 else "←"
-		var dist_tiles: int = int(abs(dx) / 16.0)
-		var chances: int = delivery_respawns_left + 1
-		if carried:
-			hud.update_delivery_status(
-				Loc.tf("deliv_carried", [
-					active_cargo.current_hp, active_cargo.max_hp, chances, dir_arrow, dist_tiles
-				])
-			)
+	if objective_type == ObjectiveType.DELIVERY:
+		if active_cargo != null and is_instance_valid(active_cargo):
+			var carried: bool = (player.carried_cargo == active_cargo)
+			var target_pos: Vector2 = exit_zone.global_position if carried else active_cargo.global_position
+			var delta_v: Vector2 = target_pos - player.global_position
+			var dir_arrow: String = _format_2d_arrow(delta_v)
+			var dist_tiles: int = int(delta_v.length() / 16.0)
+			var chances: int = delivery_respawns_left + 1
+			if carried:
+				hud.update_delivery_status(
+					Loc.tf("deliv_carried", [
+						active_cargo.current_hp, active_cargo.max_hp, chances, dir_arrow, dist_tiles
+					])
+				)
+			else:
+				hud.update_delivery_status(
+					Loc.tf("deliv_ground", [
+						active_cargo.current_hp, active_cargo.max_hp, chances, dir_arrow, dist_tiles
+					])
+				)
+	elif objective_type == ObjectiveType.ELIMINATE_ALL:
+		var rem: int = total_enemies - killed_enemies
+		if rem > 0 and rem <= 3 and total_enemies >= 5:
+			_foe_compass_timer -= delta
+			if _foe_compass_timer <= 0.0:
+				_foe_compass_timer = 0.15
+				var nearest: Node2D = _find_nearest_alive_enemy()
+				if nearest != null:
+					var dv: Vector2 = nearest.global_position - player.global_position
+					hud.update_delivery_status(Loc.tf("hud_next_foe", [_format_2d_arrow(dv), int(dv.length() / 16.0)]))
 		else:
-			hud.update_delivery_status(
-				Loc.tf("deliv_ground", [
-					active_cargo.current_hp, active_cargo.max_hp, chances, dir_arrow, dist_tiles
-				])
-			)
+			hud.set_delivery_visible(false)
+
+
+## Format a crisp ASCII 2D compass arrow so multi-floor targets show both horizontal and vertical direction.
+func _format_2d_arrow(dv: Vector2) -> String:
+	var h: String = "->" if dv.x > 24.0 else ("<-" if dv.x < -24.0 else "")
+	var v: String = "^" if dv.y < -40.0 else ("v" if dv.y > 40.0 else "")
+	if not v.is_empty() and not h.is_empty():
+		return v + " " + h
+	if not v.is_empty():
+		return v
+	return "->" if dv.x >= 0.0 else "<-"
+
+
+func _find_nearest_alive_enemy() -> Node2D:
+	var best: Node2D = null
+	var best_d2: float = 1e12
+	for c in enemies_container.get_children():
+		if c is Node2D and is_instance_valid(c):
+			if "is_dead" in c and bool(c.get("is_dead")):
+				continue
+			var d2: float = (c as Node2D).global_position.distance_squared_to(player.global_position)
+			if d2 < best_d2:
+				best_d2 = d2
+				best = c as Node2D
+	return best
+
+
+## Register an activated Checkpoint Beacon so the player respawns here on death with opened gates preserved.
+func activate_checkpoint(pos: Vector2) -> void:
+	has_checkpoint = true
+	active_checkpoint_pos = pos
+	checkpoint_respawns_left = max(checkpoint_respawns_left, 2)
+	if GameState.difficulty == GameState.Difficulty.NORMAL and player != null and player.has_method("heal"):
+		player.heal(1)
+	hud.show_toast(Loc.t("toast_checkpoint"), Color(0.42, 0.96, 1.0, 1.0), 2.2)
 
 
 func _apply_mood() -> void:
@@ -245,6 +300,34 @@ func _apply_mood() -> void:
 		spores.color = mood.spore_color
 
 
+## Ensure tall 540px Far/Mid parallax sprites and Sky backdrop cover 4-floor multi-tier levels with zero gray void.
+func _align_tall_parallax() -> void:
+	var pb := get_node_or_null("ParallaxBackground")
+	if pb == null:
+		return
+	var need_repeats: int = max(4, int(ceil((level_bounds.size.x + 640.0) / 640.0)) + 1)
+	var sky_layer := pb.get_node_or_null("SkyLayer") as Parallax2D
+	if sky_layer != null:
+		sky_layer.repeat_times = need_repeats
+		var sky_sp := sky_layer.get_node_or_null("Sprite2D") as Sprite2D
+		if sky_sp != null and sky_sp.texture != null and level_bounds.position.y < 0.0:
+			var total_h: float = max(360.0, level_bounds.size.y)
+			sky_sp.position.y = level_bounds.position.y
+			sky_sp.scale.y = total_h / float(sky_sp.texture.get_height())
+	for lname in ["FarLayer", "MidLayer"]:
+		var layer := pb.get_node_or_null(lname) as Parallax2D
+		if layer == null:
+			continue
+		layer.repeat_times = need_repeats
+		var sp := layer.get_node_or_null("Sprite2D") as Sprite2D
+		if sp != null and sp.texture != null:
+			var th: int = sp.texture.get_height()
+			if th > 360:
+				sp.position.y = float(360 - th)
+				if level_bounds.position.y < -16.0:
+					layer.scroll_scale.y = 0.20 if lname == "FarLayer" else 0.42
+
+
 func _apply_new_year_season() -> void:
 	# 1. Frosty wintry blend on backgrounds & terrain (never dims active entities/bullets!)
 	var sky := get_node_or_null("ParallaxBackground/SkyLayer/Sprite2D") as CanvasItem
@@ -264,7 +347,7 @@ func _apply_new_year_season() -> void:
 	var snow := CPUParticles2D.new()
 	snow.name = "NewYearSnow"
 	snow.z_index = 6
-	snow.position = Vector2(level_bounds.size.x * 0.5, -8.0)
+	snow.position = Vector2(level_bounds.position.x + level_bounds.size.x * 0.5, level_bounds.position.y - 8.0)
 	snow.amount = clampi(int(level_bounds.size.x / 18.0), 45, 130)
 	snow.lifetime = 7.5
 	snow.preprocess = 5.0
@@ -357,6 +440,7 @@ func _spawn_delivery_cargo(spawn_idx: int) -> void:
 	var cargo := DELIVERY_SCENE.instantiate()
 	cargo.global_position = spawn_pos
 	cargo.spawn_index = last_delivery_spawn_idx
+	cargo.kill_y = level_bounds.end.y + 40.0
 	cargo.destroyed.connect(_on_delivery_cargo_destroyed)
 	pickups_container.call_deferred("add_child", cargo)
 	active_cargo = cargo
@@ -451,7 +535,7 @@ func _grant_enemy_coins(enemy: Node2D) -> void:
 	var scaled_reward: int = GameState.scale_coin_reward(base_reward)
 	if scaled_reward <= 0:
 		return
-	if enemy.global_position.y > level_bounds.size.y - 8.0 or objective_type == ObjectiveType.BOSS_FIGHT and base_reward >= 200:
+	if enemy.global_position.y > level_bounds.end.y - 8.0 or (objective_type == ObjectiveType.BOSS_FIGHT and base_reward >= 200):
 		GameState.add_run_coins(scaled_reward)
 	else:
 		_spawn_coins(enemy.global_position, scaled_reward)
@@ -524,8 +608,8 @@ func _on_kill_zone_entered(body: Node2D) -> void:
 		player.take_damage(pit_damage, Vector2.ZERO, false)
 		if not player.is_dead:
 			var safe_pos: Vector2 = player.last_safe_position
-			if safe_pos.y > level_bounds.size.y - 20.0:
-				safe_pos = spawn_point.global_position
+			if safe_pos.y > level_bounds.end.y - 20.0:
+				safe_pos = active_checkpoint_pos if has_checkpoint else spawn_point.global_position
 			player.respawn_at(safe_pos)
 	elif body.has_method("take_damage"):
 		body.take_damage(9999)
@@ -533,6 +617,13 @@ func _on_kill_zone_entered(body: Node2D) -> void:
 
 func _on_player_died() -> void:
 	if level_finished:
+		return
+	# Mid-level Checkpoint Respawn: revive at last activated beacon with opened gates & progress preserved!
+	if has_checkpoint and checkpoint_respawns_left > 0 and player != null and player.has_method("revive_at_checkpoint"):
+		checkpoint_respawns_left -= 1
+		player.revive_at_checkpoint(active_checkpoint_pos)
+		AudioManager.play_sfx("checkpoint_chime", -2.5, 0.04)
+		hud.show_toast(Loc.tf("toast_checkpoint_respawn", [checkpoint_respawns_left]), Color(0.45, 0.96, 1.0, 1.0), 2.5)
 		return
 	level_finished = true
 	AudioManager.play_sfx("gameover_sting", -2.0, 0.0)

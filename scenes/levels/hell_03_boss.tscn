@@ -342,7 +342,7 @@ alignment = 1
 
 [node name="NextButton" type="Button" parent="HUD/StateOverlay/Center/VBox/Buttons"]
 layout_mode = 2
-text = "Наступний сектор ▶"
+text = "Наступний сектор"
 
 [node name="ShopButton" type="Button" parent="HUD/StateOverlay/Center/VBox/Buttons"]
 layout_mode = 2
