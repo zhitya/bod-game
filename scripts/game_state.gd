@@ -9,6 +9,14 @@ signal difficulty_changed(new_difficulty: int)
 signal progress_saved(timestamp: String)
 
 enum Difficulty { NORMAL, HARD, VETERAN }
+enum KirieshkiStage { LOCKED, ACTIVE, HELL_UNLOCKED, HALLOWEEN_UNLOCKED, GOBLIN_UNLOCKED, MINIGUN_OWNED }
+
+const VETERAN_TARGET_SECTORS: int = 20
+const HELL_SCENES: Array[String] = [
+	"res://scenes/levels/hell_01.tscn",
+	"res://scenes/levels/hell_02.tscn",
+	"res://scenes/levels/hell_03_boss.tscn",
+]
 
 const SAVE_VERSION: int = 2
 const SAVE_PATH: String = "user://save_bod.json"
@@ -99,6 +107,14 @@ var kolomoychyk_unlocked: bool = false
 var kolomoychyk_bought: bool = false
 var mama_companion_active: bool = false
 
+## Kirieshki secret endgame questline (20/20 Veteran -> Hell 1-3 -> Halloween -> Goblin -> Minigun)
+var kirieshki_code_active: bool = false
+var kirieshki_stage: int = KirieshkiStage.LOCKED
+var veteran_completed_levels: Array[int] = []
+var hell_highest_unlocked: int = 1
+var current_secret_stage: String = ""
+var pending_hell_teleport: bool = false
+
 ## Persistent Audio Volume settings (0.0..1.0) & UI language ("en" default, "de", "uk")
 var vol_master: float = 0.85
 var vol_music: float = 0.65
@@ -126,6 +142,18 @@ func has_save_data() -> bool:
 
 func is_level_completed(level_idx: int) -> bool:
 	return level_idx in completed_levels
+
+
+func is_level_veteran_completed(level_idx: int) -> bool:
+	return level_idx in veteran_completed_levels
+
+
+func get_veteran_completed_count() -> int:
+	return veteran_completed_levels.size()
+
+
+func is_veteran_master() -> bool:
+	return veteran_completed_levels.size() >= VETERAN_TARGET_SECTORS
 
 
 func record_enemy_kill() -> void:
@@ -243,6 +271,14 @@ func redeem_code(raw_code: String) -> String:
 			mama_companion_active = not mama_companion_active
 			save_progress()
 			return Loc.t("code_mama_on" if mama_companion_active else "code_mama_off")
+		"kirieshki":
+			kirieshki_code_active = true
+			if kirieshki_stage < KirieshkiStage.ACTIVE:
+				kirieshki_stage = KirieshkiStage.ACTIVE
+			if is_veteran_master() and kirieshki_stage < KirieshkiStage.HELL_UNLOCKED:
+				kirieshki_stage = KirieshkiStage.HELL_UNLOCKED
+			save_progress()
+			return Loc.t("code_kirieshki")
 		_:
 			return Loc.tf("code_unknown", [raw_code])
 
@@ -340,11 +376,21 @@ func commit_run_coins(level_bonus: int = 0) -> int:
 	var earned: int = run_coins + max(0, level_bonus)
 	banked_coins += earned
 	run_coins = 0
-	if not (current_level_index in completed_levels):
-		completed_levels.append(current_level_index)
-		completed_levels.sort()
-	if current_level_index >= highest_unlocked_level and current_level_index < LEVEL_SCENES.size():
-		highest_unlocked_level = current_level_index + 1
+	if current_secret_stage.is_empty():
+		if not (current_level_index in completed_levels):
+			completed_levels.append(current_level_index)
+			completed_levels.sort()
+		if current_level_index >= highest_unlocked_level and current_level_index < LEVEL_SCENES.size():
+			highest_unlocked_level = current_level_index + 1
+		# Track Veteran completion across Sectors 1..20 (in any order)
+		if difficulty == Difficulty.VETERAN and current_level_index >= 1 and current_level_index <= VETERAN_TARGET_SECTORS:
+			if not (current_level_index in veteran_completed_levels):
+				veteran_completed_levels.append(current_level_index)
+				veteran_completed_levels.sort()
+			if kirieshki_code_active and is_veteran_master() and kirieshki_stage < KirieshkiStage.HELL_UNLOCKED:
+				kirieshki_stage = KirieshkiStage.HELL_UNLOCKED
+				hell_highest_unlocked = max(hell_highest_unlocked, 1)
+				pending_hell_teleport = true
 	# Unlock Kolomoychyk in Shop once the player helped the friend and completed the level
 	if secret_friend_helped and not kolomoychyk_unlocked:
 		kolomoychyk_unlocked = true
@@ -574,8 +620,31 @@ func has_next_level() -> bool:
 
 func go_to_level(level_idx: int) -> void:
 	get_tree().paused = false
+	current_secret_stage = ""
 	current_level_index = clampi(level_idx, 1, LEVEL_SCENES.size())
 	get_tree().change_scene_to_file(get_level_path(current_level_index))
+
+
+## Launch one of the 3 secret Hell levels (1..3) under Veteran combat rules.
+func go_to_hell_level(hell_idx: int) -> void:
+	get_tree().paused = false
+	var idx: int = clampi(hell_idx, 1, HELL_SCENES.size())
+	current_secret_stage = "hell_%d" % idx
+	pending_hell_teleport = false
+	difficulty = Difficulty.VETERAN
+	difficulty_changed.emit(int(difficulty))
+	get_tree().change_scene_to_file(HELL_SCENES[idx - 1])
+
+
+## Advance Hell questline progression after clearing Hell stage 1, 2, or 3.
+func mark_hell_stage_cleared(hell_idx: int) -> void:
+	if hell_idx < HELL_SCENES.size():
+		hell_highest_unlocked = max(hell_highest_unlocked, hell_idx + 1)
+	else:
+		hell_highest_unlocked = HELL_SCENES.size()
+		if kirieshki_stage < KirieshkiStage.HALLOWEEN_UNLOCKED:
+			kirieshki_stage = KirieshkiStage.HALLOWEEN_UNLOCKED
+	save_progress()
 
 
 func set_ally_recruited(val: bool) -> void:
@@ -593,11 +662,13 @@ func go_to_secret_level() -> void:
 
 func go_to_main_menu() -> void:
 	get_tree().paused = false
+	current_secret_stage = ""
 	get_tree().change_scene_to_file(MAIN_MENU_SCENE_PATH)
 
 
 func go_to_shop() -> void:
 	get_tree().paused = false
+	current_secret_stage = ""
 	get_tree().change_scene_to_file(SHOP_SCENE_PATH)
 
 
@@ -629,6 +700,10 @@ func save_progress() -> void:
 		"kolomoychyk_unlocked": kolomoychyk_unlocked,
 		"kolomoychyk_bought": kolomoychyk_bought,
 		"mama_companion_active": mama_companion_active,
+		"kirieshki_code_active": kirieshki_code_active,
+		"kirieshki_stage": kirieshki_stage,
+		"veteran_completed_levels": veteran_completed_levels,
+		"hell_highest_unlocked": hell_highest_unlocked,
 		"vol_master": vol_master,
 		"vol_music": vol_music,
 		"vol_sfx": vol_sfx,
@@ -743,6 +818,17 @@ func load_progress() -> void:
 	kolomoychyk_unlocked = bool(d.get("kolomoychyk_unlocked", false))
 	kolomoychyk_bought = bool(d.get("kolomoychyk_bought", false))
 	mama_companion_active = bool(d.get("mama_companion_active", false))
+	kirieshki_code_active = bool(d.get("kirieshki_code_active", false))
+	kirieshki_stage = clampi(int(d.get("kirieshki_stage", KirieshkiStage.LOCKED)), 0, KirieshkiStage.MINIGUN_OWNED)
+	hell_highest_unlocked = clampi(int(d.get("hell_highest_unlocked", 1)), 1, HELL_SCENES.size())
+	veteran_completed_levels.clear()
+	var raw_vet: Variant = d.get("veteran_completed_levels", null)
+	if typeof(raw_vet) == TYPE_ARRAY:
+		for v_item in raw_vet:
+			var vl: int = int(v_item)
+			if vl >= 1 and vl <= VETERAN_TARGET_SECTORS and not (vl in veteran_completed_levels):
+				veteran_completed_levels.append(vl)
+	veteran_completed_levels.sort()
 	vol_master = clampf(float(d.get("vol_master", 0.85)), 0.0, 1.0)
 	vol_music = clampf(float(d.get("vol_music", 0.65)), 0.0, 1.0)
 	vol_sfx = clampf(float(d.get("vol_sfx", 0.85)), 0.0, 1.0)
@@ -781,6 +867,12 @@ func reset_progress() -> void:
 	kolomoychyk_unlocked = false
 	kolomoychyk_bought = false
 	mama_companion_active = false
+	kirieshki_code_active = false
+	kirieshki_stage = KirieshkiStage.LOCKED
+	veteran_completed_levels.clear()
+	hell_highest_unlocked = 1
+	current_secret_stage = ""
+	pending_hell_teleport = false
 	for p in [SAVE_PATH, SAVE_BACKUP_PATH, SAVE_TEMP_PATH]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))

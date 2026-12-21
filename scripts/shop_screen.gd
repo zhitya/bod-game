@@ -66,6 +66,8 @@ var active_biome_tab: int = 1
 var _filtering_code: bool = false
 var _confirm_reset: bool = false
 var _menu_btn: Button = null
+var _vet_counter_lbl: Label = null
+var _secret_portal_btn: Button = null
 
 
 func _ready() -> void:
@@ -121,6 +123,27 @@ func _ready() -> void:
 		)
 		footer.add_child(_menu_btn)
 		footer.move_child(_menu_btn, 0)
+
+	# Veteran 20/20 tracker badge (visible when secret code 'kirieshki' is active)
+	var diff_row := get_node_or_null("Margin/VBox/DiffRow")
+	if diff_row != null and diff_row.get_node_or_null("VetCounterLabel") == null:
+		_vet_counter_lbl = Label.new()
+		_vet_counter_lbl.name = "VetCounterLabel"
+		_vet_counter_lbl.add_theme_font_size_override("font_size", 9)
+		_vet_counter_lbl.add_theme_color_override("font_color", Color(1.0, 0.84, 0.30, 1.0))
+		_vet_counter_lbl.visible = false
+		diff_row.add_child(_vet_counter_lbl)
+
+	# Secret Hell / Halloween / Goblin return portal button (visible once Hell is unlocked)
+	var tab_row := get_node_or_null("Margin/VBox/BiomeTabRow")
+	if tab_row != null and tab_row.get_node_or_null("SecretPortalBtn") == null:
+		_secret_portal_btn = Button.new()
+		_secret_portal_btn.name = "SecretPortalBtn"
+		_secret_portal_btn.add_theme_font_size_override("font_size", 9)
+		_secret_portal_btn.add_theme_color_override("font_color", Color(1.0, 0.48, 0.32, 1.0))
+		_secret_portal_btn.visible = false
+		_secret_portal_btn.pressed.connect(_on_secret_portal_pressed)
+		tab_row.add_child(_secret_portal_btn)
 
 	if not Loc.language_changed.is_connected(_on_language_changed):
 		Loc.language_changed.connect(_on_language_changed)
@@ -227,6 +250,26 @@ func _refresh_ui() -> void:
 		GameState.Difficulty.NORMAL: diff_desc.text = Loc.t("diff_desc_normal")
 		GameState.Difficulty.HARD: diff_desc.text = Loc.t("diff_desc_hard")
 		GameState.Difficulty.VETERAN: diff_desc.text = Loc.t("diff_desc_veteran")
+
+	# Kirieshki Veteran counter (★ X/20) and secret Hell/Halloween/Goblin return portal
+	if _vet_counter_lbl != null:
+		_vet_counter_lbl.visible = GameState.kirieshki_code_active
+		if _vet_counter_lbl.visible:
+			var vc: int = GameState.get_veteran_completed_count()
+			_vet_counter_lbl.text = Loc.tf("vet_progress", [vc])
+			_vet_counter_lbl.add_theme_color_override(
+				"font_color",
+				Color(1.0, 0.42, 0.25, 1.0) if vc >= GameState.VETERAN_TARGET_SECTORS else Color(1.0, 0.84, 0.30, 1.0)
+			)
+	if _secret_portal_btn != null:
+		var stage: int = GameState.kirieshki_stage
+		_secret_portal_btn.visible = stage >= GameState.KirieshkiStage.HELL_UNLOCKED
+		if stage == GameState.KirieshkiStage.HELL_UNLOCKED:
+			_secret_portal_btn.text = Loc.tf("btn_portal_hell", [GameState.hell_highest_unlocked])
+		elif stage == GameState.KirieshkiStage.HALLOWEEN_UNLOCKED:
+			_secret_portal_btn.text = Loc.t("btn_portal_halloween")
+		elif stage >= GameState.KirieshkiStage.GOBLIN_UNLOCKED:
+			_secret_portal_btn.text = Loc.t("btn_portal_goblin")
 
 	# Biome tabs state
 	var b2_unlocked: bool = GameState.highest_unlocked_level >= 11
@@ -357,9 +400,12 @@ func _refresh_ui() -> void:
 		var lvl_idx: int = base_idx + offset
 		var b := Button.new()
 		var unlocked: bool = lvl_idx <= GameState.highest_unlocked_level and lvl_idx <= GameState.LEVEL_SCENES.size()
-		var done_mark: String = "✓ " if GameState.is_level_completed(lvl_idx) else ""
+		var vet_done: bool = GameState.kirieshki_code_active and GameState.is_level_veteran_completed(lvl_idx)
+		var done_mark: String = "★ " if vet_done else ("✓ " if GameState.is_level_completed(lvl_idx) else "")
 		b.text = (done_mark + Loc.get_sector_short_name(lvl_idx)) if unlocked else ("🔒 %d" % lvl_idx)
 		b.disabled = not unlocked
+		if vet_done:
+			b.add_theme_color_override("font_color", Color(1.0, 0.86, 0.32, 1.0))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size", 9)
 		var target_id: int = lvl_idx
@@ -376,6 +422,12 @@ func _refresh_ui() -> void:
 func _on_play_next() -> void:
 	var target_lvl: int = min(GameState.highest_unlocked_level, GameState.LEVEL_SCENES.size())
 	GameState.go_to_level(target_lvl)
+
+
+func _on_secret_portal_pressed() -> void:
+	AudioManager.play_sfx("hell_portal", -2.0, 0.04)
+	# In M5.2A, portal launches the highest unlocked Hell stage (1..3); M5.2B routes Halloween/Goblin stages.
+	GameState.go_to_hell_level(GameState.hell_highest_unlocked)
 
 
 func _on_reset() -> void:
@@ -418,6 +470,6 @@ func _on_code_submitted(raw_text: String) -> void:
 		return
 	var msg: String = GameState.redeem_code(code)
 	code_feedback.text = msg
-	var is_unknown: bool = code.to_lower() not in ["sguvno", "platonluchuyfr", "mamamimi"]
+	var is_unknown: bool = code.to_lower() not in ["sguvno", "platonluchuyfr", "mamamimi", "kirieshki"]
 	AudioManager.play_sfx("code_bad" if is_unknown else "code_ok", -2.5, 0.03)
 	_refresh_ui()

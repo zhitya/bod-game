@@ -213,7 +213,99 @@ const STRINGS: Dictionary = {
 		"uk": "Код mamamimi: МАМА В КОМАНДІ! (Тапок раз на 10с)",
 	},
 	"code_mama_off": {"en": "Code mamamimi: OFF", "de": "Code mamamimi: AUS", "uk": "Код mamamimi: ВИМКНЕНО"},
+	"code_kirieshki": {
+		"en": "You must be a master of the game to earn the best.",
+		"de": "Du musst ein Meister des Spiels sein, um das Beste zu verdienen.",
+		"uk": "Треба бути майстром гри, щоб найкраще отримати.",
+	},
 	"code_unknown": {"en": "Unknown code: '%s'", "de": "Unbekannter Code: '%s'", "uk": "Невідомий код: '%s'"},
+
+	# --- Kirieshki Secret Questline (Veteran 20/20 -> Hell 1-3 -> Boss Hell Lord) ---
+	"vet_progress": {
+		"en": "★ Vet: %d/20",
+		"de": "★ Vet: %d/20",
+		"uk": "★ Вет: %d/20",
+	},
+	"btn_portal_hell": {
+		"en": "🔥 HELL (%d/3)",
+		"de": "🔥 HÖLLE (%d/3)",
+		"uk": "🔥 ПЕКЛО (%d/3)",
+	},
+	"btn_portal_halloween": {
+		"en": "🎃 Halloween Room",
+		"de": "🎃 Halloween-Raum",
+		"uk": "🎃 Гелловін-кімната",
+	},
+	"btn_portal_goblin": {
+		"en": "👹 Goblin Lair",
+		"de": "👹 Goblin-Versteck",
+		"uk": "👹 Лігво Гобліна",
+	},
+	"hell_title_1": {
+		"en": "HELL I — Obsidian Crags",
+		"de": "HÖLLE I — Obsidianklippen",
+		"uk": "ПЕКЛО I — Обсидіанові кручі",
+	},
+	"hell_title_2": {
+		"en": "HELL II — Magma Catacombs",
+		"de": "HÖLLE II — Magma-Katakomben",
+		"uk": "ПЕКЛО II — Катакомби магми",
+	},
+	"hell_title_3": {
+		"en": "HELL III — Skull Throne (HELL LORD)",
+		"de": "HÖLLE III — Schädelthron (HÖLLENLORD)",
+		"uk": "ПЕКЛО III — Трон Черепів (ЛОРД АДА)",
+	},
+	"hell_hint_1": {
+		"en": "HELL I: Watch for fast Dagger Imps and boiling lava pits! Reach the portal!",
+		"de": "HÖLLE I: Vorsicht vor Dolch-Imps und Lavagruben! Erreiche das Portal!",
+		"uk": "ПЕКЛО I: Стережися швидких демонів із ножами та лави! Дійди до порталу!",
+	},
+	"hell_hint_2": {
+		"en": "HELL II: Winged Demons hover in short bursts and spit sulfur orbs! Clear all demons!",
+		"de": "HÖLLE II: Geflügelte Dämonen schweben kurz und speien Feuerkugeln! Besiege alle!",
+		"uk": "ПЕКЛО II: Крилаті демони підлітають і плюють сіркою! Знищ усіх демонів!",
+	},
+	"hell_hint_3": {
+		"en": "HELL LORD: Jump over sword waves, dodge falling magma & glowing lava geysers!",
+		"de": "HÖLLENLORD: Spring über Schwertwellen, weiche Magma & Lavageysiren aus!",
+		"uk": "ЛОРД АДА: Перестрибуй хвилі меча, ухиляйся від магми й лавових гейзерів!",
+	},
+	"obj_hell_boss": {
+		"en": "HELL BOSS: DEFEAT THE HELL LORD",
+		"de": "HÖLLENBOSS: BESIEGE DEN HÖLLENLORD",
+		"uk": "БОС ПЕКЛА: ПЕРЕМОГТИ ЛОРДА АДА",
+	},
+	"win_hell_boss": {
+		"en": "HELL LORD DEFEATED! HALLOWEEN ROOM UNLOCKED!",
+		"de": "HÖLLENLORD BESIEGT! HALLOWEEN-RAUM FREIGESCHALTET!",
+		"uk": "ЛОРДА АДА ПЕРЕМОЖЕНО! ВІДКРИТО ГЕЛЛОВІН-КІМНАТУ!",
+	},
+	"boss_hell_name": {
+		"en": "HELL LORD",
+		"de": "HÖLLENLORD",
+		"uk": "ЛОРД АДА",
+	},
+	"hell_warn_cleave": {
+		"en": "⚠ FLAMING GREATSWORD CLEAVE!",
+		"de": "⚠ FLAMMENSCHWERT-HIEB!",
+		"uk": "⚠ ВОГНЯНИЙ РОЗМАХ МЕЧА!",
+	},
+	"hell_warn_hover": {
+		"en": "⚠ HELL LORD TAKES FLIGHT — MAGMA RAIN!",
+		"de": "⚠ HÖLLENLORD FLIEGT — MAGMAREGEN!",
+		"uk": "⚠ ЛОРД АДА ЗЛІТАЄ — ДОЩ ІЗ МАГМИ!",
+	},
+	"hell_warn_geysers": {
+		"en": "⚠ LAVA GEYSERS ERUPTING — MOVE!",
+		"de": "⚠ LAVAGEYSIRE BRECHEN AUS — WEG DA!",
+		"uk": "⚠ ЛАВОВІ ГЕЙЗЕРИ — ВІДХОДЬ!",
+	},
+	"toast_hell_unlocked": {
+		"en": "🔥 MASTER OF VETERAN (20/20)! TELEPORTING TO HELL...",
+		"de": "🔥 VETERANEN-MEISTER (20/20)! TELEPORT IN DIE HÖLLE...",
+		"uk": "🔥 МАЙСТЕР ВЕТЕРАНА (20/20)! ТЕЛЕПОРТАЦІЯ В ПЕКЛО...",
+	},
 
 	# --- HUD & Pause ---
 	"hud_shield_ready": {"en": "SHIELD Lv.%d: READY", "de": "SCHILD Lv.%d: BEREIT", "uk": "ЩИТ Lv.%d: АКТИВНИЙ"},
@@ -538,3 +630,21 @@ func get_level_hint(level_idx: int, objective_type: int) -> String:
 		key = "default_b2"
 	var entry: Dictionary = HINTS.get(key, HINTS["default_b1"])
 	return str(entry.get(current_language, entry["en"]))
+
+
+## Return localized HUD title for secret stages ("hell_1".."hell_3", etc.).
+func get_secret_title(stage_id: String) -> String:
+	match stage_id:
+		"hell_1": return t("hell_title_1")
+		"hell_2": return t("hell_title_2")
+		"hell_3": return t("hell_title_3")
+	return stage_id
+
+
+## Return localized bottom tactical hint for secret stages.
+func get_secret_hint(stage_id: String) -> String:
+	match stage_id:
+		"hell_1": return t("hell_hint_1")
+		"hell_2": return t("hell_hint_2")
+		"hell_3": return t("hell_hint_3")
+	return t("default_b2")

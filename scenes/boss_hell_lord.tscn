@@ -1,0 +1,42 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/boss_hell_lord.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/boss_hell_lord.png" id="2_tex"]
+
+[sub_resource type="RectangleShape2D" id="Rect_HellLordBody"]
+size = Vector2(46, 76)
+
+[sub_resource type="RectangleShape2D" id="Rect_HellLordHurt"]
+size = Vector2(54, 78)
+
+[node name="BossHellLord" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_script")
+fixed_max_hp = 420
+coin_reward = 600
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -48)
+texture = ExtResource("2_tex")
+hframes = 6
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -38)
+shape = SubResource("Rect_HellLordBody")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 4
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -38)
+shape = SubResource("Rect_HellLordHurt")
+
+[node name="ContactHitbox" type="Area2D" parent="."]
+collision_layer = 4
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactHitbox"]
+position = Vector2(0, -38)
+shape = SubResource("Rect_HellLordBody")

@@ -1,0 +1,22 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemy_bullet.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/hell_fire_orb.png" id="2_tex"]
+
+[sub_resource type="CircleShape2D" id="Circle_HellOrb"]
+radius = 4.5
+
+[node name="HellFireOrb" type="Area2D"]
+collision_layer = 16
+collision_mask = 3
+script = ExtResource("1_script")
+speed = 230.0
+damage = 1
+lifetime = 2.6
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_tex")
+hframes = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Circle_HellOrb")
