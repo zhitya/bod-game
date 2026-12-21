@@ -1,6 +1,6 @@
 extends Area2D
 
-## Ultra-powerful spinning Slipper ("Тапок") thrown by Mama companion every 10 seconds!
+## Ultra-powerful spinning Slipper thrown by Mama companion every 10 seconds.
 ## Passes through terrain (mask = 4 Enemies ONLY) and curves slightly toward its target.
 @export var speed: float = 285.0
 @export var damage: int = 25

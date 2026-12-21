@@ -7,7 +7,7 @@
 [resource]
 script = ExtResource("1_script")
 weapon_id = "festive_rpg"
-weapon_name = "Новорічне РПГ"
+weapon_name = "Festive RPG"
 tier = 1
 damage = 7
 bullet_speed = 215.0

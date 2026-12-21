@@ -1,7 +1,9 @@
 extends Control
 
-## Main Menu / Start Screen with live Auto-Save Profile summary, Continue CTA,
-## Base/Upgrades shortcut, 2-click safe New Game reset, and Seasonal New Year theme.
+## Main Menu / Start Screen with live trilingual switcher (EN | DE | UK),
+## Auto-Save Profile summary, Continue CTA, Base/Upgrades shortcut,
+## 2-click safe New Game reset, volume sliders, and Seasonal New Year theme.
+
 const SANTA_TEX: Texture2D = preload("res://assets/sprites/player_santa.png")
 
 @onready var title_label: Label = $Center/Panel/Margin/VBox/TitleLabel
@@ -17,6 +19,10 @@ const SANTA_TEX: Texture2D = preload("res://assets/sprites/player_santa.png")
 @onready var ally_preview: Sprite2D = $AllyPreview
 
 var _confirm_reset: bool = false
+var _lang_btns: Dictionary = {}
+var _music_lbl: Label = null
+var _sfx_lbl: Label = null
+var _lang_lbl: Label = null
 
 
 func _ready() -> void:
@@ -35,13 +41,60 @@ func _ready() -> void:
 	quit_btn.pressed.connect(_on_quit)
 	if OS.has_feature("web"):
 		quit_btn.visible = false
+
+	_build_language_bar()
 	_build_volume_bar()
+
+	if not Loc.language_changed.is_connected(_on_language_changed):
+		Loc.language_changed.connect(_on_language_changed)
 
 	if GameState.is_new_year_season():
 		_apply_new_year_theme()
 	_refresh_ui()
 
 
+func _exit_tree() -> void:
+	if Loc.language_changed.is_connected(_on_language_changed):
+		Loc.language_changed.disconnect(_on_language_changed)
+
+
+func _on_language_changed(_lang: String) -> void:
+	_refresh_ui()
+
+
+## Build live EN | DE | UK language toggle buttons at the top of the Main Menu card.
+func _build_language_bar() -> void:
+	var vbox := get_node_or_null("Center/Panel/Margin/VBox")
+	if vbox == null or vbox.get_node_or_null("LangRow") != null:
+		return
+	var row := HBoxContainer.new()
+	row.name = "LangRow"
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 6)
+
+	_lang_lbl = Label.new()
+	_lang_lbl.add_theme_font_size_override("font_size", 8)
+	_lang_lbl.add_theme_color_override("font_color", Color(0.76, 0.86, 0.88, 1.0))
+	row.add_child(_lang_lbl)
+
+	for pair in [["en", "EN"], ["de", "DE"], ["uk", "UK"]]:
+		var code: String = str(pair[0])
+		var btn := Button.new()
+		btn.name = "LangBtn_" + code
+		btn.text = str(pair[1])
+		btn.add_theme_font_size_override("font_size", 8)
+		btn.pressed.connect(func() -> void:
+			AudioManager.play_sfx("ui_click", -5.0)
+			Loc.set_language(code, true)
+		)
+		row.add_child(btn)
+		_lang_btns[code] = btn
+
+	vbox.add_child(row)
+	vbox.move_child(row, 2)
+
+
+## Build compact Music and SFX volume sliders saved directly into GameState.
 func _build_volume_bar() -> void:
 	var vbox := get_node_or_null("Center/Panel/Margin/VBox")
 	if vbox == null or vbox.get_node_or_null("AudioRow") != null:
@@ -51,28 +104,31 @@ func _build_volume_bar() -> void:
 	row.add_theme_constant_override("separation", 8)
 	vbox.add_child(row)
 
-	for pair in [["Музика:", "Music"], ["Ефекти:", "SFX"]]:
+	for pair in [["Music", "lbl_music"], ["SFX", "lbl_sfx"]]:
+		var bus_name: String = str(pair[0])
 		var lbl := Label.new()
-		lbl.text = str(pair[0])
 		lbl.add_theme_font_size_override("font_size", 8)
 		lbl.add_theme_color_override("font_color", Color(0.76, 0.86, 0.88, 1.0))
 		row.add_child(lbl)
+		if bus_name == "Music":
+			_music_lbl = lbl
+		else:
+			_sfx_lbl = lbl
 
 		var sl := HSlider.new()
-		sl.name = str(pair[1]) + "Slider"
+		sl.name = bus_name + "Slider"
 		sl.min_value = 0.0
 		sl.max_value = 1.0
 		sl.step = 0.05
-		sl.value = AudioManager.get_volume(str(pair[1]))
+		sl.value = AudioManager.get_volume(bus_name)
 		sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var bus_name: String = str(pair[1])
 		sl.value_changed.connect(func(v: float) -> void: AudioManager.set_volume(bus_name, v, false))
 		sl.drag_ended.connect(func(_changed: bool) -> void: AudioManager.set_volume(bus_name, sl.value, true))
 		row.add_child(sl)
 
 
+## Spawn seasonal snowfall and holiday garland during Dec 10 - Jan 5.
 func _apply_new_year_theme() -> void:
-	subtitle_label.text = "❄ Поствірусний екшн-платформер | НОВОРІЧНИЙ ІВЕНТ (10.12–05.01) ❄"
 	subtitle_label.add_theme_color_override("font_color", Color(0.74, 0.95, 1.0, 1.0))
 
 	var snow := CPUParticles2D.new()
@@ -117,28 +173,42 @@ func _refresh_ui() -> void:
 		hero_preview.texture = SANTA_TEX
 	ally_preview.visible = GameState.ally_companion_recruited
 
+	subtitle_label.text = Loc.t("menu_subtitle_ny" if GameState.is_new_year_season() else "menu_subtitle")
+	shop_btn.text = Loc.t("menu_shop")
+	quit_btn.text = Loc.t("menu_quit")
+	if _lang_lbl != null:
+		_lang_lbl.text = Loc.t("lbl_lang")
+	if _music_lbl != null:
+		_music_lbl.text = Loc.t("lbl_music")
+	if _sfx_lbl != null:
+		_sfx_lbl.text = Loc.t("lbl_sfx")
+
+	for code in _lang_btns.keys():
+		var b: Button = _lang_btns[code] as Button
+		b.disabled = (code == Loc.current_language)
+
 	var has_save: bool = GameState.has_save_data()
 	var resume_lvl: int = GameState.get_resume_level()
 	var total_lvls: int = GameState.LEVEL_SCENES.size()
 
 	if has_save:
-		continue_btn.text = "▶ ПРОДОВЖИТИ: СЕКТОР %d" % resume_lvl
-		save_header.text = "💾 ЗБЕРЕЖЕНИЙ ПРОГРЕС: Пройдено %d/%d | Коїни: %d | Знищено: %d" % [
+		continue_btn.text = Loc.tf("menu_continue", [resume_lvl])
+		save_header.text = Loc.tf("menu_save_header", [
 			GameState.completed_levels.size(), total_lvls, GameState.banked_coins, GameState.total_kills
-		]
+		])
 		hero_stats_label.text = GameState.get_hero_summary_text()
-		var ts: String = GameState.last_saved_at if not GameState.last_saved_at.is_empty() else "автоматично"
-		save_time_label.text = "Автозбереження активне | Останній запис: %s" % ts
+		var ts: String = GameState.last_saved_at if not GameState.last_saved_at.is_empty() else Loc.t("menu_save_auto")
+		save_time_label.text = Loc.tf("menu_save_time", [ts])
 		new_game_btn.visible = true
 	else:
-		continue_btn.text = "▶ ПОЧАТИ ГРУ (СЕКТОР 1)"
-		save_header.text = "💾 АВТОЗБЕРЕЖЕННЯ УВІМКНЕНО"
-		hero_stats_label.text = "Усі пройдені сектори, зброя, апгрейди та параметри героя зберігаються автоматично."
-		save_time_label.text = "Сектори 1–20 (Біом 1: Природа + Біом 2: Заражене місто)"
+		continue_btn.text = Loc.t("menu_start")
+		save_header.text = Loc.t("menu_fresh_header")
+		hero_stats_label.text = Loc.t("menu_fresh_desc")
+		save_time_label.text = Loc.t("menu_fresh_footer")
 		new_game_btn.visible = false
 
 	_confirm_reset = false
-	new_game_btn.text = "Нова гра (Скинути сейв)"
+	new_game_btn.text = Loc.t("menu_new_game")
 
 
 func _on_continue() -> void:
@@ -150,7 +220,7 @@ func _on_new_game() -> void:
 	AudioManager.play_sfx("ui_click", -5.0)
 	if not _confirm_reset:
 		_confirm_reset = true
-		new_game_btn.text = "⚠ Точно скинути? Натисни ще раз!"
+		new_game_btn.text = Loc.t("menu_new_game_confirm")
 		return
 	GameState.reset_progress()
 	_refresh_ui()

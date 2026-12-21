@@ -1,5 +1,9 @@
 extends CanvasLayer
 
+## Gameplay HUD overlay: health/shield/weapon/coins/objective counters,
+## Boss HP bar, dynamic Bullet-Time vignette & ability status, auto-save badge,
+## victory/game-over screens, and universal [ESC] Pause Menu with live EN/DE/UK switcher.
+
 signal restart_requested
 signal shop_requested
 signal next_level_requested
@@ -26,6 +30,7 @@ signal main_menu_requested
 @onready var restart_button: Button = $StateOverlay/Center/VBox/Buttons/RestartButton
 @onready var reticle: Sprite2D = $Reticle
 
+var controls_hint: Label = null
 var _overlay_active: bool = false
 var _pause_active: bool = false
 var _toast_timer: float = 0.0
@@ -34,12 +39,31 @@ var _ability_label: Label = null
 var _slowmo_vignette: ColorRect = null
 var _save_badge: Label = null
 var _pause_overlay: ColorRect = null
+var _pause_title: Label = null
 var _pause_stats_label: Label = null
+var _pause_resume_btn: Button = null
+var _pause_shop_btn: Button = null
+var _pause_retry_btn: Button = null
+var _pause_menu_btn: Button = null
+var _pause_lang_lbl: Label = null
+var _pause_lang_btns: Dictionary = {}
+var _pause_mus_lbl: Label = null
+var _pause_sfx_lbl: Label = null
 var _slowmo_text: String = ""
 var _dash_text: String = ""
 
+# Cached values so live language switching inside Pause Menu refreshes HUD labels immediately
+var _cached_banked: int = 0
+var _cached_run: int = 0
+var _cached_weapon: String = ""
+var _cached_killed: int = 0
+var _cached_total: int = 0
+
 
 func _ready() -> void:
+	controls_hint = get_node_or_null("ControlsHint") as Label
+	if controls_hint == null:
+		controls_hint = get_node_or_null("HintLabel") as Label
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	state_overlay.visible = false
 	delivery_label.visible = false
@@ -52,8 +76,10 @@ func _ready() -> void:
 
 	if not GameState.progress_saved.is_connected(_on_progress_saved):
 		GameState.progress_saved.connect(_on_progress_saved)
+	if not Loc.language_changed.is_connected(_on_language_changed):
+		Loc.language_changed.connect(_on_language_changed)
 
-	# Dynamic Biome 2 HUD widgets (auto-works across ALL Biome 1 & Biome 2 levels!)
+	# Dynamic Biome 2 HUD widgets so all 20 level scenes gain them automatically
 	var hp_cont := get_node_or_null("TopBar/HPContainer")
 	if hp_cont != null:
 		_ability_label = Label.new()
@@ -74,11 +100,11 @@ func _ready() -> void:
 	add_child(_slowmo_vignette)
 	move_child(_slowmo_vignette, 0)
 
-	# Subtle auto-save indicator badge at bottom-right
+	# Auto-save confirmation badge at bottom-right
 	_save_badge = Label.new()
 	_save_badge.name = "SaveBadge"
 	_save_badge.visible = false
-	_save_badge.offset_left = 480.0
+	_save_badge.offset_left = 470.0
 	_save_badge.offset_top = 324.0
 	_save_badge.offset_right = 630.0
 	_save_badge.offset_bottom = 340.0
@@ -87,17 +113,18 @@ func _ready() -> void:
 	_save_badge.add_theme_color_override("font_outline_color", Color(0.06, 0.04, 0.09, 1.0))
 	_save_badge.add_theme_constant_override("outline_size", 3)
 	_save_badge.add_theme_font_size_override("font_size", 8)
-	_save_badge.text = "💾 Прогрес збережено"
 	add_child(_save_badge)
 
 	_build_pause_menu()
+	_refresh_localized_labels()
 
 
+## Dynamically construct the universal [ESC] Pause Menu (volume sliders + EN/DE/UK switcher).
 func _build_pause_menu() -> void:
 	_pause_overlay = ColorRect.new()
 	_pause_overlay.name = "PauseOverlay"
 	_pause_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_pause_overlay.color = Color(0.05, 0.04, 0.08, 0.80)
+	_pause_overlay.color = Color(0.05, 0.04, 0.08, 0.82)
 	_pause_overlay.visible = false
 	add_child(_pause_overlay)
 
@@ -106,16 +133,15 @@ func _build_pause_menu() -> void:
 	_pause_overlay.add_child(center)
 
 	var vbox := VBoxContainer.new()
-	vbox.custom_minimum_size = Vector2(280.0, 0.0)
-	vbox.add_theme_constant_override("separation", 7)
+	vbox.custom_minimum_size = Vector2(290.0, 0.0)
+	vbox.add_theme_constant_override("separation", 6)
 	center.add_child(vbox)
 
-	var title := Label.new()
-	title.text = "ПАУЗА"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_color_override("font_color", Color(0.42, 0.96, 1.0, 1.0))
-	title.add_theme_font_size_override("font_size", 18)
-	vbox.add_child(title)
+	_pause_title = Label.new()
+	_pause_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_pause_title.add_theme_color_override("font_color", Color(0.42, 0.96, 1.0, 1.0))
+	_pause_title.add_theme_font_size_override("font_size", 18)
+	vbox.add_child(_pause_title)
 
 	_pause_stats_label = Label.new()
 	_pause_stats_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -124,67 +150,124 @@ func _build_pause_menu() -> void:
 	_pause_stats_label.add_theme_font_size_override("font_size", 8)
 	vbox.add_child(_pause_stats_label)
 
-	var resume_btn := Button.new()
-	resume_btn.text = "▶ Продовжити [ESC]"
-	resume_btn.add_theme_font_size_override("font_size", 10)
-	resume_btn.pressed.connect(func() -> void: set_paused(false))
-	vbox.add_child(resume_btn)
+	# Live EN | DE | UK language selector inside Pause Menu
+	var lang_row := HBoxContainer.new()
+	lang_row.name = "PauseLangRow"
+	lang_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	lang_row.add_theme_constant_override("separation", 5)
+	vbox.add_child(lang_row)
 
-	var base_btn := Button.new()
-	base_btn.text = "База / Апгрейди (Зберегти)"
-	base_btn.add_theme_font_size_override("font_size", 10)
-	base_btn.pressed.connect(func() -> void:
+	_pause_lang_lbl = Label.new()
+	_pause_lang_lbl.add_theme_font_size_override("font_size", 8)
+	_pause_lang_lbl.add_theme_color_override("font_color", Color(0.76, 0.88, 0.90, 1.0))
+	lang_row.add_child(_pause_lang_lbl)
+
+	for pair in [["en", "EN"], ["de", "DE"], ["uk", "UK"]]:
+		var code: String = str(pair[0])
+		var lb := Button.new()
+		lb.name = "PauseLang_" + code
+		lb.text = str(pair[1])
+		lb.add_theme_font_size_override("font_size", 8)
+		lb.pressed.connect(func() -> void:
+			AudioManager.play_sfx("ui_click", -5.0)
+			Loc.set_language(code, true)
+		)
+		lang_row.add_child(lb)
+		_pause_lang_btns[code] = lb
+
+	_pause_resume_btn = Button.new()
+	_pause_resume_btn.add_theme_font_size_override("font_size", 10)
+	_pause_resume_btn.pressed.connect(func() -> void: set_paused(false))
+	vbox.add_child(_pause_resume_btn)
+
+	_pause_shop_btn = Button.new()
+	_pause_shop_btn.add_theme_font_size_override("font_size", 10)
+	_pause_shop_btn.pressed.connect(func() -> void:
 		_unpause_clean()
 		GameState.save_progress()
 		shop_requested.emit()
 	)
-	vbox.add_child(base_btn)
+	vbox.add_child(_pause_shop_btn)
 
-	var retry_btn := Button.new()
-	retry_btn.text = "Повторити сектор"
-	retry_btn.add_theme_font_size_override("font_size", 10)
-	retry_btn.pressed.connect(func() -> void:
+	_pause_retry_btn = Button.new()
+	_pause_retry_btn.add_theme_font_size_override("font_size", 10)
+	_pause_retry_btn.pressed.connect(func() -> void:
 		_unpause_clean()
 		restart_requested.emit()
 	)
-	vbox.add_child(retry_btn)
+	vbox.add_child(_pause_retry_btn)
 
-	var menu_btn := Button.new()
-	menu_btn.text = "Головне меню (Зберегти)"
-	menu_btn.add_theme_font_size_override("font_size", 10)
-	menu_btn.pressed.connect(func() -> void:
+	_pause_menu_btn = Button.new()
+	_pause_menu_btn.add_theme_font_size_override("font_size", 10)
+	_pause_menu_btn.pressed.connect(func() -> void:
 		_unpause_clean()
 		GameState.save_progress()
 		main_menu_requested.emit()
 	)
-	vbox.add_child(menu_btn)
+	vbox.add_child(_pause_menu_btn)
 
-	# Volume controls inside Pause Menu!
+	# Music & SFX sliders inside Pause Menu
 	var vol_row := HBoxContainer.new()
 	vol_row.name = "PauseAudioRow"
 	vol_row.add_theme_constant_override("separation", 6)
 	vbox.add_child(vol_row)
-	for pair in [["Муз:", "Music"], ["SFX:", "SFX"]]:
+	for pair in [["Music", "lbl_music_short"], ["SFX", "lbl_sfx_short"]]:
+		var bname: String = str(pair[0])
 		var lbl := Label.new()
-		lbl.text = str(pair[0])
 		lbl.add_theme_font_size_override("font_size", 8)
 		lbl.add_theme_color_override("font_color", Color(0.76, 0.88, 0.90, 1.0))
 		vol_row.add_child(lbl)
+		if bname == "Music":
+			_pause_mus_lbl = lbl
+		else:
+			_pause_sfx_lbl = lbl
 		var sl := HSlider.new()
-		sl.name = "Pause" + str(pair[1]) + "Slider"
+		sl.name = "Pause" + bname + "Slider"
 		sl.min_value = 0.0
 		sl.max_value = 1.0
 		sl.step = 0.05
-		sl.value = AudioManager.get_volume(str(pair[1]))
+		sl.value = AudioManager.get_volume(bname)
 		sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var bname: String = str(pair[1])
 		sl.value_changed.connect(func(v: float) -> void: AudioManager.set_volume(bname, v, false))
 		sl.drag_ended.connect(func(_c: bool) -> void: AudioManager.set_volume(bname, sl.value, true))
 		vol_row.add_child(sl)
 
 
+func _on_language_changed(_lang: String) -> void:
+	_refresh_localized_labels()
+
+
+func _refresh_localized_labels() -> void:
+	if _save_badge != null:
+		_save_badge.text = Loc.t("hud_saved")
+	if _pause_title != null:
+		_pause_title.text = Loc.t("pause_title")
+		_pause_resume_btn.text = Loc.t("pause_resume")
+		_pause_shop_btn.text = Loc.t("pause_shop")
+		_pause_retry_btn.text = Loc.t("pause_retry")
+		_pause_menu_btn.text = Loc.t("pause_menu")
+		_pause_lang_lbl.text = Loc.t("lbl_lang")
+		_pause_mus_lbl.text = Loc.t("lbl_music_short")
+		_pause_sfx_lbl.text = Loc.t("lbl_sfx_short")
+		for code in _pause_lang_btns.keys():
+			(_pause_lang_btns[code] as Button).disabled = (code == Loc.current_language)
+	next_button.text = Loc.t("btn_next_sector")
+	shop_button.text = Loc.t("btn_base_shop")
+	restart_button.text = Loc.t("btn_retry")
+	update_coins(_cached_banked, _cached_run)
+	if not _cached_weapon.is_empty():
+		update_weapon(_cached_weapon)
+	update_enemy_counter(_cached_killed, _cached_total)
+	if _pause_active and _pause_stats_label != null:
+		_pause_stats_label.text = Loc.tf("pause_stats", [
+			GameState.completed_levels.size(), GameState.LEVEL_SCENES.size(),
+			GameState.banked_coins, GameState.get_hero_summary_text()
+		])
+
+
 func _on_progress_saved(_ts: String) -> void:
 	if _save_badge != null:
+		_save_badge.text = Loc.t("hud_saved")
 		_save_badge.visible = true
 		_save_badge_timer = 1.8
 
@@ -206,17 +289,16 @@ func set_paused(paused: bool) -> void:
 	AudioManager.play_sfx("ui_click", -6.0, 0.03)
 	if _pause_overlay != null:
 		_pause_overlay.visible = paused
-	if paused and _pause_stats_label != null:
-		_pause_stats_label.text = "Пройдено: %d/%d | Банк: %d коїнів\n%s" % [
-			GameState.completed_levels.size(), GameState.LEVEL_SCENES.size(),
-			GameState.banked_coins, GameState.get_hero_summary_text()
-		]
+	if paused:
+		_refresh_localized_labels()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if paused else Input.MOUSE_MODE_HIDDEN
 
 
 func _exit_tree() -> void:
 	if GameState.progress_saved.is_connected(_on_progress_saved):
 		GameState.progress_saved.disconnect(_on_progress_saved)
+	if Loc.language_changed.is_connected(_on_language_changed):
+		Loc.language_changed.disconnect(_on_language_changed)
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
@@ -261,10 +343,10 @@ func update_shield(ready: bool, ratio: float, lvl: int) -> void:
 		return
 	shield_label.visible = true
 	if ready:
-		shield_label.text = "ЩИТ Lv.%d: АКТИВНИЙ" % lvl
+		shield_label.text = Loc.tf("hud_shield_ready", [lvl])
 		shield_label.add_theme_color_override("font_color", Color(0.42, 0.96, 1.0, 1.0))
 	else:
-		shield_label.text = "ЩИТ Lv.%d: ЗАРЯД %d%%" % [lvl, int(ratio * 100.0)]
+		shield_label.text = Loc.tf("hud_shield_charge", [lvl, int(ratio * 100.0)])
 		shield_label.add_theme_color_override("font_color", Color(0.58, 0.72, 0.78, 1.0))
 
 
@@ -274,11 +356,11 @@ func update_bullet_time(active: bool, ratio: float, lvl: int) -> void:
 	if lvl <= 0:
 		_slowmo_text = ""
 	elif active:
-		_slowmo_text = "[Q] ЧАС: %d%%" % int(ratio * 100.0)
+		_slowmo_text = Loc.tf("hud_time_active", [int(ratio * 100.0)])
 	elif ratio >= 0.99:
-		_slowmo_text = "[Q] ЧАС: ГОТОВО"
+		_slowmo_text = Loc.t("hud_time_ready")
 	else:
-		_slowmo_text = "[Q] ЧАС: %d%%" % int(ratio * 100.0)
+		_slowmo_text = Loc.tf("hud_time_active", [int(ratio * 100.0)])
 	_refresh_ability_label()
 
 
@@ -286,9 +368,9 @@ func update_dash(ready: bool, ratio: float, lvl: int) -> void:
 	if lvl <= 0:
 		_dash_text = ""
 	elif ready:
-		_dash_text = "[C] РИВОК: ГОТОВО"
+		_dash_text = Loc.t("hud_dash_ready")
 	else:
-		_dash_text = "[C] РИВОК: %d%%" % int(ratio * 100.0)
+		_dash_text = Loc.tf("hud_dash_cd", [int(ratio * 100.0)])
 	_refresh_ability_label()
 
 
@@ -305,15 +387,24 @@ func _refresh_ability_label() -> void:
 
 
 func update_coins(banked: int, run_collected: int) -> void:
-	coin_label.text = "КОЇНИ: %d (+%d)" % [banked, run_collected]
+	_cached_banked = banked
+	_cached_run = run_collected
+	coin_label.text = Loc.tf("hud_coins", [banked, run_collected])
 
 
 func update_weapon(weapon_name: String) -> void:
-	weapon_label.text = "ЗБРОЯ: %s" % weapon_name
+	_cached_weapon = weapon_name
+	var display_name: String = Loc.t("tag_xmas_rpg") if weapon_name == "Festive RPG" else weapon_name
+	weapon_label.text = Loc.tf("hud_weapon", [display_name])
 
 
 func update_sector_title(title: String) -> void:
 	sector_label.text = title
+
+
+func update_controls_hint(text: String) -> void:
+	if controls_hint != null:
+		controls_hint.text = text
 
 
 func update_objective(text: String) -> void:
@@ -321,7 +412,9 @@ func update_objective(text: String) -> void:
 
 
 func update_enemy_counter(killed: int, total: int) -> void:
-	enemy_label.text = "ВОРОГИ: %d/%d" % [killed, total]
+	_cached_killed = killed
+	_cached_total = total
+	enemy_label.text = Loc.tf("hud_enemies", [killed, total])
 
 
 func update_boss_bar(current_hp: float, max_hp: float, b_name: String) -> void:
@@ -351,23 +444,28 @@ func show_toast(text: String, color: Color = Color(1.0, 0.86, 0.35, 1.0), durati
 	_toast_timer = duration
 
 
-func show_victory(killed: int, total: int, earned_coins: int, total_banked: int, has_next: bool, custom_title: String = "СЕКТОР ПРОЙДЕНО") -> void:
+func show_victory(killed: int, total: int, earned_coins: int, total_banked: int, has_next: bool, custom_title: String = "") -> void:
 	_overlay_active = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	state_title.text = custom_title
+	state_title.text = custom_title if not custom_title.is_empty() else Loc.t("win_sector")
 	state_title.add_theme_color_override("font_color", Color(0.42, 0.96, 1.0, 1.0))
-	state_details.text = "Ворогів: %d/%d | Зараховано: +%d коїнів (Банк: %d)" % [killed, total, earned_coins, total_banked]
+	state_details.text = Loc.tf("win_details", [killed, total, earned_coins, total_banked])
+	next_button.text = Loc.t("btn_next_sector")
+	shop_button.text = Loc.t("btn_base_shop")
+	restart_button.text = Loc.t("btn_retry")
 	next_button.visible = has_next
 	shop_button.visible = true
 	state_overlay.visible = true
 
 
-func show_game_over(killed: int, total: int, lost_coins: int, custom_title: String = "ЗАРАЖЕННЯ ФАТАЛЬНЕ") -> void:
+func show_game_over(killed: int, total: int, lost_coins: int, custom_title: String = "") -> void:
 	_overlay_active = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	state_title.text = custom_title
+	state_title.text = custom_title if not custom_title.is_empty() else Loc.t("gameover_title")
 	state_title.add_theme_color_override("font_color", Color(0.95, 0.36, 0.45, 1.0))
-	state_details.text = "Ворогів: %d/%d | Втрачено коїнів забігу: %d" % [killed, total, lost_coins]
+	state_details.text = Loc.tf("lose_details", [killed, total, lost_coins])
+	shop_button.text = Loc.t("btn_base_shop")
+	restart_button.text = Loc.t("btn_retry")
 	next_button.visible = false
 	shop_button.visible = true
 	state_overlay.visible = true

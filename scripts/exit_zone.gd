@@ -1,5 +1,6 @@
 extends Area2D
 
+## Level exit beacon Area2D that pulses visually and emits reached() once the live player enters.
 signal reached
 
 @onready var sprite: Sprite2D = $Sprite2D

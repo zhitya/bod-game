@@ -54,6 +54,8 @@ func _ready() -> void:
 	scaled_max_hp = float(max_hp) * GameState.get_enemy_hp_mult()
 	hp = scaled_max_hp
 	_target_x = arena_right_x
+	boss_name = Loc.t("boss1_name")
+	Loc.language_changed.connect(_on_language_changed)
 
 	# Configure 2-tier hurtboxes (Option 1A)
 	upper_core.set_meta("damage_multiplier", 1.0)
@@ -66,6 +68,16 @@ func _ready() -> void:
 
 	_update_facing_zones()
 	GameState.apply_sguvno_if_active(sprite, Vector2(2.6, 2.6))
+	boss_health_changed.emit(hp, scaled_max_hp, boss_name)
+
+
+func _exit_tree() -> void:
+	if Loc.language_changed.is_connected(_on_language_changed):
+		Loc.language_changed.disconnect(_on_language_changed)
+
+
+func _on_language_changed(_new_lang: String) -> void:
+	boss_name = Loc.t("boss1_name")
 	boss_health_changed.emit(hp, scaled_max_hp, boss_name)
 
 

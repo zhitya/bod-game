@@ -1,5 +1,6 @@
 extends Sprite2D
 
+## Ambient infected cocoon prop that alternates between two pulsing bio-frames.
 @export var pulse_period: float = 0.75
 var _timer: float = 0.0
 

@@ -1,5 +1,8 @@
 extends CharacterBody2D
 
+## Player Survivor controller: 2D platforming with coyote time & double jump,
+## 360-degree mouse aiming, WeaponData-driven shooting, Energy Shield, Jetpack Mk.I/II,
+## Bullet-Time ([Q]), and Tactical Dash ([C]).
 signal health_changed(current_hp: int, max_hp: int)
 signal shield_changed(shield_ready: bool, regen_ratio: float, shield_level: int)
 signal bullet_time_changed(active: bool, ratio: float, level: int)
@@ -8,23 +11,23 @@ signal weapon_changed(weapon_name: String)
 signal died
 signal shot_fired(bullet: Node2D)
 
-# Рух та фізика (синхронізовано з docs/GDD.md)
+# Movement and physics (synced with docs/GDD.md)
 @export var move_speed: float = 95.0
 @export var jump_velocity: float = -235.0
 @export var gravity: float = 680.0
 @export var max_jumps: int = 2
 @export var coyote_duration: float = 0.10
 
-# Джетпак (купується в магазині за 350 коїнів; Mk.II: 10с, 1.1с заряд, -138 підйом)
+# Jetpack (purchased in Shop for 350 coins; Mk.II: 10s fuel, 1.1s recharge, -138 lift)
 @export var jetpack_max_fuel: float = 6.5
 @export var jetpack_recharge_duration: float = 2.0
 @export var jetpack_fly_speed: float = -115.0
 
-# Тактичний ривок (Biome 2: [C] / [Ctrl])
+# Tactical Dash (Biome 2: [C] / [Ctrl])
 @export var dash_speed: float = 260.0
 @export var dash_duration: float = 0.16
 
-# Бойові параметри
+# Combat parameters
 @export var max_hp: int = 5
 @export var invulnerability_duration: float = 0.80
 @export var hurt_knockback: Vector2 = Vector2(120.0, -140.0)
@@ -48,18 +51,18 @@ var owned_weapons: Array[WeaponData] = []
 var weapon_index: int = 0
 var carried_cargo: Node2D = null
 
-# Енергощит (Lv.1 = 14s, Lv.2 = 10s)
+# Energy Shield (Lv.1 = 14s regen, Lv.2 = 10s regen)
 var shield_ready: bool = false
 var shield_regen_timer: float = 0.0
 
-# Джетпак
+# Jetpack runtime state
 var has_jetpack: bool = false
 var has_jetpack_mk2: bool = false
 var jetpack_fuel: float = 6.5
 var jetpack_exhausted: bool = false
 var jetpack_flying: bool = false
 
-# Biome 2 активні здібності: Bullet-Time ([Q]/[F]) + Тактичний ривок ([C]/[Ctrl])
+# Biome 2 active abilities: Bullet-Time ([Q]/[F]) and Tactical Dash ([C]/[Ctrl])
 var bullet_time_active: bool = false
 var bullet_time_timer: float = 0.0
 var bullet_time_cd: float = 0.0
@@ -97,17 +100,17 @@ func _ready() -> void:
 	max_hp += GameState.bonus_max_hp
 	current_hp = max_hp
 
-	# Ініціалізація Енергощита
+	# Initialize Energy Shield
 	shield_ready = GameState.shield_level > 0
 	shield_regen_timer = 0.0
 	shield_sprite.visible = shield_ready
 	shield_changed.emit(shield_ready, 1.0 if shield_ready else 0.0, GameState.shield_level)
 
-	# Скін Новорічного Санти (після покупки Коломойчика!) — Sguvno НІКОЛИ не чіпає героя
+	# Festive Santa skin (after buying Kolomoychyk) — Sguvno NEVER replaces the hero sprite
 	if GameState.kolomoychyk_bought:
 		sprite.texture = SANTA_SKIN_TEX
 
-	# Ініціалізація Джетпака (Mk.I = 6.5с, Mk.II = 10.0с + швидший підйом та перезарядка)
+	# Initialize Jetpack (Mk.I = 6.5s, Mk.II = 10.0s with faster lift and recharge)
 	has_jetpack = GameState.jetpack_unlocked
 	has_jetpack_mk2 = GameState.jetpack_unlocked and GameState.jetpack_mk2_unlocked
 	if has_jetpack_mk2:
@@ -118,7 +121,7 @@ func _ready() -> void:
 	jetpack_exhausted = false
 	jetpack_sprite.visible = has_jetpack
 
-	# Ініціалізація Biome 2 Спринту, Ривка та Bullet-Time
+	# Initialize Biome 2 Sprint, Dash, and Bullet-Time state
 	_base_move_speed = move_speed
 	move_speed = _base_move_speed * GameState.get_sprint_speed_mult()
 	bullet_time_active = false
@@ -236,7 +239,7 @@ func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO, apply_dif
 
 	var final_damage: int = GameState.scale_damage_to_player(amount) if apply_difficulty_scale else amount
 
-	# Енергощит повністю поглинає 1 удар (включно з важкими ударами боса!)
+	# Energy Shield completely absorbs 1 incoming hit (including heavy boss attacks)
 	if shield_ready:
 		shield_ready = false
 		shield_sprite.visible = false
@@ -247,7 +250,7 @@ func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO, apply_dif
 		shield_changed.emit(false, 0.0, GameState.shield_level)
 		return
 
-	# Скидаємо таймер регенерації щита при отриманні шкоди
+	# Reset shield regeneration timer whenever taking direct damage
 	if GameState.shield_level > 0:
 		shield_regen_timer = GameState.get_shield_regen_seconds()
 		shield_changed.emit(false, 0.0, GameState.shield_level)
@@ -255,7 +258,7 @@ func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO, apply_dif
 	current_hp = max(0, current_hp - final_damage)
 	health_changed.emit(current_hp, max_hp)
 
-	# Якщо несемо крихкий вантаж — при ударі по герою контейнер теж втрачає 1 HP
+	# If carrying fragile delivery cargo, damage the container by 1 HP when hit
 	if carried_cargo != null and is_instance_valid(carried_cargo) and carried_cargo.has_method("take_damage"):
 		carried_cargo.take_damage(1, source_position)
 
@@ -292,7 +295,7 @@ func _physics_process(delta: float) -> void:
 	if is_dead:
 		return
 
-	# 0. Регенерація Енергощита
+	# 0. Energy Shield regeneration
 	if GameState.shield_level > 0 and not shield_ready:
 		var total_regen: float = GameState.get_shield_regen_seconds()
 		shield_regen_timer = max(0.0, shield_regen_timer - delta)
@@ -305,7 +308,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			shield_changed.emit(false, ratio, GameState.shield_level)
 
-	# 0.5. Таймери Bullet-Time та Тактичного ривка
+	# 0.5. Bullet-Time and Tactical Dash cooldown timers
 	if GameState.slowmo_level > 0:
 		if bullet_time_active:
 			bullet_time_timer = max(0.0, bullet_time_timer - delta)
@@ -335,7 +338,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y = 0.0
 		jetpack_flying = false
 	else:
-		# 1. Джетпак (утримання Shift або ПКМ: 6.5с/10.0с польоту + падіння при 0 + перезарядка на землі)
+		# 1. Jetpack thrust (hold Shift or RMB: 6.5s / 10.0s flight, falls at 0, recharges on floor)
 		var wants_fly: bool = has_jetpack and (Input.is_key_pressed(KEY_SHIFT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT))
 		jetpack_flying = false
 		if wants_fly and not jetpack_exhausted and jetpack_fuel > 0.0:
@@ -348,7 +351,7 @@ func _physics_process(delta: float) -> void:
 				jetpack_flying = false
 				AudioManager.play_sfx("jetpack_empty", -3.0, 0.05)
 		else:
-			# Звичайна гравітація, coyote time та зарядка джетпака на землі
+			# Standard gravity, coyote time, and ground jetpack recharge
 			if is_on_floor():
 				jumps_left = max_jumps
 				coyote_timer = coyote_duration
@@ -362,7 +365,7 @@ func _physics_process(delta: float) -> void:
 				velocity.y += gravity * delta
 				coyote_timer = max(0.0, coyote_timer - delta)
 
-	# 2. Таймери невразливості
+	# 2. Invulnerability blink and overlap re-check
 	if invuln_timer > 0.0:
 		invuln_timer = max(0.0, invuln_timer - delta)
 		sprite.modulate.a = 0.35 if int(invuln_timer * 18.0) % 2 == 0 else 1.0
@@ -372,7 +375,7 @@ func _physics_process(delta: float) -> void:
 	if hurt_anim_timer > 0.0:
 		hurt_anim_timer = max(0.0, hurt_anim_timer - delta)
 
-	# 3. Рух ліворуч / праворуч (пропускаємо під час активного ривка)
+	# 3. Horizontal movement (paused while dashing or in brief hurt knockback)
 	var input_dir: float = Input.get_axis("move_left", "move_right")
 	if not is_dashing and hurt_anim_timer <= 0.08:
 		if input_dir != 0.0:
@@ -381,7 +384,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			velocity.x = move_toward(velocity.x, 0.0, move_speed * 14.0 * delta)
 
-	# 4. Стрибок + подвійний стрибок
+	# 4. Jump and double jump (with variable jump height on release)
 	if Input.is_action_just_pressed("jump") and not jetpack_flying and not is_dashing:
 		if coyote_timer > 0.0:
 			velocity.y = jump_velocity
@@ -396,7 +399,7 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_released("jump") and not jetpack_flying and not is_dashing and velocity.y < -80.0:
 		velocity.y *= 0.55
 
-	# 5. Прицілювання (ЛКМ = курсор 360°, клавіатура = горизонтально)
+	# 5. Aiming (LMB = 360-degree mouse aim, keyboard = horizontal facing)
 	var mouse_shooting: bool = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 	var origin_global: Vector2 = global_position + MUZZLE_ORIGIN
 	if mouse_shooting:
@@ -414,7 +417,7 @@ func _physics_process(delta: float) -> void:
 	jetpack_sprite.frame = 1 if jetpack_flying else 0
 	muzzle.position = MUZZLE_ORIGIN + aim_direction * MUZZLE_RADIUS
 
-	# 6. Стрільба (WeaponData-driven, multi-pellet & spread)
+	# 6. Firing (WeaponData-driven multi-pellet & spread)
 	shoot_timer = max(0.0, shoot_timer - delta)
 	if Input.is_action_pressed("shoot") and shoot_timer <= 0.0:
 		_shoot()
@@ -424,7 +427,7 @@ func _physics_process(delta: float) -> void:
 		flash_timer -= delta
 		muzzle_flash.visible = flash_timer > 0.0
 
-	# 7. Фізика та утримання у межах рівня (включно з верхньою межею для джетпака)
+	# 7. Physics step and clamping inside level bounds (including upper jetpack ceiling)
 	move_and_slide()
 	if not _was_on_floor and is_on_floor():
 		AudioManager.play_sfx("land", -8.0, 0.10, 80)
@@ -437,14 +440,14 @@ func _physics_process(delta: float) -> void:
 		global_position.y = level_bounds.position.y + 18.0
 		velocity.y = max(0.0, velocity.y)
 
-	# 8. Анімація та перемальовування вертикальної червоної лінії джетпака
+	# 8. Sprite animation and vertical jetpack fuel bar redraw
 	_update_animation(delta, input_dir)
 	if has_jetpack:
 		queue_redraw()
 
 
 func _draw() -> void:
-	# Вертикальна червона лінія палива джетпака поруч із героєм (показується під час польоту або зарядки)
+	# Vertical red/gold jetpack fuel bar beside the hero (shown while flying or recharging)
 	if not has_jetpack or is_dead:
 		return
 	if not jetpack_flying and jetpack_fuel >= jetpack_max_fuel - 0.01:
@@ -454,7 +457,7 @@ func _draw() -> void:
 	var bar_height: float = 16.0
 	var ratio: float = clampf(jetpack_fuel / max(0.01, jetpack_max_fuel), 0.0, 1.0)
 	var fill_h: float = bar_height * ratio
-	# Темна рамка + яскрава вертикальна червона лінія
+	# Dark backing frame + bright vertical fuel gauge line
 	draw_rect(Rect2(bar_x - 1.0, bar_bottom - bar_height - 1.0, 4.0, bar_height + 2.0), Color(0.08, 0.05, 0.11, 0.85))
 	if fill_h > 0.5:
 		var line_col: Color

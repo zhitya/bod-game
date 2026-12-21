@@ -9,9 +9,11 @@ const SANTA_TEX: Texture2D = preload("res://assets/sprites/player_santa.png")
 
 @onready var hero_sprite: Sprite2D = $HeroSprite
 @onready var ally_sprite: Sprite2D = $AllySprite
+@onready var scene_title: Label = $UI/TopBar/SceneTitle
 @onready var ally_speech: Label = $UI/AllySpeech
 @onready var hero_speech: Label = $UI/HeroSpeech
 @onready var choice_box: VBoxContainer = $UI/HeroChoiceBox
+@onready var choice_prompt: Label = $UI/HeroChoiceBox/Prompt
 @onready var accept_btn: Button = $UI/HeroChoiceBox/AcceptBtn
 @onready var refuse_btn: Button = $UI/HeroChoiceBox/RefuseBtn
 @onready var done_panel: ColorRect = $UI/DonePanel
@@ -50,6 +52,17 @@ func _ready() -> void:
 	refuse_btn.pressed.connect(func() -> void: choose_refuse())
 	next_btn.pressed.connect(func() -> void: GameState.go_to_level(17))
 	shop_btn.pressed.connect(func() -> void: GameState.go_to_shop())
+	_apply_localized_labels()
+
+
+## Populate all static cutscene labels and buttons using the active localization.
+func _apply_localized_labels() -> void:
+	scene_title.text = Loc.t("cs16_title")
+	choice_prompt.text = Loc.t("cs16_prompt")
+	accept_btn.text = Loc.t("cs16_opt_accept")
+	refuse_btn.text = Loc.t("cs16_opt_refuse")
+	next_btn.text = Loc.t("cs16_btn_next")
+	shop_btn.text = Loc.t("btn_base_shop")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -69,7 +82,7 @@ func choose_accept() -> void:
 	GameState.set_ally_recruited(true)
 	choice_box.visible = false
 	ally_speech.visible = false
-	hero_speech.text = "«Так, я не проти друга в допомогу!»"
+	hero_speech.text = Loc.t("cs16_hero_accept")
 	hero_speech.visible = true
 	_play_voice_blips("dialog_blip_hero", 5)
 	phase = Phase.REPLY_ACCEPT
@@ -83,7 +96,7 @@ func choose_refuse() -> void:
 	GameState.set_ally_recruited(false)
 	choice_box.visible = false
 	ally_speech.visible = false
-	hero_speech.text = "«Ні, я незнайомим не довіряю.»"
+	hero_speech.text = Loc.t("cs16_hero_refuse")
 	hero_speech.visible = true
 	_play_voice_blips("dialog_blip_hero", 4)
 	phase = Phase.REPLY_REFUSE
@@ -97,7 +110,7 @@ func _process(delta: float) -> void:
 			_animate_walk(hero_sprite, delta, 1, 2)
 			if abs(hero_sprite.position.x - 224.0) < 1.0:
 				hero_sprite.frame = 0
-				ally_speech.text = "«Привіт, друже! Треба допомога у врятуванні світу.»"
+				ally_speech.text = Loc.t("cs16_ally_greet")
 				ally_speech.visible = true
 				_play_voice_blips("dialog_blip_ally", 6)
 				choice_box.visible = true
@@ -111,7 +124,7 @@ func _process(delta: float) -> void:
 		Phase.REPLY_ACCEPT:
 			phase_timer -= delta
 			if phase_timer <= 0.0:
-				ally_speech.text = "«Домовились! Прикрию твою спину.»"
+				ally_speech.text = Loc.t("cs16_ally_deal")
 				ally_speech.visible = true
 				_play_voice_blips("dialog_blip_ally", 4)
 				hero_sprite.flip_h = true
@@ -155,9 +168,9 @@ func _play_voice_blips(blip_id: String, count: int) -> void:
 func _show_done_panel() -> void:
 	phase = Phase.DONE
 	AudioManager.play_sfx("victory_jingle", -2.5, 0.0)
-	done_title.text = "СЕКТОР 16 ПРОЙДЕНО!"
+	done_title.text = Loc.t("cs16_done_title")
 	if accepted_choice:
-		done_details.text = "Напарник приєднався! Він допомагатиме тобі у наступних секторах.\n(Банк коїнів: %d)" % GameState.banked_coins
+		done_details.text = Loc.tf("cs16_done_accept", [GameState.banked_coins])
 	else:
-		done_details.text = "Ти пішов сам — напарник лишився в будинку.\n(Вибір можна змінити при перепроходженні Сектора 16 | Банк: %d)" % GameState.banked_coins
+		done_details.text = Loc.tf("cs16_done_refuse", [GameState.banked_coins])
 	done_panel.visible = true

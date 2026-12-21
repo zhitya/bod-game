@@ -1,0 +1,540 @@
+extends Node
+
+## Central trilingual localization Autoload for B.O.D. (Bads Own Dimension).
+## Supported locales: "en" (English, default), "de" (German), "uk" (Ukrainian).
+## All UI panels, HUD labels, level titles/hints, boss warnings, and cutscenes
+## resolve text via Loc.t(key) / Loc.tf(key, args) so switching languages updates live.
+
+signal language_changed(new_lang: String)
+
+const SUPPORTED_LANGUAGES: Array[String] = ["en", "de", "uk"]
+const DEFAULT_LANGUAGE: String = "en"
+
+var current_language: String = DEFAULT_LANGUAGE
+
+## Master translation table: key -> { "en": ..., "de": ..., "uk": ... }.
+## All German and Ukrainian strings are crafted to stay compact within the 640x360 viewport.
+const STRINGS: Dictionary = {
+	# --- Main Menu ---
+	"menu_subtitle": {
+		"en": "Post-Virus Pixel Action Platformer (Biomes 1-2 | Sectors 1-20)",
+		"de": "Post-Virus Pixel-Action-Plattformer (Biome 1-2 | Sektoren 1-20)",
+		"uk": "Поствірусний піксельний екшн-платформер (Біоми 1-2 | Сектори 1-20)",
+	},
+	"menu_subtitle_ny": {
+		"en": "❄ Post-Virus Action Platformer | WINTER HOLIDAY EVENT ❄",
+		"de": "❄ Post-Virus Action-Plattformer | WINTER-EVENT ❄",
+		"uk": "❄ Поствірусний екшн-платформер | НОВОРІЧНИЙ ІВЕНТ ❄",
+	},
+	"menu_continue": {
+		"en": "▶ CONTINUE: SECTOR %d",
+		"de": "▶ WEITER: SEKTOR %d",
+		"uk": "▶ ПРОДОВЖИТИ: СЕКТОР %d",
+	},
+	"menu_start": {
+		"en": "▶ START GAME (SECTOR 1)",
+		"de": "▶ SPIEL STARTEN (SEKTOR 1)",
+		"uk": "▶ ПОЧАТИ ГРУ (СЕКТОР 1)",
+	},
+	"menu_shop": {
+		"en": "Base / Upgrades & Sector Select",
+		"de": "Basis / Upgrades & Sektorwahl",
+		"uk": "База / Апгрейди та вибір сектора",
+	},
+	"menu_new_game": {
+		"en": "New Game (Reset Save)",
+		"de": "Neues Spiel (Reset)",
+		"uk": "Нова гра (Скинути сейв)",
+	},
+	"menu_new_game_confirm": {
+		"en": "⚠ Sure? Click again to reset!",
+		"de": "⚠ Sicher? Nochmals klicken!",
+		"uk": "⚠ Точно скинути? Натисни ще раз!",
+	},
+	"menu_quit": {
+		"en": "Quit Game",
+		"de": "Beenden",
+		"uk": "Вийти з гри",
+	},
+	"menu_save_header": {
+		"en": "💾 SAVED: Cleared %d/%d | Coins: %d | Kills: %d",
+		"de": "💾 GESPEICHERT: %d/%d geschafft | Münzen: %d | Kills: %d",
+		"uk": "💾 ЗБЕРЕЖЕНО: Пройдено %d/%d | Коїни: %d | Знищено: %d",
+	},
+	"menu_save_time": {
+		"en": "Auto-save active | Last saved: %s",
+		"de": "Auto-Speichern aktiv | Zuletzt: %s",
+		"uk": "Автозбереження активне | Останній запис: %s",
+	},
+	"menu_save_auto": {
+		"en": "automatically",
+		"de": "automatisch",
+		"uk": "автоматично",
+	},
+	"menu_fresh_header": {
+		"en": "💾 AUTO-SAVE ENABLED",
+		"de": "💾 AUTO-SPEICHERN AKTIV",
+		"uk": "💾 АВТОЗБЕРЕЖЕННЯ УВІМКНЕНО",
+	},
+	"menu_fresh_desc": {
+		"en": "All cleared sectors, weapons, upgrades, and hero stats save automatically.",
+		"de": "Alle Sektoren, Waffen, Upgrades und Werte werden automatisch gespeichert.",
+		"uk": "Усі пройдені сектори, зброя, апгрейди та параметри героя зберігаються автоматично.",
+	},
+	"menu_fresh_footer": {
+		"en": "Sectors 1-20 (Biome 1: Infected Wilds + Biome 2: Infected City)",
+		"de": "Sektoren 1-20 (Biom 1: Infizierte Wildnis + Biom 2: Infizierte Stadt)",
+		"uk": "Сектори 1-20 (Біом 1: Природа + Біом 2: Заражене місто)",
+	},
+	"lbl_music": {"en": "Music:", "de": "Musik:", "uk": "Музика:"},
+	"lbl_sfx": {"en": "SFX:", "de": "Effekte:", "uk": "Ефекти:"},
+	"lbl_music_short": {"en": "Mus:", "de": "Mus:", "uk": "Муз:"},
+	"lbl_sfx_short": {"en": "SFX:", "de": "SFX:", "uk": "SFX:"},
+	"lbl_lang": {"en": "Lang:", "de": "Sprache:", "uk": "Мова:"},
+
+	# --- Hero Summary Tags ---
+	"tag_xmas_rpg": {"en": "Festive RPG", "de": "Fest-RPG", "uk": "Новорічне РПГ"},
+	"tag_shield": {"en": "Shield Lv.%d", "de": "Schild Lv.%d", "uk": "Щит Lv.%d"},
+	"tag_jetpack": {"en": "Jetpack", "de": "Jetpack", "uk": "Джетпак"},
+	"tag_jetpack_mk2": {"en": "Jetpack Mk.II", "de": "Jetpack Mk.II", "uk": "Джетпак Mk.II"},
+	"tag_slowmo": {"en": "Bullet-Time Lv.%d", "de": "Zeitlupe Lv.%d", "uk": "Bullet-Time Lv.%d"},
+	"tag_dash": {"en": "Dash Lv.%d", "de": "Sprint Lv.%d", "uk": "Ривок Lv.%d"},
+	"tag_magnet": {"en": "Magnet Lv.%d", "de": "Magnet Lv.%d", "uk": "Магніт Lv.%d"},
+	"tag_ally": {"en": "Ally", "de": "Gefährte", "uk": "Напарник"},
+
+	# --- Difficulty ---
+	"diff_label": {"en": "Difficulty:", "de": "Stufe:", "uk": "Складність:"},
+	"diff_normal": {"en": "Normal", "de": "Normal", "uk": "Нормальна"},
+	"diff_hard": {"en": "Hard", "de": "Schwer", "uk": "Складна"},
+	"diff_veteran": {"en": "Veteran", "de": "Veteran", "uk": "Ветеран"},
+	"diff_btn_1": {"en": "1) Normal", "de": "1) Normal", "uk": "1) Нормальна"},
+	"diff_btn_2": {"en": "2) Hard", "de": "2) Schwer", "uk": "2) Складна"},
+	"diff_btn_3": {"en": "3) Veteran", "de": "3) Veteran", "uk": "3) Ветеран"},
+	"diff_desc_normal": {
+		"en": "NORMAL — 1.0x Enemy HP | 1/2 Player Dmg | 100% Coins",
+		"de": "NORMAL — 1.0x Gegner-HP | 1/2 Schaden | 100% Münzen",
+		"uk": "НОРМАЛЬНА — 1.0× HP ворогів | 1/2 урон по герою | 100% коїнів",
+	},
+	"diff_desc_hard": {
+		"en": "HARD — 1.5x Enemy HP | 2/3 Player Dmg | 100% Coins",
+		"de": "SCHWER — 1.5x Gegner-HP | 2/3 Schaden | 100% Münzen",
+		"uk": "СКЛАДНА — 1.5× HP ворогів | 2/3 урон по герою | 100% коїнів",
+	},
+	"diff_desc_veteran": {
+		"en": "VETERAN — 2.0x Enemy HP | 0.75x Shot Dmg | 2/4 Dmg | 50% Coins",
+		"de": "VETERAN — 2.0x Gegner-HP | 0.75x Schuss | 2/4 Schaden | 50% Münzen",
+		"uk": "ВЕТЕРАН — 2.0× HP ворогів | 0.75× урон куль | 2/4 урон | 50% коїнів",
+	},
+
+	# --- Shop / Base Screen ---
+	"shop_title": {"en": "B.O.D. - Menu", "de": "B.O.D. - Menü", "uk": "B.O.D. - Меню"},
+	"shop_title_ny": {"en": "B.O.D. - Menu ❄", "de": "B.O.D. - Menü ❄", "uk": "B.O.D. - Меню ❄"},
+	"shop_bank": {"en": "BANK: %d", "de": "BANK: %d", "uk": "БАНК: %d"},
+	"shop_saved_tag": {"en": " | 💾 Saved", "de": " | 💾 Gespeichert", "uk": " | 💾 Збережено"},
+	"tab_b1": {"en": "BIOME 1: Wilds (1-10)", "de": "BIOM 1: Wildnis (1-10)", "uk": "БІОМ 1: Природа (1-10)"},
+	"tab_b1_active": {"en": "▶ BIOME 1: Wilds (1-10)", "de": "▶ BIOM 1: Wildnis (1-10)", "uk": "▶ БІОМ 1: Природа (1-10)"},
+	"tab_b2": {"en": "BIOME 2: Infected City (11-20)", "de": "BIOM 2: Infizierte Stadt (11-20)", "uk": "БІОМ 2: Заражене місто (11-20)"},
+	"tab_b2_active": {"en": "▶ BIOME 2: Infected City (11-20)", "de": "▶ BIOM 2: Infizierte Stadt (11-20)", "uk": "▶ БІОМ 2: Заражене місто (11-20)"},
+	"tab_b2_locked": {
+		"en": "🔒 BIOME 2: City (Beat Boss 1 on Sector 10)",
+		"de": "🔒 BIOM 2: Stadt (Besiege Boss 1 in Sektor 10)",
+		"uk": "🔒 БІОМ 2: Місто (пройди Боса 1 на Секторі 10)",
+	},
+	"sectors_b1_hdr": {
+		"en": "BIOME 1 — INFECTED WILDS (SECTORS 1-10 + BOSS INTER VIRUS):",
+		"de": "BIOM 1 — INFIZIERTE WILDNIS (SEKTOREN 1-10 + BOSS INTER VIRUS):",
+		"uk": "БІОМ 1 — ЗАРАЖЕНА ПРИРОДА (СЕКТОРИ 1-10 + БОС INTER VIRUS):",
+	},
+	"sectors_b2_hdr": {
+		"en": "BIOME 2 — INFECTED CITY (SECTORS 11-20 + BOSS 2 ARMORED APC):",
+		"de": "BIOM 2 — INFIZIERTE STADT (SEKTOREN 11-20 + BOSS 2 PANZERWAGEN):",
+		"uk": "БІОМ 2 — ЗАРАЖЕНЕ МІСТО (СЕКТОРИ 11-20 + БОС 2 БРОНЕМАШИНА):",
+	},
+	"upg_hp_name": {"en": "HEALTH", "de": "LEBEN", "uk": "ЗДОРОВ'Я"},
+	"upg_hp_info": {"en": "Max HP: %d (+%d/3)", "de": "Max. HP: %d (+%d/3)", "uk": "Макс. HP: %d (+%d/3)"},
+	"upg_shield_name": {"en": "ENERGY SHIELD", "de": "ENERGIESCHILD", "uk": "ЕНЕРГОЩИТ"},
+	"upg_shield_0": {"en": "Blocks 1 hit (14s)", "de": "Blockt 1 Treffer (14s)", "uk": "Блок 1 удару (14с)"},
+	"upg_shield_1": {"en": "Lv.1 (14s -> 10s)", "de": "Lv.1 (14s -> 10s)", "uk": "Lv.1 (14с → 10с)"},
+	"upg_shield_2": {"en": "Lv.2 (regen 10s)", "de": "Lv.2 (Regen 10s)", "uk": "Lv.2 (реген 10с)"},
+	"upg_shotgun_0": {"en": "5 pellets (22°)", "de": "5 Schrot (22°)", "uk": "5 дробин (22°)"},
+	"upg_shotgun_1": {"en": "Unlocked [1-4]", "de": "Frei [1-4]", "uk": "Відкрито [1-4]"},
+	"upg_jetpack_name": {"en": "JETPACK", "de": "JETPACK", "uk": "ДЖЕТПАК"},
+	"upg_jetpack_0": {"en": "6.5s flight [Shift/RMB]", "de": "6.5s Flug [Shift/RMK]", "uk": "Політ 6.5с [Shift/ПКМ]"},
+	"upg_jetpack_1": {"en": "6.5s [Shift/RMB]", "de": "6.5s [Shift/RMK]", "uk": "6.5с [Shift/ПКМ]"},
+	"upg_jetpack_mk2_owned": {"en": "10s Mk.II!", "de": "10s Mk.II!", "uk": "10с Mk.II!"},
+	"upg_kolo_name": {"en": "Kolomoychyk", "de": "Kolomoychyk", "uk": "Коломойчик"},
+	"upg_kolo_info": {
+		"en": "helped out — maybe another surprise?",
+		"de": "geholfen — vielleicht noch eine Überraschung?",
+		"uk": "допоміг а може ще сюрприз буде?",
+	},
+	"upg_rail_name": {"en": "RAIL-PULSE (NEW)", "de": "RAIL-PULSE (NEU)", "uk": "RAIL-PULSE (NEW)"},
+	"upg_rail_0": {"en": "3 dmg, pierces 1 foe", "de": "3 Sch., durchschlägt 1", "uk": "3 урон, пробиття 1"},
+	"upg_rail_1": {"en": "Mk.1 -> Mk.2 (4 dmg, p.2)", "de": "Mk.1 -> Mk.2 (4 Sch., p.2)", "uk": "Mk.1 → Mk.2 (4 ур., пр.2)"},
+	"upg_rail_2": {"en": "Mk.2 -> Mk.3 (5 dmg, p.3)", "de": "Mk.2 -> Mk.3 (5 Sch., p.3)", "uk": "Mk.2 → Mk.3 (5 ур., пр.3)"},
+	"upg_rail_3": {"en": "Mk.3 MAX (5 dmg, p.3)", "de": "Mk.3 MAX (5 Sch., p.3)", "uk": "Mk.3 МАКС (5 ур., пр.3)"},
+	"upg_slowmo_name": {"en": "BULLET-TIME [Q]", "de": "ZEITLUPE [Q]", "uk": "BULLET-TIME [Q]"},
+	"upg_slowmo_0": {"en": "0.35x foes (3.5s, CD 14s)", "de": "0.35x Zeit (3.5s, CD 14s)", "uk": "0.35× час (3.5с, КД 14с)"},
+	"upg_slowmo_1": {"en": "Lv.1 -> Lv.2 (5.0s, CD 10s)", "de": "Lv.1 -> Lv.2 (5.0s, CD 10s)", "uk": "Lv.1 → Lv.2 (5.0с, КД 10с)"},
+	"upg_slowmo_2": {"en": "Lv.2 MAX (5.0s, CD 10s)", "de": "Lv.2 MAX (5.0s, CD 10s)", "uk": "Lv.2 МАКС (5.0с, КД 10с)"},
+	"upg_dash_name": {"en": "DASH + SPRINT [C]", "de": "DASH + SPRINT [C]", "uk": "РИВОК+СПРИНТ [C]"},
+	"upg_dash_0": {"en": "+18% speed + dash (i-frames)", "de": "+18% Tempo + Dash", "uk": "+18% біг + ривок (i-frames)"},
+	"upg_dash_1": {"en": "Lv.1 -> Lv.2 (+30%, CD 1.4s)", "de": "Lv.1 -> Lv.2 (+30%, CD 1.4s)", "uk": "Lv.1 → Lv.2 (+30%, КД 1.4с)"},
+	"upg_dash_2": {"en": "Lv.2 MAX (+30%, CD 1.4s)", "de": "Lv.2 MAX (+30%, CD 1.4s)", "uk": "Lv.2 МАКС (+30%, КД 1.4с)"},
+	"upg_jpmk2_name": {"en": "JETPACK MK.II", "de": "JETPACK MK.II", "uk": "ДЖЕТПАК MK.II"},
+	"upg_jpmk2_need": {"en": "Buy Biome 1 Jetpack first", "de": "Erst Biom-1-Jetpack kaufen", "uk": "Спочатку купи Джетпак B1"},
+	"upg_jpmk2_0": {"en": "10s flight, 1.1s charge", "de": "10s Flug, 1.1s Laden", "uk": "10с політ, 1.1с заряд"},
+	"upg_jpmk2_1": {"en": "10s flight / 1.1s charge", "de": "10s Flug / 1.1s Laden", "uk": "10с політ / 1.1с заряд"},
+	"upg_mag_name": {"en": "BIO-MAGNET", "de": "BIO-MAGNET", "uk": "БІО-МАГНІТ"},
+	"upg_mag_0": {"en": "160px radius + 25% coins", "de": "160px Radius + 25% Münzen", "uk": "Радіус 160px + 25% коїн"},
+	"upg_mag_1": {"en": "Lv.1 -> Lv.2 (240px + 50%)", "de": "Lv.1 -> Lv.2 (240px + 50%)", "uk": "Lv.1 → Lv.2 (240px + 50%)"},
+	"upg_mag_2": {"en": "Lv.2 MAX (240px + 50%)", "de": "Lv.2 MAX (240px + 50%)", "uk": "Lv.2 МАКС (240px + 50%)"},
+	"btn_max": {"en": "MAX", "de": "MAX", "uk": "МАКС."},
+	"btn_bought": {"en": "OWNED", "de": "GEKAUFT", "uk": "КУПЛЕНО"},
+	"btn_buy_cost": {"en": "Buy (%d)", "de": "Kaufen (%d)", "uk": "Купити (%d)"},
+	"btn_buy_mk1": {"en": "Buy Mk.1 (%d)", "de": "Mk.1 (%d)", "uk": "Купити Mk.1 (%d)"},
+	"btn_menu": {"en": "Menu", "de": "Menü", "uk": "Меню"},
+	"btn_reset": {"en": "Reset", "de": "Reset", "uk": "Скинути"},
+	"btn_reset_sure": {"en": "Sure?", "de": "Sicher?", "uk": "Точно?"},
+	"lbl_codes": {"en": "Codes:", "de": "Codes:", "uk": "Коди:"},
+	"btn_play_sector": {"en": "Play: Sector %d ▶", "de": "Spielen: Sektor %d ▶", "uk": "Грати: Сектор %d ▶"},
+
+	# --- Secret Codes Feedback ---
+	"code_sguvno_on": {"en": "Code Sguvno: ON!", "de": "Code Sguvno: AN!", "uk": "Код Sguvno: УВІМКНЕНО!"},
+	"code_sguvno_off": {"en": "Code Sguvno: OFF", "de": "Code Sguvno: AUS", "uk": "Код Sguvno: ВИМКНЕНО"},
+	"code_platon": {
+		"en": "Secret active! Check the 1st pit in Sector 9...",
+		"de": "Geheimnis aktiv! Prüfe die 1. Grube in Sektor 9...",
+		"uk": "Секрет активовано! Перевір 1-шу яму на Секторі 9...",
+	},
+	"code_mama_on": {
+		"en": "Code mamamimi: MAMA JOINED! (Slipper every 10s)",
+		"de": "Code mamamimi: MAMA HILFT! (Pantoffel alle 10s)",
+		"uk": "Код mamamimi: МАМА В КОМАНДІ! (Тапок раз на 10с)",
+	},
+	"code_mama_off": {"en": "Code mamamimi: OFF", "de": "Code mamamimi: AUS", "uk": "Код mamamimi: ВИМКНЕНО"},
+	"code_unknown": {"en": "Unknown code: '%s'", "de": "Unbekannter Code: '%s'", "uk": "Невідомий код: '%s'"},
+
+	# --- HUD & Pause ---
+	"hud_shield_ready": {"en": "SHIELD Lv.%d: READY", "de": "SCHILD Lv.%d: BEREIT", "uk": "ЩИТ Lv.%d: АКТИВНИЙ"},
+	"hud_shield_charge": {"en": "SHIELD Lv.%d: %d%%", "de": "SCHILD Lv.%d: %d%%", "uk": "ЩИТ Lv.%d: ЗАРЯД %d%%"},
+	"hud_coins": {"en": "COINS: %d (+%d)", "de": "MÜNZEN: %d (+%d)", "uk": "КОЇНИ: %d (+%d)"},
+	"hud_weapon": {"en": "WEAPON: %s", "de": "WAFFE: %s", "uk": "ЗБРОЯ: %s"},
+	"hud_enemies": {"en": "ENEMIES: %d/%d", "de": "GEGNER: %d/%d", "uk": "ВОРОГИ: %d/%d"},
+	"hud_time_active": {"en": "[Q] TIME: %d%%", "de": "[Q] ZEIT: %d%%", "uk": "[Q] ЧАС: %d%%"},
+	"hud_time_ready": {"en": "[Q] TIME: READY", "de": "[Q] ZEIT: BEREIT", "uk": "[Q] ЧАС: ГОТОВО"},
+	"hud_dash_ready": {"en": "[C] DASH: READY", "de": "[C] DASH: BEREIT", "uk": "[C] РИВОК: ГОТОВО"},
+	"hud_dash_cd": {"en": "[C] DASH: %d%%", "de": "[C] DASH: %d%%", "uk": "[C] РИВОК: %d%%"},
+	"hud_saved": {"en": "💾 Progress Saved", "de": "💾 Gespeichert", "uk": "💾 Прогрес збережено"},
+	"obj_reach_exit": {"en": "GOAL: REACH THE BEACON", "de": "ZIEL: LEUCHTFEUER ERREICHEN", "uk": "МЕТА: ДІЙТИ ДО МАЯКА"},
+	"obj_eliminate": {"en": "GOAL: CLEAR THE SECTOR", "de": "ZIEL: SEKTOR SÄUBERN", "uk": "МЕТА: ЗАЧИСТИТИ СЕКТОР"},
+	"obj_delivery": {"en": "GOAL: DELIVER CURE TO BEACON", "de": "ZIEL: HEILMITTEL ABLIEFERN", "uk": "МЕТА: ДОСТАВИТИ ЛІКИ ДО МАЯКА"},
+	"obj_boss1": {"en": "BIOME 1 BOSS: DESTROY INTER VIRUS", "de": "BIOM 1 BOSS: INTER VIRUS BESIEGEN", "uk": "БОС БІОМУ 1: ЗНИЩИТИ INTER VIRUS"},
+	"obj_boss2": {"en": "BIOME 2 BOSS: DESTROY ARMORED APC", "de": "BIOM 2 BOSS: PANZERWAGEN ZERSTÖREN", "uk": "БОС БІОМУ 2: ЗНИЩИТИ БРОНЕМАШИНУ"},
+	"win_sector": {"en": "SECTOR CLEARED", "de": "SEKTOR GESCHAFFT", "uk": "СЕКТОР ПРОЙДЕНО"},
+	"win_boss1": {"en": "BIOME 1 CLEARED! INTER VIRUS DEFEATED!", "de": "BIOM 1 GESCHAFFT! INTER VIRUS BESIEGT!", "uk": "БІОМ 1 ЗАВЕРШЕНО! БОС INTER VIRUS ЗНИЩЕНИЙ!"},
+	"win_boss2": {"en": "BIOME 2 CLEARED! ARMORED APC DESTROYED!", "de": "BIOM 2 GESCHAFFT! PANZERWAGEN ZERSTÖRT!", "uk": "БІОМ 2 ЗАВЕРШЕНО! ВІЙСЬКОВУ БРОНЕМАШИНУ ЗНИЩЕНО!"},
+	"gameover_title": {"en": "FATAL INFECTION", "de": "TÖDLICHE INFEKTION", "uk": "ЗАРАЖЕННЯ ФАТАЛЬНЕ"},
+	"gameover_delivery": {
+		"en": "CURE DESTROYED TWICE — MISSION FAILED",
+		"de": "HEILMITTEL 2x ZERSTÖRT — FEHLGESCHLAGEN",
+		"uk": "ВАНТАЖ ЗНИЩЕНО ДВІЧІ — МІСІЮ ПРОВАЛЕНО",
+	},
+	"win_details": {
+		"en": "Enemies: %d/%d | Banked: +%d coins (Bank: %d)",
+		"de": "Gegner: %d/%d | Erhalten: +%d Münzen (Bank: %d)",
+		"uk": "Ворогів: %d/%d | Зараховано: +%d коїнів (Банк: %d)",
+	},
+	"lose_details": {
+		"en": "Enemies: %d/%d | Lost run coins: %d",
+		"de": "Gegner: %d/%d | Verlorene Münzen: %d",
+		"uk": "Ворогів: %d/%d | Втрачено коїнів забігу: %d",
+	},
+	"btn_next_sector": {"en": "Next Sector ▶", "de": "Nächster Sektor ▶", "uk": "Наступний сектор ▶"},
+	"btn_base_shop": {"en": "Base / Upgrades", "de": "Basis / Upgrades", "uk": "База / Апгрейди"},
+	"btn_retry": {"en": "Retry (R)", "de": "Nochmal (R)", "uk": "Повторити (R)"},
+	"deliv_carried": {
+		"en": "CURE ON BACK (%d/%d HP | Tries: %d)  %s BEACON (%dm) [E: drop]",
+		"de": "HEILMITTEL (%d/%d HP | Versuche: %d)  %s ZIEL (%dm) [E: ablegen]",
+		"uk": "ЛІКИ НА СПИНІ (%d/%d HP | Спроб: %d)  %s ДО МАЯКА (%dм) [E: поставити]",
+	},
+	"deliv_ground": {
+		"en": "CURE ON GROUND (%d/%d HP | Tries: %d)  %s CARGO (%dm)",
+		"de": "HEILMITTEL AM BODEN (%d/%d HP | Versuche: %d)  %s KISTE (%dm)",
+		"uk": "ЛІКИ НА ЗЕМЛІ (%d/%d HP | Спроб: %d)  %s ВАНТАЖ (%dм)",
+	},
+	"toast_need_cargo": {
+		"en": "PICK UP THE CURE CONTAINER FIRST!",
+		"de": "HEBE ZUERST DAS HEILMITTEL AUF!",
+		"uk": "СПОЧАТКУ ПІДБЕРИ КОНТЕЙНЕР ІЗ ЛІКАМИ!",
+	},
+	"toast_cargo_respawn": {
+		"en": "CARGO DESTROYED! SECOND CHANCE — NEW SPAWN POINT!",
+		"de": "KISTE ZERSTÖRT! ZWEITE CHANCE — NEUER SPAWNPUNKT!",
+		"uk": "ВАНТАЖ ЗНИЩЕНО! ДРУГИЙ ШАНС — НОВА ТОЧКА СПАВНУ!",
+	},
+	"pause_title": {"en": "PAUSED", "de": "PAUSE", "uk": "ПАУЗА"},
+	"pause_stats": {
+		"en": "Cleared: %d/%d | Bank: %d coins\n%s",
+		"de": "Geschafft: %d/%d | Bank: %d Münzen\n%s",
+		"uk": "Пройдено: %d/%d | Банк: %d коїнів\n%s",
+	},
+	"pause_resume": {"en": "▶ Resume [ESC]", "de": "▶ Weiter [ESC]", "uk": "▶ Продовжити [ESC]"},
+	"pause_shop": {"en": "Base / Upgrades (Save)", "de": "Basis / Upgrades (Speichern)", "uk": "База / Апгрейди (Зберегти)"},
+	"pause_retry": {"en": "Restart Sector", "de": "Sektor neu starten", "uk": "Повторити сектор"},
+	"pause_menu": {"en": "Main Menu (Save)", "de": "Hauptmenü (Speichern)", "uk": "Головне меню (Зберегти)"},
+
+	# --- Bosses & Warnings ---
+	"boss1_name": {"en": "INTER VIRUS (BIOME 1)", "de": "INTER VIRUS (BIOM 1)", "uk": "INTER VIRUS (БІОМ 1)"},
+	"boss2_name": {"en": "ARMORED APC (BIOME 2)", "de": "PANZERWAGEN APC (BIOM 2)", "uk": "ARMORED APC (БІОМ 2)"},
+	"boss2_warn_minigun": {
+		"en": "⚠ MINIGUN! 50 ROUNDS — TAKE COVER!",
+		"de": "⚠ MINIGUN! 50 SCHUSS — IN DECKUNG!",
+		"uk": "⚠ МІНІГАН! 50 ПАТРОНІВ — В УКРИТТЯ!",
+	},
+	"boss2_warn_grenade": {
+		"en": "⚠ INCOMING GRENADE — MOVE OUT OF COVER!",
+		"de": "⚠ GRANATE IM ANFLUG — DECKUNG VERLASSEN!",
+		"uk": "⚠ ЛЕТИТЬ ГРАНАТА — ЗМІНИ УКРИТТЯ!",
+	},
+	"boss2_warn_move": {
+		"en": "⚠ ARMORED APC REPOSITIONING!",
+		"de": "⚠ PANZERWAGEN WECHSELT POSITION!",
+		"uk": "⚠ БРОНЕМАШИНА МІНЯЄ ПОЗИЦІЮ!",
+	},
+
+	# --- Sector 16 Safehouse Cutscene ---
+	"cs16_title": {
+		"en": "SECTOR 16 — SAFEHOUSE SHELTER",
+		"de": "SEKTOR 16 — UNTERSCHLUPF IM HAUS",
+		"uk": "СЕКТОР 16 — УКРИТТЯ В ЖИТЛОВОМУ БУДИНКУ",
+	},
+	"cs16_ally_greet": {
+		"en": "\"Hey friend! Need help saving the world?\"",
+		"de": "\"Hallo Freund! Brauchst du Hilfe, um die Welt zu retten?\"",
+		"uk": "«Привіт, друже! Треба допомога у врятуванні світу.»",
+	},
+	"cs16_prompt": {"en": "Choose your reply:", "de": "Wähle deine Antwort:", "uk": "Обери відповідь героя:"},
+	"cs16_opt_accept": {
+		"en": "1) Yes, I don't mind a friend — press [E]",
+		"de": "1) Ja, ein Freund hilft mir — drücke [E]",
+		"uk": "1) Так, я не проти друга — натисніть [E]",
+	},
+	"cs16_opt_refuse": {
+		"en": "2) No, I want to go alone — press [Q]",
+		"de": "2) Nein, ich bleibe allein — drücke [Q]",
+		"uk": "2) Ні, я не хочу ні з ким бути — натисніть [Q]",
+	},
+	"cs16_hero_accept": {
+		"en": "\"Yes, I'd be glad to have a friend's help!\"",
+		"de": "\"Ja, gegen einen Freund als Hilfe habe ich nichts!\"",
+		"uk": "«Так, я не проти друга в допомогу!»",
+	},
+	"cs16_hero_refuse": {
+		"en": "\"No, I don't trust strangers.\"",
+		"de": "\"Nein, Fremden vertraue ich nicht.\"",
+		"uk": "«Ні, я незнайомим не довіряю.»",
+	},
+	"cs16_ally_deal": {
+		"en": "\"Deal! I've got your back.\"",
+		"de": "\"Abgemacht! Ich gebe dir Rückendeckung.\"",
+		"uk": "«Домовились! Прикрию твою спину.»",
+	},
+	"cs16_done_title": {"en": "SECTOR 16 CLEARED!", "de": "SEKTOR 16 GESCHAFFT!", "uk": "СЕКТОР 16 ПРОЙДЕНО!"},
+	"cs16_done_accept": {
+		"en": "Your new ally joined the squad and will fight alongside you!\n(Coin Bank: %d)",
+		"de": "Dein neuer Gefährte kämpft ab jetzt an deiner Seite!\n(Münzbank: %d)",
+		"uk": "Напарник приєднався! Він допомагатиме тобі у наступних секторах.\n(Банк коїнів: %d)",
+	},
+	"cs16_done_refuse": {
+		"en": "You left alone — the stranger stayed in the house.\n(Replay Sector 16 anytime to change your choice | Bank: %d)",
+		"de": "Du bist allein gegangen — der Fremde blieb im Haus.\n(Wiederhole Sektor 16 für eine neue Wahl | Bank: %d)",
+		"uk": "Ти пішов сам — напарник лишився в будинку.\n(Вибір можна змінити при перепроходженні Сектора 16 | Банк: %d)",
+	},
+	"cs16_btn_next": {"en": "Sector 17 ▶", "de": "Sektor 17 ▶", "uk": "Сектор 17 ▶"},
+
+	# --- Secret New Year Level ---
+	"secret_coins": {"en": "COINS: %d", "de": "MÜNZEN: %d", "uk": "КОЇНИ: %d"},
+	"secret_prompt": {
+		"en": "Help a friend? - 100 coins, press [E]",
+		"de": "Einem Freund helfen? - 100 Münzen, drücke [E]",
+		"uk": "Допомогти другові? - 100 коінів нажміть E",
+	},
+	"secret_no_coins": {
+		"en": "Not enough coins (need 100)! Exit left beacon or [ESC]",
+		"de": "Zu wenig Münzen (100 nötig)! Links raus oder [ESC]",
+		"uk": "Недостатньо коїнів (потрібно 100)! Повернись через маяк ліворуч або [ESC]",
+	},
+	"secret_helped": {
+		"en": "You helped your friend! Teleporting to Sector 9 start...",
+		"de": "Du hast geholfen! Teleport zum Start von Sektor 9...",
+		"uk": "Ти допоміг другові! Телепортація на початок Сектора 9...",
+	},
+}
+
+## Short sector button names for Shop (1..20) in all 3 languages
+const SECTOR_SHORT_NAMES: Dictionary = {
+	"en": [
+		"1: Exit", "2: Rat", "3: Cure", "4: Virus2", "5: Wolf",
+		"6: Cure II", "7: Rat II", "8: Wolf II", "9: Both", "10: BOSS",
+		"11: Ave", "12: Bat", "13: Cure III", "14: Guns", "15: Clear",
+		"16: House", "17: SBU", "18: Cure IV", "19: Cordon", "20: BOSS 2",
+	],
+	"de": [
+		"1: Ausgang", "2: Ratte", "3: Heilung", "4: Virus2", "5: Wolf",
+		"6: Heil. II", "7: Ratte II", "8: Wolf II", "9: Beide", "10: BOSS",
+		"11: Straße", "12: Schläger", "13: Heil. III", "14: Schützen", "15: Kreuzung",
+		"16: Haus", "17: SBU", "18: Heil. IV", "19: Grenze", "20: BOSS 2",
+	],
+	"uk": [
+		"1: Вихід", "2: Щур", "3: Ліки", "4: Virus2", "5: Вовк",
+		"6: Ліки II", "7: Щур II", "8: Вовк II", "9: Обидва", "10: БОС",
+		"11: Проспект", "12: Бита", "13: Ліки III", "14: Стрільці", "15: Зачистка",
+		"16: Будинок", "17: СБУ", "18: Ліки IV", "19: Кордон", "20: БОС 2",
+	],
+}
+
+## Full HUD sector titles for Sectors 1..20 in all 3 languages
+const SECTOR_TITLES: Dictionary = {
+	"en": [
+		"Sector 1 — Infected Outskirts", "Sector 2 — Proto Rat Den", "Sector 3 — Bio-Cure Run",
+		"Sector 4 — Acid Spore Grove", "Sector 5 — Wolf Territory", "Sector 6 — Spore Fog Delivery",
+		"Sector 7 — Rotten Ravines", "Sector 8 — Wolf Ambush", "Sector 9 — Hive Gate",
+		"Sector 10 — BOSS 1: Inter Virus",
+		"Sector 11 — Infected City: Avenue", "Sector 12 — Barricade & Bats", "Sector 13 — Hospital Convoy",
+		"Sector 14 — Firing Positions", "Sector 15 — Infected Crossroads", "Sector 16 — Residential Block",
+		"Sector 17 — Military Avenue (SBU)", "Sector 18 — Besieged Bridge", "Sector 19 — Last Cordon",
+		"Sector 20 — BOSS 2: Armored APC",
+	],
+	"de": [
+		"Sektor 1 — Infizierter Waldrand", "Sektor 2 — Rattenbau", "Sektor 3 — Heilmittel-Lieferung",
+		"Sektor 4 — Säuresporen-Hain", "Sektor 5 — Wolfsrevier", "Sektor 6 — Sporennebel-Konvoi",
+		"Sektor 7 — Verrottete Schlucht", "Sektor 8 — Wolf-Hinterhalt", "Sektor 9 — Tor zum Nest",
+		"Sektor 10 — BOSS 1: Inter Virus",
+		"Sektor 11 — Infizierte Stadt: Allee", "Sektor 12 — Barrikade & Schläger", "Sektor 13 — Klinik-Konvoi",
+		"Sektor 14 — Feuerstellungen", "Sektor 15 — Infizierte Kreuzung", "Sektor 16 — Wohnviertel",
+		"Sektor 17 — Militärallee (SBU)", "Sektor 18 — Belagerte Brücke", "Sektor 19 — Letzte Sperre",
+		"Sektor 20 — BOSS 2: Panzerwagen",
+	],
+	"uk": [
+		"Сектор 1 — Заражена околиця", "Сектор 2 — Лігво Щура", "Сектор 3 — Доставка ліків",
+		"Сектор 4 — Кислотна хаща", "Сектор 5 — Вовча територія", "Сектор 6 — Спорова доставка",
+		"Сектор 7 — Гнилі урвища", "Сектор 8 — Вовча засідка", "Сектор 9 — Брама Вулика",
+		"Сектор 10 — БОС 1: Inter Virus",
+		"Сектор 11 — Заражене місто: Проспект", "Сектор 12 — Блокпост і Бити", "Сектор 13 — Шпитальний конвой",
+		"Сектор 14 — Вогневі позиції", "Сектор 15 — Перехрестя заражених", "Сектор 16 — Житловий квартал",
+		"Сектор 17 — Військовий проспект (СБУ)", "Сектор 18 — Обложений міст", "Сектор 19 — Останній кордон",
+		"Сектор 20 — БОС 2: Військова бронемашина",
+	],
+}
+
+## Bottom HUD control/tactical hints per level category
+const HINTS: Dictionary = {
+	"default_b1": {
+		"en": "A/D Move | Space x2 Jump | LMB 360° Fire | 1-4 Weapons | Shift Jetpack | ESC Pause",
+		"de": "A/D Laufen | Space x2 Sprung | LMT 360° Feuer | 1-4 Waffen | Shift Jetpack | ESC Pause",
+		"uk": "A/D Біг | Space ×2 Стрибок | ЛКМ 360° Вогонь | 1-4 Зброя | Shift Джетпак | ESC Пауза",
+	},
+	"default_b2": {
+		"en": "A/D Move | Space x2 | LMB 360° | 1-4 Weapons | Shift Jetpack | Q Bullet-Time | C Dash | ESC",
+		"de": "A/D Laufen | Space x2 | LMT 360° | 1-4 Waffen | Shift Jetpack | Q Zeitlupe | C Dash | ESC",
+		"uk": "A/D Біг | Space ×2 | ЛКМ 360° | 1-4 Зброя | Shift Джетпак | Q Bullet-Time | C Ривок | ESC",
+	},
+	"delivery": {
+		"en": "DELIVER THE CURE TO THE BEACON! [E] Drop/Pick up | 2 Delivery Chances | ESC Pause",
+		"de": "LIEFERT DAS HEILMITTEL ZUM ZIEL! [E] Ablegen | 2 Versuche | ESC Pause",
+		"uk": "ДОСТАВ КОНТЕЙНЕР ЛІКІВ ДО МАЯКА! [E] Поставити | 2 спроби доставки | ESC Пауза",
+	},
+	"s16": {
+		"en": "GOAL: REACH THE LIT SAFEHOUSE AT THE END! Watch out for Infected Soldiers (AK-47)!",
+		"de": "ZIEL: ERREICHE DAS BELEUCHTETE HAUS! Vorsicht vor infizierten Soldaten (AK-47)!",
+		"uk": "МЕТА: ПРОРВАТИСЬ ДО БУДИНКУ ЗІ СВІТЛОМ! Увага: заражені військові з АК-47!",
+	},
+	"s17": {
+		"en": "TIP: Infected SBU has a front ballistic shield (0.35x) — flank with [C] Dash or shoot from above!",
+		"de": "TIPP: Infizierte SBU haben Frontschild (0.35x) — mit [C] Dash flankieren oder von oben schießen!",
+		"uk": "ПОРАДА: У СБУ спереду щит (0.35×) — обходь Ривком [C] або стріляй згори!",
+	},
+	"boss1": {
+		"en": "BOSS 1: Aim at the 2 pink cores inside the maw (100% dmg) — avoid armored back (35%)!",
+		"de": "BOSS 1: Ziele auf die 2 rosa Kerne im Maul (100% Schaden) — meide den Panzer (35%)!",
+		"uk": "БОС 1: Бий у 2 рожеві ядра в пащі (100% урону) — броня на спині поглинає 65%!",
+	},
+	"boss2": {
+		"en": "BOSS 2: Hide behind blocks from 50 minigun rounds, dodge lobbed grenades, shoot TOP TURRET!",
+		"de": "BOSS 2: Deckung vor 50 Minigun-Schüssen, weiche Granaten aus, triff den OBEREN TURM!",
+		"uk": "БОС 2: Ховайся за блоки від 50 куль мінігану, ухиляйся від гранат, бий у ВЕРХНЮ БАШТУ!",
+	},
+}
+
+
+func _ready() -> void:
+	var gs: Node = get_node_or_null("/root/GameState")
+	if gs != null and "language" in gs:
+		var saved_lang: String = str(gs.get("language"))
+		if saved_lang in SUPPORTED_LANGUAGES:
+			current_language = saved_lang
+
+
+## Change active game language, optionally saving immediately to GameState.
+func set_language(lang: String, save_now: bool = true) -> void:
+	var clean: String = lang.to_lower()
+	if not (clean in SUPPORTED_LANGUAGES):
+		clean = DEFAULT_LANGUAGE
+	current_language = clean
+	var gs: Node = get_node_or_null("/root/GameState")
+	if gs != null:
+		gs.set("language", clean)
+		if save_now:
+			gs.call("save_progress")
+	language_changed.emit(clean)
+
+
+## Translate a key into the active language (falling back cleanly to English).
+func t(key: String) -> String:
+	if not STRINGS.has(key):
+		return key
+	var entry: Dictionary = STRINGS[key]
+	if entry.has(current_language):
+		return str(entry[current_language])
+	return str(entry.get("en", key))
+
+
+## Translate a format string key with % arguments.
+func tf(key: String, args: Array) -> String:
+	return t(key) % args
+
+
+## Return localized short button label for Sector 1..20.
+func get_sector_short_name(level_idx: int) -> String:
+	var arr: Array = SECTOR_SHORT_NAMES.get(current_language, SECTOR_SHORT_NAMES["en"])
+	if level_idx >= 1 and level_idx <= arr.size():
+		return str(arr[level_idx - 1])
+	return "%d" % level_idx
+
+
+## Return localized full HUD title for Sector 1..20.
+func get_sector_title(level_idx: int, fallback: String = "") -> String:
+	var arr: Array = SECTOR_TITLES.get(current_language, SECTOR_TITLES["en"])
+	if level_idx >= 1 and level_idx <= arr.size():
+		return str(arr[level_idx - 1])
+	return fallback if not fallback.is_empty() else "Sector %d" % level_idx
+
+
+## Return localized bottom control/tactical hint for any sector and objective type.
+func get_level_hint(level_idx: int, objective_type: int) -> String:
+	var key: String = "default_b1"
+	if level_idx == 10:
+		key = "boss1"
+	elif level_idx == 20:
+		key = "boss2"
+	elif level_idx == 16:
+		key = "s16"
+	elif level_idx == 17:
+		key = "s17"
+	elif objective_type == 2:
+		key = "delivery"
+	elif level_idx >= 11:
+		key = "default_b2"
+	var entry: Dictionary = HINTS.get(key, HINTS["default_b1"])
+	return str(entry.get(current_language, entry["en"]))

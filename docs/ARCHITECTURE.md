@@ -71,4 +71,15 @@
    - `cutscene_sector16_house.tscn/.gd`: ізольована інтерактивна сцена-інтер'єр без бойового вводу (нульовий конфлікт `[Q]` з Bullet-Time), запис `GameState.ally_companion_recruited`.
    - `companion_ally.tscn/.gd`: автоматично спавниться в `level.gd` за умови `ally_companion_recruited`, використовує `follow_offset_x = 38.0` при активному `mamamimi` (інакше `24.0`), перевіряє `SightRay` (`mask=1`) і стріляє `ally_bullet.tscn`.
    - `enemy_infected_sbu.gd`: двозональна модель влучання (`FrontShieldHurtbox` `0.35×` / `is_armor=true` vs `BodyWeakHurtbox` `1.0×` / `is_armor=false`), динамічне віддзеркалення зон за `facing`.
-   - `boss_military_apc.gd` + параметризований `level.gd` (`boss_minion_scene`, `max_boss_minions = 4`, `max_boss_minion_coin_drops = 10`, сигнал `boss_warning`): зональна броня (`0.35×` корпус / `1.0×` башта / `1.25×` перегрів), цикл мінігану 50 куль / 12 с та спавн `enemy_infected_soldier.tscn` (`is_boss_minion = true`).
+   - `boss_military_apc.gd` + `boss2_grenade.gd` + параметризований `level.gd` (`boss_minion_scene`, `max_boss_minions = 4`, `max_boss_minion_coin_drops = 10`, сигнал `boss_warning`): зональна броня (`0.35×` корпус / `1.0×` башта / `1.25×` перегрів), цикл мінігану 50 куль / 12 с, десант `enemy_infected_soldier.tscn` (`is_boss_minion = true`) та параболічний гранатомет (`setup_parabolic()`, `arc_gravity = 560.0`, `0.30 с` запал на землі, `34 px` AoE, заборонений під час `SPINUP`/`MINIGUN_FIRE`).
+
+---
+
+## 5. Локалізація та стандарт коду (`Milestone 5.1`)
+
+1. **Autoload `Loc` (`scripts/loc.gd`):**
+   - Зареєстрований у `project.godot` одразу після `GameState`; зберігає `STRINGS` (154+ ключів), `SECTOR_SHORT_NAMES` (1..20), `SECTOR_TITLES` (1..20) і `HINTS` для трьох мов (`en`, `de`, `uk`; за замовчуванням `en`).
+   - Сигнал `language_changed(new_lang: String)` оновлює на льоту `main_menu.gd`, `shop_screen.gd`, `hud.gd` (включно з меню паузи `[ESC]`), `level.gd`, `boss_inter_virus.gd` та `boss_military_apc.gd`.
+   - Поле `"language"` персиститься в `user://save_bod.json` (`GameState.save_progress()` / `load_progress()`); старі сейви без поля автоматично встановлюють `"en"`.
+2. **Англомовні коментарі у коді (`.agents/skills/code-comments-and-localization/SKILL.md`):**
+   - Усі 39 скриптів у `scripts/*.gd` містять стислі англійські doc-коментарі (`##`) та пояснення складної логіки (`0` кириличних коментарів у коді; український текст ізольовано виключно у `scripts/loc.gd`).

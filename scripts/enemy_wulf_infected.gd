@@ -1,5 +1,7 @@
 extends CharacterBody2D
 
+## Fast infected predator (Wulf Infected, Biomes 1 & 2): patrols ledges, chases, crouches, and leaps toward the player.
+## Respects GameState.enemy_time_scale and difficulty HP/damage multipliers.
 signal died(enemy: Node2D)
 
 enum State { PATROL, CHASE, CROUCH, LEAP, DEAD }

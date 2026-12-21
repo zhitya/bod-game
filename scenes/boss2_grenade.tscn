@@ -1,0 +1,23 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/boss2_grenade.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/boss2_grenade.png" id="2_tex"]
+
+[sub_resource type="CircleShape2D" id="Circle_Grenade"]
+radius = 5.0
+
+[node name="Boss2Grenade" type="Area2D"]
+collision_layer = 16
+collision_mask = 3
+script = ExtResource("1_script")
+arc_gravity = 560.0
+damage = 2
+blast_radius = 34.0
+ground_fuse_time = 0.30
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_tex")
+hframes = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Circle_Grenade")

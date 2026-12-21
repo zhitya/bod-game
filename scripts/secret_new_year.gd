@@ -32,7 +32,7 @@ func _exit_tree() -> void:
 
 func _update_coins_ui() -> void:
 	var total: int = GameState.banked_coins + GameState.run_coins
-	coins_label.text = "КОЇНИ: %d" % total
+	coins_label.text = Loc.tf("secret_coins", [total])
 
 
 func _process(delta: float) -> void:
@@ -49,7 +49,7 @@ func _process(delta: float) -> void:
 		_near_friend = dist <= 56.0 and abs(player.global_position.y - friend_npc.global_position.y) <= 48.0
 		prompt_label.visible = _near_friend
 		if _near_friend:
-			prompt_label.text = "Допомогти другові? - 100 коінів нажміть E"
+			prompt_label.text = Loc.t("secret_prompt")
 			prompt_label.position = player.global_position + Vector2(-130.0, -40.0)
 	else:
 		prompt_label.visible = false
@@ -68,7 +68,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _try_help_friend() -> void:
 	if not GameState.try_spend_total_coins(100):
 		AudioManager.play_sfx("shop_denied", -3.0, 0.04)
-		status_label.text = "Недостатньо коїнів (потрібно 100)! Повернись через маяк ліворуч або [ESC]"
+		status_label.text = Loc.t("secret_no_coins")
 		return
 
 	_helped = true
@@ -79,7 +79,7 @@ func _try_help_friend() -> void:
 	_update_coins_ui()
 	_spawn_festive_sparkles(friend_npc.global_position)
 	friend_npc.visible = false
-	status_label.text = "Ти допоміг другові! Телепортація на початок Сектора 9..."
+	status_label.text = Loc.t("secret_helped")
 
 	await get_tree().create_timer(0.85).timeout
 	_return_to_sector_9()

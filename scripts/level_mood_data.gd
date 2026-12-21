@@ -3,7 +3,7 @@ extends Resource
 
 ## Per-level color grading & ambient atmosphere profile.
 ## Tints background + terrain/props only, leaving active entities & bullets at full contrast!
-@export var mood_name: String = "Туманний ранок"
+@export var mood_name: String = "Misty Morning"
 @export var sky_tint: Color = Color(1.0, 1.0, 1.0, 1.0)
 @export var far_tint: Color = Color(1.0, 1.0, 1.0, 1.0)
 @export var mid_tint: Color = Color(1.0, 1.0, 1.0, 1.0)

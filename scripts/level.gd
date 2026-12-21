@@ -4,14 +4,14 @@ extends Node2D
 enum ObjectiveType { REACH_EXIT, ELIMINATE_ALL, DELIVERY, BOSS_FIGHT }
 
 @export var level_index: int = 1
-@export var level_title: String = "Сектор 1"
+@export var level_title: String = "Sector 1"
 @export var objective_type: ObjectiveType = ObjectiveType.REACH_EXIT
 @export var level_bounds: Rect2 = Rect2(0.0, 0.0, 1600.0, 360.0)
 @export var pit_damage: int = 1
 @export var completion_coin_bonus: int = 50
 @export var max_delivery_respawns: int = 1
-@export var boss_objective_text: String = "БОС БІОМУ 1: ЗНИЩИТИ INTER VIRUS"
-@export var boss_victory_text: String = "БІОМ 1 ЗАВЕРШЕНО! БОС INTER VIRUS ЗНИЩЕНИЙ!"
+@export var boss_objective_text: String = ""
+@export var boss_victory_text: String = ""
 @export var boss_minion_scene: PackedScene
 @export var max_boss_minions: int = 2
 @export var max_boss_minion_coin_drops: int = 10
@@ -50,6 +50,7 @@ var delivery_respawns_left: int = 1
 func _ready() -> void:
 	GameState.start_level_run(level_index)
 	GameState.coins_changed.connect(_on_coins_changed)
+	Loc.language_changed.connect(_on_language_changed)
 	_start_level_audio()
 
 	_apply_mood()
@@ -102,25 +103,38 @@ func _ready() -> void:
 	hud.update_weapon(player.weapon.weapon_name)
 	hud.update_enemy_counter(killed_enemies, total_enemies)
 	hud.update_coins(GameState.banked_coins, GameState.run_coins)
-	var ny_tag: String = " ❄" if GameState.is_new_year_season() else ""
-	hud.update_sector_title("%s [%s]%s" % [level_title, GameState.get_difficulty_name(), ny_tag])
 
 	if GameState.is_new_year_season():
 		_apply_new_year_actors()
 
+	if objective_type == ObjectiveType.DELIVERY:
+		_init_delivery_objective()
+	else:
+		hud.set_delivery_visible(false)
+
+	_refresh_localized_texts()
+
+
+## Refresh sector title, objective banner, and bottom control hint for the active language.
+func _refresh_localized_texts() -> void:
+	var ny_tag: String = " ❄" if GameState.is_new_year_season() else ""
+	var sec_title: String = Loc.get_sector_title(level_index, level_title)
+	hud.update_sector_title("%s [%s]%s" % [sec_title, GameState.get_difficulty_name(), ny_tag])
+	hud.update_controls_hint(Loc.get_level_hint(level_index, int(objective_type)))
 	match objective_type:
 		ObjectiveType.REACH_EXIT:
-			hud.update_objective("МЕТА: ДІЙТИ ДО МАЯКА")
-			hud.set_delivery_visible(false)
+			hud.update_objective(Loc.t("obj_reach_exit"))
 		ObjectiveType.ELIMINATE_ALL:
-			hud.update_objective("МЕТА: ЗАЧИСТИТИ СЕКТОР")
-			hud.set_delivery_visible(false)
+			hud.update_objective(Loc.t("obj_eliminate"))
 		ObjectiveType.DELIVERY:
-			hud.update_objective("МЕТА: ДОСТАВИТИ ЛІКИ ДО МАЯКА")
-			_init_delivery_objective()
+			hud.update_objective(Loc.t("obj_delivery"))
 		ObjectiveType.BOSS_FIGHT:
-			hud.update_objective(boss_objective_text)
-			hud.set_delivery_visible(false)
+			var obj_key: String = "obj_boss2" if level_index >= 11 else "obj_boss1"
+			hud.update_objective(Loc.t(obj_key))
+
+
+func _on_language_changed(_new_lang: String) -> void:
+	_refresh_localized_texts()
 
 
 func _connect_enemy(enemy: Node, is_minion: bool) -> void:
@@ -165,6 +179,8 @@ func _start_level_audio() -> void:
 func _exit_tree() -> void:
 	if GameState.coins_changed.is_connected(_on_coins_changed):
 		GameState.coins_changed.disconnect(_on_coins_changed)
+	if Loc.language_changed.is_connected(_on_language_changed):
+		Loc.language_changed.disconnect(_on_language_changed)
 
 
 func _process(_delta: float) -> void:
@@ -179,15 +195,15 @@ func _process(_delta: float) -> void:
 		var chances: int = delivery_respawns_left + 1
 		if carried:
 			hud.update_delivery_status(
-				"ЛІКИ НА СПИНІ (%d/%d HP | Спроб: %d)  %s ДО МАЯКА (%dм) [E: поставити]" % [
+				Loc.tf("deliv_carried", [
 					active_cargo.current_hp, active_cargo.max_hp, chances, dir_arrow, dist_tiles
-				]
+				])
 			)
 		else:
 			hud.update_delivery_status(
-				"ЛІКИ НА ЗЕМЛІ (%d/%d HP | Спроб: %d)  %s ВАНТАЖ (%dм)" % [
+				Loc.tf("deliv_ground", [
 					active_cargo.current_hp, active_cargo.max_hp, chances, dir_arrow, dist_tiles
-				]
+				])
 			)
 
 
@@ -338,14 +354,14 @@ func _on_delivery_cargo_destroyed(_item: Node2D) -> void:
 		var next_idx: int = (last_delivery_spawn_idx + 1) % max(1, delivery_spawns.size())
 		_spawn_delivery_cargo(next_idx)
 		AudioManager.play_sfx("cargo_respawn", -2.5, 0.04)
-		hud.show_toast("ВАНТАЖ ЗНИЩЕНО! ДРУГИЙ ШАНС — НОВА ТОЧКА СПАВНУ!", Color(1.0, 0.78, 0.25, 1.0))
+		hud.show_toast(Loc.t("toast_cargo_respawn"), Color(1.0, 0.78, 0.25, 1.0))
 	else:
 		level_finished = true
 		player.set_physics_process(false)
 		AudioManager.play_sfx("gameover_sting", -2.0, 0.0)
 		var lost_coins: int = GameState.run_coins
 		GameState.discard_run_coins()
-		hud.show_game_over(killed_enemies, total_enemies, lost_coins, "ВАНТАЖ ЗНИЩЕНО ДВІЧІ — МІСІЮ ПРОВАЛЕНО")
+		hud.show_game_over(killed_enemies, total_enemies, lost_coins, Loc.t("gameover_delivery"))
 
 
 func _on_boss_health_changed(current_hp: float, max_hp_val: float, b_name: String) -> void:
@@ -430,7 +446,8 @@ func _on_enemy_died(enemy: Node2D) -> void:
 		_win_level()
 	elif not level_finished and objective_type == ObjectiveType.BOSS_FIGHT and enemy.has_signal("boss_health_changed"):
 		hud.hide_boss_bar()
-		_win_level(boss_victory_text)
+		var win_key: String = "win_boss2" if level_index >= 11 else "win_boss1"
+		_win_level(Loc.t(win_key))
 
 
 func _spawn_coins(pos: Vector2, total_value: int) -> void:
@@ -463,7 +480,7 @@ func _on_exit_reached() -> void:
 			active_cargo = null
 			_win_level()
 		else:
-			hud.show_toast("СПОЧАТКУ ПІДБЕРИ КОНТЕЙНЕР ІЗ ЛІКАМИ!", Color(0.95, 0.45, 0.45, 1.0))
+			hud.show_toast(Loc.t("toast_need_cargo"), Color(0.95, 0.45, 0.45, 1.0))
 			if exit_zone != null and exit_zone.has_method("reset_trigger"):
 				exit_zone.reset_trigger()
 
@@ -500,14 +517,15 @@ func _on_player_died() -> void:
 	hud.show_game_over(killed_enemies, total_enemies, lost_coins)
 
 
-func _win_level(custom_title: String = "СЕКТОР ПРОЙДЕНО") -> void:
+func _win_level(custom_title: String = "") -> void:
 	level_finished = true
 	player.set_physics_process(false)
 	AudioManager.set_jetpack_active(false)
 	AudioManager.play_sfx("victory_jingle", -2.0, 0.0)
 	var bonus: int = GameState.scale_coin_reward(completion_coin_bonus)
 	var banked_now: int = GameState.commit_run_coins(bonus)
-	hud.show_victory(killed_enemies, total_enemies, banked_now, GameState.banked_coins, GameState.has_next_level(), custom_title)
+	var title_str: String = custom_title if not custom_title.is_empty() else Loc.t("win_sector")
+	hud.show_victory(killed_enemies, total_enemies, banked_now, GameState.banked_coins, GameState.has_next_level(), title_str)
 
 
 func _on_restart_requested() -> void:

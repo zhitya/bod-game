@@ -1,5 +1,7 @@
 extends Area2D
 
+## Generic linear enemy projectile (acid spores, pistol/rifle rounds, minigun tracers).
+## Respects GameState.enemy_time_scale and spawns an impact splash burst on contact.
 @export var speed: float = 165.0
 @export var damage: int = 1
 @export var lifetime: float = 2.6

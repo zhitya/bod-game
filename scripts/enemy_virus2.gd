@@ -1,5 +1,7 @@
 extends CharacterBody2D
 
+## Biome 1 ranged pathogen (Virus 2): maintains preferred standoff distance, telegraphs, and fires acid spores.
+## Respects GameState.enemy_time_scale and difficulty HP/damage multipliers.
 signal died(enemy: Node2D)
 signal projectile_fired(projectile: Node2D)
 

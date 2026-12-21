@@ -1,5 +1,7 @@
 extends CharacterBody2D
 
+## Biome 1 flying melee pathogen (Virus 1): patrols with vertical bobbing and chases the player on sight.
+## Respects GameState.enemy_time_scale and difficulty HP/damage multipliers.
 signal died(enemy: Node2D)
 
 enum State { PATROL, CHASE, DEAD }

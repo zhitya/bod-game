@@ -1,5 +1,6 @@
 extends Sprite2D
 
+## Ambient background bird sprite that glides horizontally with sinusoidal bobbing and screen wrap.
 @export var fly_speed: float = 26.0
 @export var bob_amplitude: float = 5.0
 @export var wrap_width: float = 1700.0

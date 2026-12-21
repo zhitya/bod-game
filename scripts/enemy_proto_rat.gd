@@ -1,5 +1,7 @@
 extends CharacterBody2D
 
+## Biome 1 heavy ground bruiser (Proto Rat): patrols ledges with floor raycasts, telegraphs, and charges for 2 dmg.
+## Dies cleanly if pushed or lured into a pit KillZone; respects GameState.enemy_time_scale.
 signal died(enemy: Node2D)
 
 enum State { PATROL, TELEGRAPH, CHARGE, RECOVER, DEAD }

@@ -1,5 +1,6 @@
 extends Node2D
 
+## Ambient hanging spider that bobs vertically along a procedural silk thread line.
 @export var drop_distance: float = 34.0
 @export var cycle_speed: float = 1.4
 

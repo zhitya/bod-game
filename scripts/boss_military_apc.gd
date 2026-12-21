@@ -3,6 +3,7 @@ extends CharacterBody2D
 ## Boss 2 (Sector 20) — Infected Military Armored Vehicle (ARMORED APC).
 ## Power 1: Rotary Minigun fires 50 VERY FAST bullets (340 px/s) every 12.0 seconds (with 1.25s spin-up + smooth sweep + 2.2s overheat).
 ## Power 2: Opens rear infected troop hatch to deploy waves of Infected Soldiers (AK-47) continuously!
+## Power 3: Infrequent Parabolic Grenade Launcher lobs grenades over concrete cover (NEVER during Minigun spinup/fire).
 ## Zonal Damage: Armored Hull = 0.35x (grey sparks), Top Minigun Turret = 1.0x (1.25x during overheat/hatch open!).
 signal died(enemy: Node2D)
 signal projectile_fired(projectile: Node2D)
@@ -12,7 +13,7 @@ signal boss_warning(text: String)
 
 enum State { IDLE_DRIVE, SPINUP, MINIGUN_FIRE, OVERHEAT, SPAWN_TROOPS, REPOSITION, DEAD }
 
-@export var boss_name: String = "ARMORED APC (БІОМ 2)"
+@export var boss_name: String = "ARMORED APC (BIOME 2)"
 @export var base_max_hp: int = 270
 @export var contact_damage: int = 2
 @export var coin_reward: int = 500
@@ -21,6 +22,7 @@ enum State { IDLE_DRIVE, SPINUP, MINIGUN_FIRE, OVERHEAT, SPAWN_TROOPS, REPOSITIO
 @export var minigun_fire_step: float = 0.05
 @export var minigun_bullet_speed: float = 340.0
 @export var turret_turn_rate_rad: float = 0.60
+@export var grenade_damage: int = 2
 @export var drive_speed: float = 78.0
 @export var arena_left_x: float = 136.0
 @export var arena_right_x: float = 664.0
@@ -28,6 +30,7 @@ enum State { IDLE_DRIVE, SPINUP, MINIGUN_FIRE, OVERHEAT, SPAWN_TROOPS, REPOSITIO
 @export var festive_hat_scale: Vector2 = Vector2(2.4, 2.4)
 
 const MINIGUN_BULLET_SCENE: PackedScene = preload("res://scenes/boss2_minigun_bullet.tscn")
+const GRENADE_SCENE: PackedScene = preload("res://scenes/boss2_grenade.tscn")
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var body_collider: CollisionShape2D = $CollisionShape2D
@@ -42,8 +45,9 @@ var scaled_max_hp: float = 270.0
 var hp: float = 270.0
 var state: State = State.IDLE_DRIVE
 var facing: float = -1.0
-var minigun_cd: float = 3.2  # First barrage early so player learns the rhythm, then strictly every 12.0s!
+var minigun_cd: float = 3.2  # First barrage early so player learns the rhythm, then strictly every 12.0s
 var spawn_cd: float = 1.6
+var grenade_cd: float = 4.5  # Infrequent mortar grenades (6.5s / 5.5s / 4.5s by phase); never during minigun
 var state_timer: float = 0.0
 var minigun_shots_left: int = 0
 var minigun_step_timer: float = 0.0
@@ -59,6 +63,8 @@ var _player: Node2D = null
 func _ready() -> void:
 	scaled_max_hp = float(base_max_hp) * GameState.get_enemy_hp_mult()
 	hp = scaled_max_hp
+	boss_name = Loc.t("boss2_name")
+	Loc.language_changed.connect(_on_language_changed)
 	contact_hitbox.set_meta("contact_damage", contact_damage)
 	hull_hurtbox.set_meta("damage_multiplier", 0.35)
 	hull_hurtbox.set_meta("is_armor", true)
@@ -67,6 +73,16 @@ func _ready() -> void:
 	warn_line.visible = false
 	_sync_facing_nodes()
 	GameState.apply_sguvno_if_active(sprite, Vector2(2.8, 2.8))
+	boss_health_changed.emit(hp, scaled_max_hp, boss_name)
+
+
+func _exit_tree() -> void:
+	if Loc.language_changed.is_connected(_on_language_changed):
+		Loc.language_changed.disconnect(_on_language_changed)
+
+
+func _on_language_changed(_new_lang: String) -> void:
+	boss_name = Loc.t("boss2_name")
 	boss_health_changed.emit(hp, scaled_max_hp, boss_name)
 
 
@@ -132,9 +148,10 @@ func _physics_process(delta: float) -> void:
 	var player_alive: bool = _player != null and not _player.get("is_dead")
 	var target_pos: Vector2 = (_player.global_position + Vector2(0.0, -8.0)) if player_alive else Vector2(180.0, 290.0)
 
-	# Track strict 12-second Minigun cycle outside active minigun barrage
+	# Track strict 12-second Minigun cycle and grenade cooldown outside active minigun barrage
 	if state != State.SPINUP and state != State.MINIGUN_FIRE:
 		minigun_cd = max(0.0, minigun_cd - dt)
+		grenade_cd = max(0.0, grenade_cd - dt)
 	spawn_cd = max(0.0, spawn_cd - dt)
 
 	match state:
@@ -144,13 +161,16 @@ func _physics_process(delta: float) -> void:
 				facing = sign(target_pos.x - global_position.x)
 			if minigun_cd <= 0.0:
 				_start_minigun_spinup(target_pos)
+			elif grenade_cd <= 0.0 and player_alive and minigun_cd > 1.4:
+				# Lob parabolic grenade(s) over cover blocks — strictly skipped when minigun is imminent
+				_launch_grenade_volley(target_pos)
 			elif spawn_cd <= 0.0:
 				_start_troop_spawn()
 			elif _get_phase() >= 2 and randf() < 0.006:
 				target_x = arena_left_x if global_position.x > (arena_left_x + arena_right_x) * 0.5 else arena_right_x
 				state = State.REPOSITION
 				state_timer = 0.65
-				boss_warning.emit("⚠ БРОНЕМАШИНА МІНЯЄ ПОЗИЦІЮ!")
+				boss_warning.emit(Loc.t("boss2_warn_move"))
 		State.SPINUP:
 			velocity.x = 0.0
 			if player_alive:
@@ -226,7 +246,28 @@ func _start_minigun_spinup(target_pos: Vector2) -> void:
 	warn_line.visible = true
 	_update_warn_line()
 	AudioManager.play_sfx("boss2_minigun_spinup", -1.5, 0.03, 400, true)
-	boss_warning.emit("⚠ МІНІГАН! 50 ПАТРОНІВ — В УКРИТТЯ!")
+	boss_warning.emit(Loc.t("boss2_warn_minigun"))
+
+
+## Fire 1 parabolic grenade (Phases 1-2) or 2 offset grenades (Phase 3) from the top mortar tube.
+func _launch_grenade_volley(target_pos: Vector2) -> void:
+	var ph: int = _get_phase()
+	grenade_cd = 6.5 if ph == 1 else (5.5 if ph == 2 else 4.5)
+	var offsets: Array[float] = [0.0]
+	if ph >= 3:
+		offsets = [-28.0, 28.0]
+	var origin: Vector2 = turret_muzzle.global_position + Vector2(-8.0 * facing, -4.0)
+	for i in range(offsets.size()):
+		var g: Area2D = GRENADE_SCENE.instantiate() as Area2D
+		g.global_position = origin
+		var aim_x: float = clampf(target_pos.x + offsets[i], 48.0, 740.0)
+		var aim_pos := Vector2(aim_x, max(target_pos.y + 8.0, 298.0))
+		var dist_x: float = abs(aim_pos.x - origin.x)
+		var flight_t: float = clampf(dist_x / 250.0, 0.92, 1.15) + (0.14 * float(i))
+		g.setup_parabolic(aim_pos, flight_t, grenade_damage)
+		projectile_fired.emit(g)
+	AudioManager.play_sfx("boss2_grenade_launch", -1.8, 0.06, 80, true)
+	boss_warning.emit(Loc.t("boss2_warn_grenade"))
 
 
 func _start_troop_spawn() -> void:

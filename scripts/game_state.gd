@@ -1,8 +1,8 @@
 extends Node
 
-## Global campaign manager (Sectors 1..10 + Secret Level), 3 Difficulty modes (always NORMAL on launch),
-## anti-farm coin economy, shop upgrades (HP, Carbine, Shotgun, Shield, Jetpack, Коломойчик),
-## secret codes (Sguvno, platonluchuyfr), JSON persistence, and local bullet-time scale.
+## Global campaign manager (Sectors 1..20 + Secret Level), 3 Difficulty modes (always NORMAL on launch),
+## anti-farm coin economy, shop upgrades (HP, Carbine, Shotgun, Rail-Pulse, Shield, Jetpack, Kolomoychyk),
+## secret codes (Sguvno, platonluchuyfr, mamamimi), JSON auto-save persistence, and bullet-time scale.
 signal coins_changed(banked: int, run_collected: int)
 signal upgrades_changed
 signal difficulty_changed(new_difficulty: int)
@@ -56,7 +56,7 @@ const SHOTGUN_COST: int = 350
 const JETPACK_COST: int = 350
 const KOLOMOYCHYK_COST: int = 67
 
-# Biome 2 («Заражене місто») new weapon & unique upgrades
+# Biome 2 (Infected City) new weapon and unique upgrades
 const RAIL_RIFLE_COSTS: Array[int] = [550, 700, 950]
 const SLOWMO_UPGRADE_COSTS: Array[int] = [450, 750]
 const DASH_UPGRADE_COSTS: Array[int] = [400, 700]
@@ -99,11 +99,12 @@ var kolomoychyk_unlocked: bool = false
 var kolomoychyk_bought: bool = false
 var mama_companion_active: bool = false
 
-## Persistent Audio Volume settings (0.0..1.0)
+## Persistent Audio Volume settings (0.0..1.0) & UI language ("en" default, "de", "uk")
 var vol_master: float = 0.85
 var vol_music: float = 0.65
 var vol_sfx: float = 0.85
 var vol_ambience: float = 0.60
+var language: String = "en"
 
 
 func _ready() -> void:
@@ -175,19 +176,19 @@ func get_hero_summary_text() -> String:
 	if rail_rifle_tier > 0:
 		parts.append("Rail Mk.%d" % rail_rifle_tier)
 	if kolomoychyk_bought:
-		parts.append("Новорічне РПГ")
+		parts.append(Loc.t("tag_xmas_rpg"))
 	if shield_level > 0:
-		parts.append("Щит Lv.%d" % shield_level)
+		parts.append(Loc.tf("tag_shield", [shield_level]))
 	if jetpack_unlocked:
-		parts.append("Джетпак Mk.II" if jetpack_mk2_unlocked else "Джетпак")
+		parts.append(Loc.t("tag_jetpack_mk2" if jetpack_mk2_unlocked else "tag_jetpack"))
 	if slowmo_level > 0:
-		parts.append("Bullet-Time Lv.%d" % slowmo_level)
+		parts.append(Loc.tf("tag_slowmo", [slowmo_level]))
 	if dash_level > 0:
-		parts.append("Ривок Lv.%d" % dash_level)
+		parts.append(Loc.tf("tag_dash", [dash_level]))
 	if magnet_level > 0:
-		parts.append("Магніт Lv.%d" % magnet_level)
+		parts.append(Loc.tf("tag_magnet", [magnet_level]))
 	if ally_companion_recruited:
-		parts.append("Напарник")
+		parts.append(Loc.t("tag_ally"))
 	return " | ".join(parts)
 
 
@@ -233,17 +234,17 @@ func redeem_code(raw_code: String) -> String:
 		"sguvno":
 			sguvno_mode = not sguvno_mode
 			save_progress()
-			return "Код Sguvno: УВІМКНЕНО!" if sguvno_mode else "Код Sguvno: ВИМКНЕНО"
+			return Loc.t("code_sguvno_on" if sguvno_mode else "code_sguvno_off")
 		"platonluchuyfr":
 			platon_code_active = true
 			save_progress()
-			return "Секрет активовано! Перевір 1-шу яму на Секторі 9..."
+			return Loc.t("code_platon")
 		"mamamimi":
 			mama_companion_active = not mama_companion_active
 			save_progress()
-			return "Код mamamimi: МАМА В КОМАНДІ! (Тапок раз на 10с)" if mama_companion_active else "Код mamamimi: ВИМКНЕНО"
+			return Loc.t("code_mama_on" if mama_companion_active else "code_mama_off")
 		_:
-			return "Невідомий код: '%s'" % raw_code
+			return Loc.tf("code_unknown", [raw_code])
 
 
 func try_spend_total_coins(cost: int) -> bool:
@@ -281,9 +282,9 @@ func set_difficulty(diff: Difficulty) -> void:
 
 func get_difficulty_name() -> String:
 	match difficulty:
-		Difficulty.HARD: return "Складна"
-		Difficulty.VETERAN: return "Ветеран"
-		_: return "Нормальна"
+		Difficulty.HARD: return Loc.t("diff_hard")
+		Difficulty.VETERAN: return Loc.t("diff_veteran")
+		_: return Loc.t("diff_normal")
 
 
 func get_enemy_hp_mult() -> float:
@@ -344,7 +345,7 @@ func commit_run_coins(level_bonus: int = 0) -> int:
 		completed_levels.sort()
 	if current_level_index >= highest_unlocked_level and current_level_index < LEVEL_SCENES.size():
 		highest_unlocked_level = current_level_index + 1
-	# Unlock Коломойчик in Shop once player helped the friend and completed the level!
+	# Unlock Kolomoychyk in Shop once the player helped the friend and completed the level
 	if secret_friend_helped and not kolomoychyk_unlocked:
 		kolomoychyk_unlocked = true
 	save_progress()
@@ -632,6 +633,7 @@ func save_progress() -> void:
 		"vol_music": vol_music,
 		"vol_sfx": vol_sfx,
 		"vol_ambience": vol_ambience,
+		"language": language,
 		"hero_stats": get_hero_stats_dict(),
 	}
 	var json_str: String = JSON.stringify(data, "\t")
@@ -745,6 +747,11 @@ func load_progress() -> void:
 	vol_music = clampf(float(d.get("vol_music", 0.65)), 0.0, 1.0)
 	vol_sfx = clampf(float(d.get("vol_sfx", 0.85)), 0.0, 1.0)
 	vol_ambience = clampf(float(d.get("vol_ambience", 0.60)), 0.0, 1.0)
+	var loaded_lang: String = str(d.get("language", "en")).to_lower()
+	language = loaded_lang if loaded_lang in ["en", "de", "uk"] else "en"
+	var loc_node: Node = get_node_or_null("/root/Loc")
+	if loc_node != null:
+		loc_node.set("current_language", language)
 
 
 func reset_progress() -> void:
