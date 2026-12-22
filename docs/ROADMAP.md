@@ -1,6 +1,6 @@
 # Roadmap & Decision Log
 
-> **Статус документа:** Living Document (синхронізовано з `v1.6.1`)  
+> **Статус документа:** Living Document (синхронізовано з `v1.6.2`)  
 > **Проєкт:** `B.O.D. (Bads Own Dimension)`
 
 ---
