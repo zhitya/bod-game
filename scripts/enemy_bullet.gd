@@ -24,13 +24,16 @@ func _ready() -> void:
 	rotation = direction.angle()
 	body_entered.connect(_on_body_entered)
 	area_entered.connect(_on_area_entered)
-	get_tree().create_timer(lifetime).timeout.connect(queue_free)
 
 
 func _physics_process(delta: float) -> void:
 	var dt: float = delta * GameState.enemy_time_scale
 	position += direction * speed * dt
 	_anim_timer += dt
+	lifetime -= dt
+	if lifetime <= 0.0:
+		queue_free()
+		return
 	if _anim_timer >= 0.09:
 		_anim_timer = 0.0
 		sprite.frame = 1 if sprite.frame == 0 else 0

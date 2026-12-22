@@ -11,7 +11,7 @@ signal boss_warning(text: String)
 enum State { MARCH, AXE_WAVE, LEAP_SLAM, SKULL_VOLLEY, STAGGER, DEAD }
 
 @export var boss_name: String = "BONE WARDEN"
-@export var fixed_max_hp: int = 360
+@export var fixed_max_hp: int = 430
 @export var contact_damage: int = 2
 @export var coin_reward: int = 250
 @export var gravity: float = 720.0
@@ -161,7 +161,8 @@ func _fire_axe_cleave() -> void:
 
 
 func _fire_skulls() -> void:
-	var aim: Vector2 = ((_player.global_position + Vector2(0.0, -8.0)) - (global_position + Vector2(0.0, -40.0))).normalized() if _player != null else Vector2(facing, 0.0)
+	var origin: Vector2 = global_position + Vector2(0.0, -40.0)
+	var aim: Vector2 = (BossAim.lead_point(origin, _player, 185.0) - origin).normalized() if _player != null else Vector2(facing, 0.0)
 	for ang in [-0.32, 0.0, 0.32]:
 		var b := ORB_SCENE.instantiate()
 		b.global_position = global_position + Vector2(facing * 18.0, -40.0)

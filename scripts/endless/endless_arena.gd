@@ -4,7 +4,8 @@ extends Node2D
 ## Features:
 ## - Dynamic per-biome TileSet, background, platforms, ladders, props, enemies, and BGM.
 ## - Fast escalating waves with edge spawn telegraphs and max 8 active enemies (Web-friendly).
-## - Every 5 waves: TOP-OF-SCREEN 3-card Rarity Upgrade Draft (Normal 35%, Rare 15%, Epic 7%, Legendary 1%, Mythic 0.5%).
+## - Fresh runs start on UV Carbine Mk.I. Endless coins buy small upgrades; every 10 waves grants a big draft.
+## - Ten-wave echelons use at most 3 neighboring monster types, then rotate. After the roster repeats, HP and damage scale with hero growth.
 ## - Every 20 waves (20, 40, 60...): Biome-Specific Boss Fight with Boss HP Bar & scaling rewards.
 ## - On Defeat: Persistent Records screen showing overall & 5-biome records saved in GameState.
 
@@ -53,6 +54,9 @@ var _draft_active: bool = false
 var _draft_grace: float = 0.0
 var _draft_choices: Array[Dictionary] = []
 var _pause_active: bool = false
+var _shop_active: bool = false
+var _shop_panel: PanelContainer = null
+var _start_hero_power: float = 1.0
 
 var _player: CharacterBody2D = null
 var _world: Node2D = null
@@ -289,6 +293,7 @@ func _spawn_player() -> void:
 	_player.weapon_ammo_changed.connect(_on_player_weapon_ammo)
 	_player.shot_fired.connect(func(b: Node2D) -> void: _projectiles_container.add_child(b))
 	_player.died.connect(_on_player_died)
+	_start_hero_power = _hero_power()
 
 
 func _build_hud() -> void:
@@ -477,7 +482,7 @@ func _play_biome_music(is_boss: bool) -> void:
 
 func _process(delta: float) -> void:
 	if _reticle != null:
-		_reticle.visible = not run_ended and not _draft_active and not _pause_active
+		_reticle.visible = not run_ended and not _draft_active and not _pause_active and not _shop_active
 		if _reticle.visible:
 			_reticle.position = get_viewport().get_mouse_position()
 
@@ -486,7 +491,7 @@ func _process(delta: float) -> void:
 			_draft_grace = max(0.0, _draft_grace - delta)
 		return
 
-	if run_ended or _pause_active:
+	if _shop_active or run_ended or _pause_active:
 		return
 
 	if _between_waves:
@@ -508,6 +513,11 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
+		if _shop_active:
+			if event.physical_keycode in [KEY_B, KEY_ESCAPE, KEY_SPACE, KEY_ENTER]:
+				_close_endless_shop()
+				get_viewport().set_input_as_handled()
+			return
 		if _draft_active and _draft_grace <= 0.0:
 			if event.physical_keycode == KEY_1:
 				_pick_draft_upgrade(0)
@@ -550,10 +560,7 @@ func _start_next_wave() -> void:
 		_play_biome_music(false)
 		var count: int = clampi(4 + int(float(current_wave) * 0.85), 4, 24)
 		wave_total = count
-		var pool: Array = []
-		pool.append_array(cfg["enemies_early"])
-		if current_wave >= 4:
-			pool.append_array(cfg["enemies_mid"])
+		var pool: Array = _echelon_pool(cfg)
 		for _i in range(count):
 			wave_enemies_to_spawn.append(str(pool[randi() % pool.size()]))
 		_spawn_timer = 0.15
@@ -566,12 +573,12 @@ func _spawn_wave_enemy(scene_path: String) -> void:
 	if ps == null:
 		return
 	var e := ps.instantiate() as Node2D
-	var spots: Array[Vector2] = [Vector2(72.0, 316.0), Vector2(728.0, 316.0), Vector2(120.0, 210.0), Vector2(680.0, 210.0)]
-	e.position = spots[randi() % spots.size()]
-	# Gentle per-wave HP scaling (+12% per 5 waves)
-	var hp_scale: float = 1.0 + float(current_wave - 1) * 0.035
+	e.position = _pick_spawn_point()
+	var hp_scale: float = _wave_power_scale()
 	if "max_hp" in e:
 		e.set("max_hp", float(e.get("max_hp")) * hp_scale)
+	if "contact_damage" in e:
+		e.set("contact_damage", max(1, int(round(float(e.get("contact_damage")) * _wave_damage_scale()))))
 	_enemies_container.add_child(e)
 	active_enemies += 1
 	if e.has_signal("died"):
@@ -671,12 +678,11 @@ func _on_wave_cleared() -> void:
 		mk.position = Vector2(400.0, 304.0)
 		_pickups_container.call_deferred("add_child", mk)
 
-	# Every 5 waves (5, 10, 15, 20, 25...): open TOP-OF-SCREEN 3-Card Rarity Upgrade Draft!
-	if current_wave % 5 == 0:
+	# Every 10 waves: big rarity upgrade. Other clears open the Endless coin shop.
+	if current_wave % 10 == 0:
 		_open_upgrade_draft()
 		return
-
-	_schedule_next_wave()
+	_open_endless_shop()
 
 
 func _schedule_next_wave() -> void:
@@ -962,7 +968,7 @@ func _update_wave_hud() -> void:
 
 
 func _update_coins_hud() -> void:
-	_coin_label.text = Loc.tf("hud_coins", [GameState.banked_coins, GameState.run_coins])
+	_coin_label.text = Loc.tf("endless_coins", [GameState.endless_banked_coins, GameState.endless_run_coins])
 
 
 func _on_player_hp(cur: int, mx: int) -> void:
@@ -993,3 +999,157 @@ func _on_player_weapon_ammo(wname: String, ammo: int, mag: int, reloading: bool,
 		_weapon_label.text = Loc.tf("hud_weapon_reload", [wname, left])
 	else:
 		_weapon_label.text = Loc.tf("hud_weapon_ammo", [wname, ammo, mag])
+
+
+func _roster(cfg: Dictionary) -> Array:
+	var roster: Array = []
+	for path in cfg.get("enemies_early", []):
+		if not (path in roster):
+			roster.append(path)
+	for path in cfg.get("enemies_mid", []):
+		if not (path in roster):
+			roster.append(path)
+	return roster
+
+
+func _echelon_pool(cfg: Dictionary) -> Array:
+	var roster: Array = _roster(cfg)
+	if roster.is_empty():
+		return ["res://scenes/enemy_virus.tscn"]
+	var echelon: int = int((current_wave - 1) / 10)
+	var start: int = (echelon * 3) % roster.size()
+	var pool: Array = []
+	var take: int = mini(3, roster.size())
+	for i in range(take):
+		pool.append(roster[(start + i) % roster.size()])
+	return pool
+
+
+func _roster_repeat_active() -> bool:
+	var cfg: Dictionary = _biome_config()
+	var roster_n: int = max(1, _roster(cfg).size())
+	var echelons_to_cover: int = int(ceil(float(roster_n) / 3.0))
+	var echelon: int = int((current_wave - 1) / 10)
+	return echelon >= echelons_to_cover
+
+
+func _hero_power() -> float:
+	if _player == null or not is_instance_valid(_player):
+		return 1.0
+	return (float(_player.max_hp) / 5.0) * maxf(1.0, float(_player.run_damage_mult))
+
+
+func _biome_budget() -> float:
+	# Keep biome identity, but pull heavier opening rosters toward the same wave budget.
+	match biome_id:
+		"factory":
+			return 0.84
+		"lab":
+			return 0.92
+		"hell":
+			return 0.95
+		"dungeon":
+			return 0.98
+		_:
+			return 1.0
+
+
+func _wave_power_scale() -> float:
+	var scale: float = (1.0 + float(current_wave - 1) * 0.035) * _biome_budget()
+	if _roster_repeat_active():
+		scale *= maxf(1.0, _hero_power() / maxf(0.01, _start_hero_power))
+	return scale
+
+
+func _wave_damage_scale() -> float:
+	if not _roster_repeat_active():
+		return 1.0
+	return maxf(1.0, _hero_power() / maxf(0.01, _start_hero_power))
+
+
+func _pick_spawn_point() -> Vector2:
+	var spots: Array[Vector2] = [Vector2(72.0, 316.0), Vector2(728.0, 316.0), Vector2(120.0, 210.0), Vector2(680.0, 210.0)]
+	var hero: Vector2 = _player.global_position if _player != null else Vector2(400.0, 312.0)
+	var valid: Array[Vector2] = []
+	var farthest: Vector2 = spots[0]
+	var far_d: float = -1.0
+	for spot in spots:
+		var dist: float = spot.distance_to(hero)
+		if dist > far_d:
+			far_d = dist
+			farthest = spot
+		if dist >= 50.0:
+			valid.append(spot)
+	if valid.is_empty():
+		return farthest
+	return valid[randi() % valid.size()]
+
+
+func _open_endless_shop() -> void:
+	_shop_active = true
+	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if _shop_panel != null and is_instance_valid(_shop_panel):
+		_shop_panel.queue_free()
+	_shop_panel = PanelContainer.new()
+	_shop_panel.process_mode = Node.PROCESS_MODE_ALWAYS
+	_shop_panel.set_anchors_preset(Control.PRESET_CENTER)
+	_shop_panel.offset_left = -150.0
+	_shop_panel.offset_top = -70.0
+	_shop_panel.offset_right = 150.0
+	_shop_panel.offset_bottom = 70.0
+	var vb := VBoxContainer.new()
+	var title := Label.new()
+	title.text = Loc.t("endless_shop_title")
+	title.add_theme_font_size_override("font_size", 8)
+	vb.add_child(title)
+	_add_shop_btn(vb, Loc.t("endless_shop_heal"), 25, func() -> void:
+		if _player != null:
+			_player.heal(1)
+	)
+	_add_shop_btn(vb, Loc.t("endless_shop_hp"), 80, func() -> void:
+		if _player != null:
+			_player.add_run_max_hp(1, true)
+	)
+	_add_shop_btn(vb, Loc.t("endless_shop_dmg"), 60, func() -> void:
+		if _player != null:
+			_player.run_damage_mult += 0.12
+	)
+	_add_shop_btn(vb, Loc.t("endless_shop_rate"), 55, func() -> void:
+		if _player != null:
+			_player.run_fire_rate_mult += 0.10
+	)
+	var skip := Button.new()
+	skip.text = Loc.t("intro_next")
+	skip.add_theme_font_size_override("font_size", 8)
+	skip.pressed.connect(_close_endless_shop)
+	vb.add_child(skip)
+	_shop_panel.add_child(vb)
+	_hud.add_child(_shop_panel)
+
+
+func _add_shop_btn(parent: VBoxContainer, label: String, cost: int, apply: Callable) -> void:
+	var btn := Button.new()
+	btn.text = label
+	btn.add_theme_font_size_override("font_size", 8)
+	btn.disabled = GameState.endless_run_coins < cost
+	btn.pressed.connect(func() -> void:
+		if GameState.spend_endless_coins(cost):
+			apply.call()
+			AudioManager.play_sfx("shop_buy", -3.0, 0.04)
+			_update_wave_hud()
+			btn.disabled = GameState.endless_run_coins < cost
+	)
+	parent.add_child(btn)
+
+
+func _close_endless_shop() -> void:
+	if not _shop_active:
+		return
+	_shop_active = false
+	if _shop_panel != null and is_instance_valid(_shop_panel):
+		_shop_panel.queue_free()
+		_shop_panel = null
+	get_tree().paused = false
+	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+	_schedule_next_wave()

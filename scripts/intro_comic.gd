@@ -39,6 +39,7 @@ var _full_caption: String = ""
 var _shown_chars: float = 0.0
 var _text_done: bool = false
 var _fade_tween: Tween = null
+var _transitioning: bool = false
 
 
 func _ready() -> void:
@@ -83,6 +84,8 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _transitioning:
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode == KEY_ESCAPE:
 			_finish_intro()
@@ -139,12 +142,16 @@ func _refresh_panel_texts(instant: bool) -> void:
 
 
 func _on_prev_pressed() -> void:
+	if _transitioning:
+		return
 	if current_panel > 0:
 		AudioManager.play_sfx("ui_click", -6.0)
 		_show_panel(current_panel - 1)
 
 
 func _on_next_pressed() -> void:
+	if _transitioning:
+		return
 	if not _text_done:
 		caption_label.visible_characters = -1
 		_text_done = true
@@ -156,10 +163,19 @@ func _on_next_pressed() -> void:
 
 
 func _finish_intro() -> void:
+	if _transitioning:
+		return
+	_transitioning = true
+	if _fade_tween != null and _fade_tween.is_valid():
+		_fade_tween.kill()
 	AudioManager.play_sfx("ui_click", -4.0)
 	GameState.intro_seen = true
-	if GameState.has_save_data():
-		GameState.save_progress()
+	# Fresh campaigns have no save yet; still persist intro_seen so the comic does not replay.
+	GameState.save_progress()
+	call_deferred("_leave_intro")
+
+
+func _leave_intro() -> void:
 	if GameState.intro_return_to_menu:
 		GameState.intro_return_to_menu = false
 		GameState.go_to_main_menu()

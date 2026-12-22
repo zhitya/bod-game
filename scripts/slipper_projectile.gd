@@ -27,6 +27,8 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if GameState.time_stop_active:
+		return
 	if target_enemy != null and is_instance_valid(target_enemy):
 		var desired: Vector2 = (target_enemy.global_position - global_position).normalized()
 		if desired.length_squared() > 0.01:

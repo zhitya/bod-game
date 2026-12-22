@@ -53,6 +53,8 @@ var _pause_mus_lbl: Label = null
 var _pause_sfx_lbl: Label = null
 var _slowmo_text: String = ""
 var _dash_text: String = ""
+var _stop_text: String = ""
+var _regen_text: String = ""
 
 # Cached values so live language switching inside Pause Menu refreshes HUD labels immediately
 var _cached_banked: int = 0
@@ -390,6 +392,31 @@ func update_bullet_time(active: bool, ratio: float, lvl: int) -> void:
 	_refresh_ability_label()
 
 
+func update_time_stop(active: bool, ratio: float, unlocked: bool) -> void:
+	if _slowmo_vignette != null and active:
+		_slowmo_vignette.visible = true
+		_slowmo_vignette.color = Color(0.72, 0.78, 0.95, 0.22)
+	elif _slowmo_vignette != null and not active:
+		_slowmo_vignette.color = Color(0.16, 0.56, 0.95, 0.16)
+	if not unlocked:
+		_stop_text = ""
+	elif active:
+		_stop_text = Loc.tf("hud_stop_active", [int(ratio * 100.0)])
+	elif ratio >= 0.99:
+		_stop_text = Loc.t("hud_stop_ready")
+	else:
+		_stop_text = Loc.tf("hud_stop_active", [int(ratio * 100.0)])
+	_refresh_ability_label()
+
+
+func update_regen(ratio: float) -> void:
+	if ratio <= 0.01:
+		_regen_text = ""
+	else:
+		_regen_text = Loc.tf("hud_regen", [int(ratio * 100.0)])
+	_refresh_ability_label()
+
+
 func update_dash(ready: bool, ratio: float, lvl: int) -> void:
 	if lvl <= 0:
 		_dash_text = ""
@@ -406,8 +433,12 @@ func _refresh_ability_label() -> void:
 	var parts: Array[String] = []
 	if not _slowmo_text.is_empty():
 		parts.append(_slowmo_text)
+	if not _stop_text.is_empty():
+		parts.append(_stop_text)
 	if not _dash_text.is_empty():
 		parts.append(_dash_text)
+	if not _regen_text.is_empty():
+		parts.append(_regen_text)
 	_ability_label.visible = not parts.is_empty()
 	_ability_label.text = " | ".join(parts)
 

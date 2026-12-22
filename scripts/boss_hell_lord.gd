@@ -14,7 +14,7 @@ signal boss_warning(text: String)
 enum State { MARCH, TELEGRAPH_CLEAVE, HOVER_RAIN, TELEGRAPH_GEYSER, RECOVER, DEAD }
 
 @export var boss_name: String = "HELL LORD"
-@export var fixed_max_hp: int = 420
+@export var fixed_max_hp: int = 500
 @export var contact_damage: int = 2
 @export var coin_reward: int = 600
 @export var march_speed: float = 68.0
@@ -260,7 +260,8 @@ func _spawn_lava_geysers(player_pos: Vector2) -> void:
 func _fire_sulfur_fan(player_pos: Vector2, count: int, spread_deg: float, speed_val: float) -> void:
 	AudioManager.play_sfx("demon_fireball", -2.5, 0.07, 60, true)
 	var origin: Vector2 = global_position + Vector2(22.0 * facing, -48.0)
-	var base_dir: Vector2 = (player_pos - origin).normalized()
+	var lead_pos: Vector2 = BossAim.lead_point(origin, _player, speed_val)
+	var base_dir: Vector2 = (lead_pos - origin).normalized()
 	for i in range(count):
 		var t: float = float(i) / float(max(1, count - 1)) - 0.5
 		var orb: Area2D = FIRE_ORB_SCENE.instantiate() as Area2D
