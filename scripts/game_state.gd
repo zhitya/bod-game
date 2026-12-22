@@ -26,6 +26,7 @@ const SAVE_BACKUP_PATH: String = "user://save_bod.json.bak"
 const SAVE_TEMP_PATH: String = "user://save_bod.json.tmp"
 const MAIN_MENU_SCENE_PATH: String = "res://scenes/main_menu.tscn"
 const INTRO_COMIC_SCENE_PATH: String = "res://scenes/intro_comic.tscn"
+const BIOME2_COMIC_SCENE_PATH: String = "res://scenes/biome2_comic.tscn"
 const ENDLESS_MENU_SCENE_PATH: String = "res://scenes/endless_menu.tscn"
 const ENDLESS_ARENA_SCENE_PATH: String = "res://scenes/endless_arena.tscn"
 const SHOP_SCENE_PATH: String = "res://scenes/shop_screen.tscn"
@@ -80,10 +81,22 @@ const SLOWMO_UPGRADE_COSTS: Array[int] = [450, 750]
 const DASH_UPGRADE_COSTS: Array[int] = [400, 700]
 const JETPACK_MK2_COST: int = 600
 const MAGNET_UPGRADE_COSTS: Array[int] = [350, 650]
+const TIME_STOP_COST: int = 500
+const TIME_STOP_DURATION: float = 3.0
+const TIME_STOP_COOLDOWN: float = 14.0
 
 var banked_coins: int = 0
 var run_coins: int = 0
 var enemy_time_scale: float = 1.0
+## Full combat freeze from the shop Time-Stop. Hero movement stays real-time.
+var time_stop_active: bool = false
+var time_stop_unlocked: bool = false
+## Snapshot at campaign run start so replay 10% still applies after commit marks the sector complete.
+var campaign_run_is_replay: bool = false
+## Separate Endless wallet. Campaign banked_coins are never paid by Endless deaths.
+var endless_banked_coins: int = 0
+var endless_run_coins: int = 0
+var biome2_comic_seen: bool = false
 
 ## Always defaults to NORMAL automatically at game launch!
 var difficulty: Difficulty = Difficulty.NORMAL
@@ -226,6 +239,7 @@ func get_hero_stats_dict() -> Dictionary:
 		"jetpack_max_fuel_sec": 10.0 if (jetpack_unlocked and jetpack_mk2_unlocked) else (6.5 if jetpack_unlocked else 0.0),
 		"slowmo_level": slowmo_level,
 		"slowmo_duration_sec": get_slowmo_duration(),
+		"time_stop_unlocked": time_stop_unlocked,
 		"dash_level": dash_level,
 		"dash_cooldown_sec": get_dash_cooldown(),
 		"magnet_level": magnet_level,
@@ -256,6 +270,8 @@ func get_hero_summary_text() -> String:
 		parts.append(Loc.t("tag_jetpack_mk2" if jetpack_mk2_unlocked else "tag_jetpack"))
 	if slowmo_level > 0:
 		parts.append(Loc.tf("tag_slowmo", [slowmo_level]))
+	if time_stop_unlocked:
+		parts.append(Loc.t("tag_timestop"))
 	if dash_level > 0:
 		parts.append(Loc.tf("tag_dash", [dash_level]))
 	if magnet_level > 0:
@@ -380,7 +396,12 @@ func get_player_shot_damage_mult() -> float:
 
 
 func get_coin_mult() -> float:
-	return 0.5 if difficulty == Difficulty.VETERAN else 1.0
+	# Normal and Hard now pay half; Veteran stays at its existing 0.5 rate.
+	return 0.5
+
+
+func is_endless_run() -> bool:
+	return current_secret_stage.begins_with("endless_")
 
 
 func scale_damage_to_player(base_damage: int) -> int:
@@ -399,7 +420,10 @@ func scale_damage_to_player(base_damage: int) -> int:
 func scale_coin_reward(base_coins: int) -> int:
 	if base_coins <= 0:
 		return 0
-	return max(1, int(round(float(base_coins) * get_coin_mult() * get_magnet_coin_mult())))
+	var mult: float = get_coin_mult() * get_magnet_coin_mult()
+	if campaign_run_is_replay and current_secret_stage.is_empty():
+		mult *= 0.10
+	return max(1, int(round(float(base_coins) * mult)))
 
 
 func start_level_run(level_idx: int = -1) -> void:
@@ -407,14 +431,35 @@ func start_level_run(level_idx: int = -1) -> void:
 		current_level_index = level_idx
 	run_coins = 0
 	enemy_time_scale = 1.0
-	coins_changed.emit(banked_coins, run_coins)
+	time_stop_active = false
+	if is_endless_run():
+		endless_run_coins = 0
+		campaign_run_is_replay = false
+		coins_changed.emit(endless_banked_coins, endless_run_coins)
+	else:
+		campaign_run_is_replay = level_idx >= 1 and is_level_completed(level_idx) and current_secret_stage.is_empty()
+		coins_changed.emit(banked_coins, run_coins)
 
 
 func add_run_coins(amount: int) -> void:
 	if amount <= 0:
 		return
+	if is_endless_run():
+		endless_run_coins += amount
+		coins_changed.emit(endless_banked_coins, endless_run_coins)
+		return
 	run_coins += amount
 	coins_changed.emit(banked_coins, run_coins)
+
+
+func spend_endless_coins(amount: int) -> bool:
+	if amount <= 0:
+		return true
+	if endless_run_coins < amount:
+		return false
+	endless_run_coins -= amount
+	coins_changed.emit(endless_banked_coins, endless_run_coins)
+	return true
 
 
 func commit_run_coins(level_bonus: int = 0) -> int:
@@ -565,6 +610,15 @@ func get_slowmo_cooldown() -> float:
 	return 14.0 if slowmo_level == 1 else 10.0
 
 
+func buy_time_stop() -> bool:
+	if time_stop_unlocked or not spend_coins(TIME_STOP_COST):
+		return false
+	time_stop_unlocked = true
+	save_progress()
+	upgrades_changed.emit()
+	return true
+
+
 func get_next_dash_cost() -> int:
 	return -1 if dash_level >= DASH_UPGRADE_COSTS.size() else DASH_UPGRADE_COSTS[dash_level]
 
@@ -680,6 +734,12 @@ func go_to_level(level_idx: int) -> void:
 	get_tree().paused = false
 	current_secret_stage = ""
 	current_level_index = clampi(level_idx, 1, LEVEL_SCENES.size())
+	time_stop_active = false
+	enemy_time_scale = 1.0
+	# First entry into Biome 2 plays the goodbye / city-horizon comic once.
+	if current_level_index == 11 and not biome2_comic_seen:
+		get_tree().change_scene_to_file(BIOME2_COMIC_SCENE_PATH)
+		return
 	get_tree().change_scene_to_file(get_level_path(current_level_index))
 
 
@@ -818,11 +878,13 @@ func record_endless_run(biome_id: String, wave_reached: int, kills: int, bosses_
 		endless_best_biome_overall = biome_id
 	endless_total_kills += kills
 	endless_total_bosses += bosses_slain
-	var banked_now: int = int(floor(float(run_coins) * 0.5)) + max(0, bonus_coins)
-	banked_coins += banked_now
+	# Endless deaths bank leftover run coins into the Endless wallet only.
+	var banked_now: int = endless_run_coins + max(0, bonus_coins)
+	endless_banked_coins += banked_now
+	endless_run_coins = 0
 	run_coins = 0
 	save_progress()
-	coins_changed.emit(banked_coins, run_coins)
+	coins_changed.emit(endless_banked_coins, endless_run_coins)
 	return {"is_new_overall": is_new_overall, "is_new_biome": is_new_biome, "banked_now": banked_now}
 
 
@@ -849,6 +911,7 @@ func save_progress() -> void:
 		"jetpack_unlocked": jetpack_unlocked,
 		"equipped_weapon_index": equipped_weapon_index,
 		"slowmo_level": slowmo_level,
+		"time_stop_unlocked": time_stop_unlocked,
 		"rail_rifle_tier": rail_rifle_tier,
 		"dash_level": dash_level,
 		"jetpack_mk2_unlocked": jetpack_mk2_unlocked,
@@ -873,6 +936,8 @@ func save_progress() -> void:
 		"vol_ambience": vol_ambience,
 		"language": language,
 		"intro_seen": intro_seen,
+		"biome2_comic_seen": biome2_comic_seen,
+		"endless_banked_coins": endless_banked_coins,
 		"endless_best_wave_overall": endless_best_wave_overall,
 		"endless_best_biome_overall": endless_best_biome_overall,
 		"endless_total_kills": endless_total_kills,
@@ -976,6 +1041,7 @@ func load_progress() -> void:
 	jetpack_unlocked = bool(d.get("jetpack_unlocked", false))
 	equipped_weapon_index = max(0, int(d.get("equipped_weapon_index", 0)))
 	slowmo_level = clampi(int(d.get("slowmo_level", 0)), 0, SLOWMO_UPGRADE_COSTS.size())
+	time_stop_unlocked = bool(d.get("time_stop_unlocked", false))
 	rail_rifle_tier = clampi(int(d.get("rail_rifle_tier", 0)), 0, RAIL_RIFLE_COSTS.size())
 	dash_level = clampi(int(d.get("dash_level", 0)), 0, DASH_UPGRADE_COSTS.size())
 	jetpack_mk2_unlocked = bool(d.get("jetpack_mk2_unlocked", false))
@@ -1033,6 +1099,8 @@ func load_progress() -> void:
 	var loaded_lang: String = str(d.get("language", "en")).to_lower()
 	language = loaded_lang if loaded_lang in ["en", "de", "uk"] else "en"
 	intro_seen = bool(d.get("intro_seen", false))
+	biome2_comic_seen = bool(d.get("biome2_comic_seen", false))
+	endless_banked_coins = max(0, int(d.get("endless_banked_coins", 0)))
 	var loc_node: Node = get_node_or_null("/root/Loc")
 	if loc_node != null:
 		loc_node.set("current_language", language)
@@ -1054,6 +1122,7 @@ func reset_progress() -> void:
 	jetpack_unlocked = false
 	equipped_weapon_index = 0
 	slowmo_level = 0
+	time_stop_unlocked = false
 	rail_rifle_tier = 0
 	dash_level = 0
 	jetpack_mk2_unlocked = false
@@ -1073,6 +1142,11 @@ func reset_progress() -> void:
 	minigun_tier = 1
 	horseman_defeated = false
 	intro_seen = false
+	biome2_comic_seen = false
+	endless_banked_coins = 0
+	endless_run_coins = 0
+	time_stop_active = false
+	campaign_run_is_replay = false
 	current_secret_stage = ""
 	pending_hell_teleport = false
 	for p in [SAVE_PATH, SAVE_BACKUP_PATH, SAVE_TEMP_PATH]:

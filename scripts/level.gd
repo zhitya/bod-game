@@ -77,6 +77,8 @@ func _ready() -> void:
 	player.health_changed.connect(_on_player_health_changed)
 	player.shield_changed.connect(_on_player_shield_changed)
 	player.bullet_time_changed.connect(_on_player_bullet_time_changed)
+	player.time_stop_changed.connect(_on_player_time_stop_changed)
+	player.regen_changed.connect(_on_player_regen_changed)
 	player.dash_changed.connect(_on_player_dash_changed)
 	player.weapon_changed.connect(_on_player_weapon_changed)
 	player.weapon_ammo_changed.connect(_on_player_weapon_ammo_changed)
@@ -115,6 +117,8 @@ func _ready() -> void:
 	hud.update_health(player.current_hp, player.max_hp)
 	hud.update_shield(player.shield_ready, 1.0 if player.shield_ready else 0.0, GameState.shield_level)
 	hud.update_bullet_time(player.bullet_time_active, 1.0, GameState.slowmo_level)
+	hud.update_time_stop(false, 1.0, GameState.time_stop_unlocked)
+	hud.update_regen(0.0)
 	hud.update_dash(true, 1.0, GameState.dash_level)
 	hud.update_weapon(player.weapon.weapon_name)
 	hud.update_enemy_counter(killed_enemies, total_enemies)
@@ -510,6 +514,14 @@ func _on_player_bullet_time_changed(active: bool, ratio: float, lvl: int) -> voi
 	hud.update_bullet_time(active, ratio, lvl)
 
 
+func _on_player_time_stop_changed(active: bool, ratio: float, unlocked: bool) -> void:
+	hud.update_time_stop(active, ratio, unlocked)
+
+
+func _on_player_regen_changed(ratio: float) -> void:
+	hud.update_regen(ratio)
+
+
 func _on_player_dash_changed(ready: bool, ratio: float, lvl: int) -> void:
 	hud.update_dash(ready, ratio, lvl)
 
@@ -603,7 +615,8 @@ func _on_kill_zone_entered(body: Node2D) -> void:
 		if level_index == 9 and GameState.platon_code_active and not GameState.secret_friend_helped:
 			if player.global_position.x >= 440.0 and player.global_position.x <= 540.0:
 				level_finished = true
-				GameState.go_to_secret_level()
+				# Defer the scene change so the kill-zone physics callback can finish cleanly.
+				GameState.call_deferred("go_to_secret_level")
 				return
 		player.take_damage(pit_damage, Vector2.ZERO, false)
 		if not player.is_dead:

@@ -196,6 +196,7 @@ func _physics_process(delta: float) -> void:
 				state = State.POSITION
 
 	knockback_x = move_toward(knockback_x, 0.0, 240.0 * dt)
+	EnemyStandoff.hold_before_world(self)
 	move_and_slide()
 
 	if global_position.y > 410.0:

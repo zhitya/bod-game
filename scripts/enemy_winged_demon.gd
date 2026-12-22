@@ -140,6 +140,8 @@ func _physics_process(delta: float) -> void:
 				state = State.CHASE
 
 	knockback_x = move_toward(knockback_x, 0.0, 220.0 * dt)
+	# Hover can pass up through a one-way roof; release downward so the demon is not stuck on top.
+	FlyerOneWay.sync(self, state == State.HOVER_BURST and velocity.y > 8.0)
 	move_and_slide()
 	_update_anim(dt)
 

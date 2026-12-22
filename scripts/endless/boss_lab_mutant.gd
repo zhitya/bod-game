@@ -11,7 +11,7 @@ signal boss_warning(text: String)
 enum State { STALK, LEAP_SLAM, ACID_VOLLEY, CHARGE, STAGGER, DEAD }
 
 @export var boss_name: String = "PATIENT ZERO"
-@export var fixed_max_hp: int = 340
+@export var fixed_max_hp: int = 410
 @export var contact_damage: int = 2
 @export var coin_reward: int = 250
 @export var gravity: float = 720.0
@@ -144,7 +144,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _fire_acid_fan() -> void:
-	var base_aim: Vector2 = ((_player.global_position + Vector2(0.0, -8.0)) - (global_position + Vector2(0.0, -42.0))).normalized() if _player != null else Vector2(facing, 0.0)
+	var origin: Vector2 = global_position + Vector2(0.0, -42.0)
+	var base_aim: Vector2 = (BossAim.lead_point(origin, _player, 195.0) - origin).normalized() if _player != null else Vector2(facing, 0.0)
 	for ang in [-0.28, 0.0, 0.28]:
 		var b := ORB_SCENE.instantiate()
 		b.global_position = global_position + Vector2(facing * 20.0, -42.0)

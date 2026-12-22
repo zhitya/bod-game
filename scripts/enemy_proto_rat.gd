@@ -121,6 +121,7 @@ func _physics_process(delta: float) -> void:
 
 	knockback_x = move_toward(knockback_x, 0.0, 220.0 * dt)
 	velocity.x = (desired_vx + knockback_x) * GameState.enemy_time_scale
+	EnemyStandoff.hold_before_world(self)
 	move_and_slide()
 
 	if global_position.y > 410.0:

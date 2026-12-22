@@ -13,7 +13,7 @@ signal minion_spawn_requested(pos: Vector2)
 enum BossState { HOVER, TELEGRAPH_RANGED, TELEGRAPH_SLASH, REPOSITION, DEAD }
 
 @export var boss_name: String = "INTER VIRUS"
-@export var max_hp: int = 120
+@export var max_hp: int = 145
 @export var coin_reward: int = 300
 @export var contact_damage: int = 1
 @export var ranged_damage: int = 1
@@ -214,7 +214,8 @@ func _update_facing_zones() -> void:
 
 func _fire_ranged_volley(player_pos: Vector2, phase: int) -> void:
 	AudioManager.play_sfx("boss1_spit", -2.5, 0.07, 80, true)
-	var base_dir: Vector2 = (player_pos - global_position).normalized()
+	var lead_pos: Vector2 = BossAim.lead_point(global_position, _player, 195.0)
+	var base_dir: Vector2 = (lead_pos - global_position).normalized()
 	var count: int = 3 if phase == 1 else (5 if phase == 2 else 6)
 	var spread_deg: float = 34.0 if phase == 1 else (54.0 if phase == 2 else 68.0)
 	var b_speed: float = 175.0 if phase == 1 else (195.0 if phase == 2 else 215.0)

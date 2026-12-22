@@ -15,7 +15,7 @@ signal boss_warning(text: String)
 enum State { INTRO, STALK, TELEGRAPH_LEAP, JUMP_LEAP, TELEGRAPH_CHARGE, GALLOP_CHARGE, PUMPKIN_BARRAGE, EXHAUSTED, DEAD }
 
 @export var boss_name: String = "HEADLESS HORSEMAN"
-@export var fixed_max_hp: int = 800
+@export var fixed_max_hp: int = 960
 @export var contact_damage: int = 2
 @export var coin_reward: int = 0
 @export var gravity: float = 740.0
@@ -119,7 +119,7 @@ func _physics_process(delta: float) -> void:
 	if _player == null or not is_instance_valid(_player):
 		_player = get_tree().get_first_node_in_group("player") as Node2D
 	var player_alive: bool = _player != null and not _player.get("is_dead")
-	var player_pos: Vector2 = (_player.global_position + Vector2(0.0, -8.0)) if player_alive else Vector2(200.0, 290.0)
+	var player_pos: Vector2 = BossAim.lead_point(global_position, _player, 260.0) if player_alive else Vector2(200.0, 290.0)
 	var ph: int = get_phase()
 
 	match state:
