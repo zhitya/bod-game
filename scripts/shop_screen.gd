@@ -73,6 +73,10 @@ var _mg_box: VBoxContainer = null
 var _mg_name_lbl: Label = null
 var _mg_info_lbl: Label = null
 var _mg_btn: Button = null
+var _ts_box: VBoxContainer = null
+var _ts_name: Label = null
+var _ts_info: Label = null
+var _ts_btn: Button = null
 var _title_snow_icon: TextureRect = null
 var _saved_box: HBoxContainer = null
 var _saved_tag_lbl: Label = null
@@ -112,6 +116,7 @@ func _ready() -> void:
 	dash_btn.pressed.connect(func() -> void: _try_buy(GameState.buy_dash_upgrade()))
 	jetpack_mk2_btn.pressed.connect(func() -> void: _try_buy(GameState.buy_jetpack_mk2()))
 	magnet_btn.pressed.connect(func() -> void: _try_buy(GameState.buy_magnet_upgrade()))
+	_ensure_time_stop_card()
 
 	play_next_btn.pressed.connect(_on_play_next)
 	reset_btn.pressed.connect(_on_reset)
@@ -456,6 +461,18 @@ func _refresh_ui() -> void:
 	magnet_btn.text = Loc.t("btn_max") if m_cost < 0 else "Lv.%d (%d)" % [GameState.magnet_level + 1, m_cost]
 	magnet_btn.disabled = (m_cost < 0 or GameState.banked_coins < m_cost)
 
+	if _ts_box != null:
+		_ts_box.visible = (active_biome_tab == 2)
+		_ts_name.text = Loc.t("upg_timestop_name")
+		if GameState.time_stop_unlocked:
+			_ts_info.text = Loc.t("upg_timestop_1")
+			_ts_btn.text = Loc.t("btn_bought")
+			_ts_btn.disabled = true
+		else:
+			_ts_info.text = Loc.t("upg_timestop_0")
+			_ts_btn.text = Loc.tf("btn_buy_cost", [GameState.TIME_STOP_COST])
+			_ts_btn.disabled = GameState.banked_coins < GameState.TIME_STOP_COST
+
 	# Secret Minigun Mk.I -> Mk.III upgrade card (shown in Biome 2 tab once Minigun is unlocked)
 	if _mg_box != null:
 		_mg_box.visible = GameState.minigun_unlocked
@@ -576,3 +593,29 @@ func _on_code_submitted(raw_text: String) -> void:
 	var is_unknown: bool = not GameState.is_valid_secret_code(code)
 	AudioManager.play_sfx("code_bad" if is_unknown else "code_ok", -2.5, 0.03)
 	_refresh_ui()
+
+
+func _ensure_time_stop_card() -> void:
+	if shop_grid_b2 == null or shop_grid_b2.get_parent() == null:
+		return
+	var parent := shop_grid_b2.get_parent()
+	if parent.get_node_or_null("TimeStopRow") != null:
+		return
+	var row := HBoxContainer.new()
+	row.name = "TimeStopRow"
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_ts_box = VBoxContainer.new()
+	_ts_box.name = "TimeStopBox"
+	_ts_name = Label.new()
+	_ts_name.add_theme_font_size_override("font_size", 8)
+	_ts_info = Label.new()
+	_ts_info.add_theme_font_size_override("font_size", 8)
+	_ts_btn = Button.new()
+	_ts_btn.add_theme_font_size_override("font_size", 8)
+	_ts_btn.pressed.connect(func() -> void: _try_buy(GameState.buy_time_stop()))
+	_ts_box.add_child(_ts_name)
+	_ts_box.add_child(_ts_info)
+	_ts_box.add_child(_ts_btn)
+	row.add_child(_ts_box)
+	parent.add_child(row)
+	parent.move_child(row, shop_grid_b2.get_index() + 1)

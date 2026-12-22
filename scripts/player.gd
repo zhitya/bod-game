@@ -2,12 +2,14 @@ extends CharacterBody2D
 
 ## Player Survivor controller: 2D platforming with coyote time & double jump,
 ## 360-degree mouse aiming, WeaponData-driven shooting, Energy Shield, Jetpack Mk.I/II,
-## Bullet-Time ([Q]), and Tactical Dash ([C]).
+## Bullet-Time ([Q]), Time-Stop ([E] when nothing to interact), and Tactical Dash ([C]).
 signal health_changed(current_hp: float, max_hp: int)
 signal shield_changed(shield_ready: bool, regen_ratio: float, shield_level: int)
 signal armor_changed(charges: int)
 signal bullet_time_changed(active: bool, ratio: float, level: int)
+signal time_stop_changed(active: bool, ratio: float, unlocked: bool)
 signal dash_changed(ready: bool, ratio: float, level: int)
+signal regen_changed(ratio: float)
 signal weapon_changed(weapon_name: String)
 signal weapon_ammo_changed(weapon_name: String, ammo: int, mag_size: int, reloading: bool, reload_left: float)
 signal died
@@ -25,10 +27,10 @@ signal shot_fired(bullet: Node2D)
 @export var jetpack_recharge_duration: float = 2.0
 @export var jetpack_fly_speed: float = -115.0
 
-# Tactical Dash (Biome 2: [C] / [Ctrl] — high-speed dash-through with full i-frames & impact damage)
-@export var dash_speed: float = 385.0
-@export var dash_duration: float = 0.20
-@export var dash_damage: int = 4
+# Tactical Dash (Biome 2: [C] / [Ctrl])
+@export var dash_speed: float = 260.0
+@export var dash_duration: float = 0.32
+const OUT_OF_COMBAT_REGEN_SEC: float = 40.0
 
 # Combat parameters
 @export var max_hp: int = 5
@@ -52,6 +54,10 @@ const MUZZLE_RADIUS: float = 9.0
 var current_hp: float = 5.0
 var owned_weapons: Array[WeaponData] = []
 var weapon_index: int = 0
+## Endless-only weapon ladder. Campaign tiers stay untouched.
+var endless_carbine_tier: int = 1
+var endless_shotgun: bool = false
+var endless_rail_tier: int = 0
 var carried_cargo: Node2D = null
 
 # Magazine & rooted reload state (used by Minigun: 20-shot mag, 5.0s rooted reload)
@@ -73,18 +79,17 @@ var jetpack_fuel: float = 6.5
 var jetpack_exhausted: bool = false
 var jetpack_flying: bool = false
 
-# Biome 2 active abilities: Time-Freeze Burst ([E]/[Q]/[F]) and Tactical Dash ([C]/[Ctrl])
+# Biome 2 active abilities: Bullet-Time ([Q]/[F]) and Tactical Dash ([C]/[Ctrl])
 var bullet_time_active: bool = false
 var bullet_time_timer: float = 0.0
 var bullet_time_cd: float = 0.0
+var time_stop_timer: float = 0.0
+var time_stop_cd: float = 0.0
+var regen_idle_timer: float = 0.0
 var dash_timer: float = 0.0
 var dash_cd: float = 0.0
 var dash_dir: float = 1.0
-var _dash_hit_enemies: Array[Node] = []
 var _base_move_speed: float = 95.0
-var _hp_regen_timer: float = 0.0
-var _last_down_tap_ms: int = -1000
-var endless_isolated_mode: bool = false
 
 var facing: float = 1.0
 var aim_direction: Vector2 = Vector2.RIGHT
@@ -126,34 +131,43 @@ var run_shield_regen_override: float = 0.0
 
 func _ready() -> void:
 	add_to_group("player")
-	owned_weapons = GameState.get_owned_weapons()
+	var endless_fresh: bool = GameState.is_endless_run()
+	if endless_fresh:
+		# Endless always starts on UV Carbine Mk.I with no campaign upgrades.
+		var mk1 := load("res://resources/weapons/uv_carbine_lv1.tres") as WeaponData
+		owned_weapons.clear()
+		if mk1 != null:
+			owned_weapons.append(mk1)
+	else:
+		owned_weapons = GameState.get_owned_weapons()
 	if owned_weapons.is_empty():
 		if weapon == null:
 			weapon = WeaponData.new()
 			weapon.bullet_scene = DEFAULT_BULLET_SCENE
 		owned_weapons.append(weapon)
-	weapon_index = 0 if GameState.endless_active else clampi(GameState.equipped_weapon_index, 0, owned_weapons.size() - 1)
+	weapon_index = 0 if endless_fresh else clampi(GameState.equipped_weapon_index, 0, owned_weapons.size() - 1)
 	weapon = owned_weapons[weapon_index]
 	for w in owned_weapons:
 		if w.mag_size > 0:
 			weapon_mag_ammo[w.weapon_id] = w.mag_size
 
-	max_hp += GameState.get_eff_bonus_hp()
+	if not endless_fresh:
+		max_hp += GameState.bonus_max_hp + (2 if GameState.horseman_defeated else 0)
 	current_hp = float(max_hp)
 
 	# Initialize Energy Shield
-	shield_ready = GameState.get_eff_shield_level() > 0
+	shield_ready = (not endless_fresh) and GameState.shield_level > 0
 	shield_regen_timer = 0.0
 	shield_sprite.visible = shield_ready
-	shield_changed.emit(shield_ready, 1.0 if shield_ready else 0.0, GameState.get_eff_shield_level())
+	shield_changed.emit(shield_ready, 1.0 if shield_ready else 0.0, 0 if endless_fresh else GameState.shield_level)
 
 	# Festive Santa skin (after buying Kolomoychyk) — Sguvno NEVER replaces the hero sprite
-	if GameState.kolomoychyk_bought:
+	if (not endless_fresh) and GameState.kolomoychyk_bought:
 		sprite.texture = SANTA_SKIN_TEX
 
 	# Initialize Jetpack (Mk.I = 6.5s, Mk.II = 10.0s with faster lift and recharge)
-	has_jetpack = GameState.get_eff_jetpack()
-	has_jetpack_mk2 = GameState.get_eff_jetpack_mk2()
+	has_jetpack = (not endless_fresh) and GameState.jetpack_unlocked
+	has_jetpack_mk2 = has_jetpack and GameState.jetpack_mk2_unlocked
 	if has_jetpack_mk2:
 		jetpack_max_fuel = 10.0
 		jetpack_recharge_duration = 1.1
@@ -164,17 +178,21 @@ func _ready() -> void:
 
 	# Initialize Biome 2 Sprint, Dash, and Bullet-Time state
 	_base_move_speed = move_speed
-	move_speed = _base_move_speed * GameState.get_sprint_speed_mult()
+	move_speed = _base_move_speed * (1.0 if endless_fresh else GameState.get_sprint_speed_mult())
 	bullet_time_active = false
 	bullet_time_timer = 0.0
 	bullet_time_cd = 0.0
+	time_stop_timer = 0.0
+	time_stop_cd = 0.0
+	regen_idle_timer = 0.0
 	GameState.enemy_time_scale = 1.0
 	GameState.time_stop_active = false
 	dash_timer = 0.0
 	dash_cd = 0.0
-	_hp_regen_timer = 0.0
-	bullet_time_changed.emit(false, 1.0, max(1, GameState.get_eff_slowmo_level()))
-	dash_changed.emit(true, 1.0, GameState.get_eff_dash_level())
+	bullet_time_changed.emit(false, 1.0, 0 if endless_fresh else GameState.slowmo_level)
+	time_stop_changed.emit(false, 1.0, (not endless_fresh) and GameState.time_stop_unlocked)
+	dash_changed.emit(true, 1.0, 0 if endless_fresh else GameState.dash_level)
+	regen_changed.emit(0.0)
 
 	last_safe_position = global_position
 	muzzle_flash.color = weapon.muzzle_flash_color
@@ -212,20 +230,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			trigger_dash()
 		elif event.physical_keycode == KEY_SPACE:
 			_space_jump_just_pressed = true
-		elif event.physical_keycode == KEY_S or event.physical_keycode == KEY_DOWN:
-			var now_ms: int = Time.get_ticks_msec()
-			if now_ms - _last_down_tap_ms <= 280:
-				_try_drop_through_platform()
-				_last_down_tap_ms = -1000
-			else:
-				_last_down_tap_ms = now_ms
 		elif event.physical_keycode == KEY_E:
 			if _try_interact_nearby():
 				return
 			if carried_cargo != null and is_instance_valid(carried_cargo) and carried_cargo.has_method("drop_to_ground"):
 				carried_cargo.drop_to_ground()
 				return
-			activate_bullet_time()
+			activate_time_stop()
+		elif event.physical_keycode in [KEY_S, KEY_DOWN]:
+			_try_drop_through_one_way()
 	elif event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP and owned_weapons.size() > 1:
 			_equip_weapon((weapon_index + 1) % owned_weapons.size())
@@ -234,33 +247,33 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func activate_bullet_time() -> bool:
-	if is_dead or bullet_time_active or bullet_time_cd > 0.0:
+	if is_dead or GameState.is_endless_run() or GameState.slowmo_level <= 0 or bullet_time_active or bullet_time_cd > 0.0:
+		return false
+	if GameState.time_stop_active:
 		return false
 	bullet_time_active = true
 	bullet_time_timer = GameState.get_slowmo_duration()
-	GameState.time_stop_active = true
-	GameState.enemy_time_scale = 0.0
+	GameState.enemy_time_scale = 0.35
 	AudioManager.set_bullet_time_fx(true)
-	bullet_time_changed.emit(true, 1.0, max(1, GameState.get_eff_slowmo_level()))
+	bullet_time_changed.emit(true, 1.0, GameState.slowmo_level)
 	return true
 
 
-func trigger_dash() -> bool:
-	if is_dead or is_rooted_by_weapon or slime_overlap_count > 0 or GameState.get_eff_dash_level() <= 0 or dash_timer > 0.0 or dash_cd > 0.0:
+func activate_time_stop() -> bool:
+	if is_dead or GameState.is_endless_run() or not GameState.time_stop_unlocked:
 		return false
-	is_climbing = false
-	_dash_hit_enemies.clear()
-	var input_dir: float = Input.get_axis("move_left", "move_right")
-	dash_dir = sign(input_dir) if abs(input_dir) > 0.05 else facing
-	facing = dash_dir
-	dash_timer = dash_duration
-	dash_cd = GameState.get_dash_cooldown()
-	invuln_timer = max(invuln_timer, dash_duration + 0.12)
-	velocity.x = dash_dir * dash_speed
-	velocity.y = 0.0
-	AudioManager.play_sfx("dash_whoosh", -2.5, 0.06)
-	_spawn_dash_particles()
-	dash_changed.emit(false, 0.0, GameState.get_eff_dash_level())
+	if GameState.time_stop_active or time_stop_cd > 0.0:
+		return false
+	# Sector 16 uses E/Q for the ally choice; keep Time-Stop out of that beat.
+	if GameState.current_level_index == 16 and GameState.current_secret_stage.is_empty():
+		return false
+	if not GameState.current_secret_stage.is_empty():
+		return false
+	GameState.time_stop_active = true
+	time_stop_timer = GameState.TIME_STOP_DURATION
+	GameState.enemy_time_scale = 0.0
+	AudioManager.set_bullet_time_fx(true)
+	time_stop_changed.emit(true, 1.0, true)
 	return true
 
 
@@ -277,6 +290,92 @@ func _try_drop_through_platform() -> bool:
 	return true
 
 
+func _try_drop_through_one_way() -> void:
+	if is_dead or is_climbing or not is_on_floor():
+		return
+	if not _standing_on_one_way():
+		return
+	# Nudge below the one-way roof/bridge so the hero can drop back down.
+	global_position.y += 6.0
+	velocity.y = 80.0
+
+
+func _standing_on_one_way() -> bool:
+	for i in range(get_slide_collision_count()):
+		var col := get_slide_collision(i)
+		if col.get_normal().y > -0.65:
+			continue
+		var collider := col.get_collider()
+		if collider == null:
+			continue
+		for child in collider.get_children():
+			if child is CollisionShape2D and (child as CollisionShape2D).one_way_collision:
+				return true
+			if child is CollisionPolygon2D and (child as CollisionPolygon2D).one_way_collision:
+				return true
+	return false
+
+
+func trigger_dash() -> bool:
+	if is_dead or is_rooted_by_weapon or slime_overlap_count > 0 or GameState.is_endless_run() or GameState.dash_level <= 0 or dash_timer > 0.0 or dash_cd > 0.0:
+		return false
+	is_climbing = false
+	var input_dir: float = Input.get_axis("move_left", "move_right")
+	dash_dir = sign(input_dir) if abs(input_dir) > 0.05 else facing
+	facing = dash_dir
+	dash_timer = dash_duration
+	dash_cd = GameState.get_dash_cooldown()
+	invuln_timer = max(invuln_timer, dash_duration + 0.08)
+	velocity.x = dash_dir * dash_speed
+	velocity.y = 0.0
+	AudioManager.play_sfx("dash_whoosh", -3.0, 0.06)
+	_spawn_dash_particles()
+	dash_changed.emit(false, 0.0, GameState.dash_level)
+	return true
+
+
+func grant_endless_carbine(tier: int) -> void:
+	endless_carbine_tier = clampi(tier, 1, 3)
+	_rebuild_endless_weapons(true)
+
+
+func grant_endless_shotgun() -> void:
+	endless_shotgun = true
+	_rebuild_endless_weapons(true)
+
+
+func grant_endless_rail(tier: int) -> void:
+	endless_rail_tier = clampi(tier, 1, 3)
+	_rebuild_endless_weapons(true)
+
+
+func _rebuild_endless_weapons(equip_newest: bool) -> void:
+	var rebuilt: Array[WeaponData] = []
+	var carbine := load("res://resources/weapons/uv_carbine_lv%d.tres" % endless_carbine_tier) as WeaponData
+	if carbine != null:
+		rebuilt.append(carbine)
+	if endless_shotgun:
+		var shotgun := load("res://resources/weapons/bio_shotgun_lv1.tres") as WeaponData
+		if shotgun != null:
+			rebuilt.append(shotgun)
+	if endless_rail_tier > 0:
+		var rail := load("res://resources/weapons/rail_rifle_lv%d.tres" % endless_rail_tier) as WeaponData
+		if rail != null:
+			rebuilt.append(rail)
+	if rebuilt.is_empty():
+		return
+	owned_weapons = rebuilt
+	for w in owned_weapons:
+		if w.mag_size > 0 and not weapon_mag_ammo.has(w.weapon_id):
+			weapon_mag_ammo[w.weapon_id] = w.mag_size
+	var next_index: int = owned_weapons.size() - 1 if equip_newest else clampi(weapon_index, 0, owned_weapons.size() - 1)
+	weapon_index = next_index
+	weapon = owned_weapons[weapon_index]
+	muzzle_flash.color = weapon.muzzle_flash_color
+	weapon_changed.emit(weapon.weapon_name)
+	_emit_weapon_ammo()
+
+
 func _equip_weapon(idx: int) -> void:
 	if idx < 0 or idx >= owned_weapons.size() or idx == weapon_index:
 		return
@@ -285,7 +384,7 @@ func _equip_weapon(idx: int) -> void:
 		is_reloading = false
 		reload_timer = 0.0
 	weapon_index = idx
-	if not GameState.endless_active:
+	if not GameState.is_endless_run():
 		GameState.set_equipped_weapon_index(idx)
 	weapon = owned_weapons[idx]
 	muzzle_flash.color = weapon.muzzle_flash_color
@@ -305,7 +404,7 @@ func _start_weapon_reload() -> void:
 	is_reloading = true
 	var dur: float = weapon.reload_duration
 	# Spectral Loader Champion reward: beating Headless Horseman speeds Minigun reload to 2.2s
-	if weapon.weapon_id == "minigun" and GameState.horseman_defeated and not GameState.endless_active:
+	if weapon.weapon_id == "minigun" and GameState.horseman_defeated:
 		dur = min(dur, 2.2)
 	dur *= run_reload_mult
 	reload_timer = max(0.2, dur)
@@ -412,7 +511,7 @@ func grant_run_shield(regen_sec: float = 10.0) -> void:
 	shield_ready = true
 	shield_regen_timer = 0.0
 	shield_sprite.visible = true
-	shield_changed.emit(true, 1.0, max(1, GameState.get_eff_shield_level()))
+	shield_changed.emit(true, 1.0, max(1, GameState.shield_level))
 
 
 ## Notify player of an enemy kill for Endless Vampiric Rounds healing.
@@ -481,16 +580,18 @@ func take_damage(amount: float, source_position: Vector2 = Vector2.ZERO, apply_d
 		return
 
 	var final_damage: float = GameState.scale_damage_to_player(amount) if apply_difficulty_scale else amount
-	_hp_regen_timer = 0.0
 
 	# Energy Shield completely absorbs 1 incoming hit (including heavy boss attacks)
-	var eff_shield_lvl: int = max(GameState.get_eff_shield_level(), 1 if run_shield_regen_override > 0.0 else 0)
+	var camp_shield: int = 0 if GameState.is_endless_run() else GameState.shield_level
+	var eff_shield_lvl: int = max(camp_shield, 1 if run_shield_regen_override > 0.0 else 0)
 	var eff_shield_regen: float = run_shield_regen_override if run_shield_regen_override > 0.0 else GameState.get_shield_regen_seconds()
 	if shield_ready:
 		shield_ready = false
 		shield_sprite.visible = false
 		shield_regen_timer = eff_shield_regen
 		invuln_timer = 0.65
+		regen_idle_timer = 0.0
+		regen_changed.emit(0.0)
 		AudioManager.play_sfx("shield_block", -2.0, 0.05)
 		_spawn_shield_break_particles()
 		shield_changed.emit(false, 0.0, eff_shield_lvl)
@@ -500,6 +601,8 @@ func take_damage(amount: float, source_position: Vector2 = Vector2.ZERO, apply_d
 	if tactical_armor_charges > 0:
 		tactical_armor_charges -= 1
 		invuln_timer = 0.65
+		regen_idle_timer = 0.0
+		regen_changed.emit(0.0)
 		AudioManager.play_sfx("shield_block", -2.5, 0.08)
 		_spawn_shield_break_particles()
 		armor_changed.emit(tactical_armor_charges)
@@ -513,6 +616,8 @@ func take_damage(amount: float, source_position: Vector2 = Vector2.ZERO, apply_d
 	current_hp = snappedf(maxf(0.0, current_hp - final_damage), 0.01)
 	if current_hp < 0.04:
 		current_hp = 0.0
+	regen_idle_timer = 0.0
+	regen_changed.emit(0.0)
 	health_changed.emit(current_hp, max_hp)
 
 	# If carrying fragile delivery cargo, damage the container by 1 HP when hit
@@ -523,12 +628,11 @@ func take_damage(amount: float, source_position: Vector2 = Vector2.ZERO, apply_d
 		is_dead = true
 		jetpack_flying = false
 		bullet_time_active = false
-		GameState.time_stop_active = false
 		GameState.enemy_time_scale = 1.0
 		AudioManager.set_jetpack_active(false)
 		AudioManager.set_bullet_time_fx(false)
 		AudioManager.play_sfx("player_death", -1.0, 0.03)
-		bullet_time_changed.emit(false, 0.0, GameState.get_eff_slowmo_level())
+		bullet_time_changed.emit(false, 0.0, GameState.slowmo_level)
 		velocity = Vector2.ZERO
 		sprite.frame = 5
 		sprite.modulate = Color(1.0, 0.55, 0.55, 0.85)
@@ -569,8 +673,20 @@ func _physics_process(delta: float) -> void:
 	var space_pressed_now: bool = _space_jump_just_pressed
 	_space_jump_just_pressed = false
 
+	# Out-of-combat regen: +1 HP after 40s without taking damage, never above max HP.
+	if current_hp < float(max_hp):
+		regen_idle_timer += delta
+		regen_changed.emit(clampf(regen_idle_timer / OUT_OF_COMBAT_REGEN_SEC, 0.0, 1.0))
+		if regen_idle_timer >= OUT_OF_COMBAT_REGEN_SEC:
+			regen_idle_timer = 0.0
+			heal(1)
+			regen_changed.emit(0.0)
+	else:
+		regen_idle_timer = 0.0
+
 	# 0. Energy Shield regeneration (supports Campaign levels + Endless Mode run shield override)
-	var eff_shield_lvl: int = max(GameState.get_eff_shield_level(), 1 if run_shield_regen_override > 0.0 else 0)
+	var camp_shield: int = 0 if GameState.is_endless_run() else GameState.shield_level
+	var eff_shield_lvl: int = max(camp_shield, 1 if run_shield_regen_override > 0.0 else 0)
 	if eff_shield_lvl > 0 and not shield_ready:
 		var total_regen: float = run_shield_regen_override if run_shield_regen_override > 0.0 else GameState.get_shield_regen_seconds()
 		shield_regen_timer = max(0.0, shield_regen_timer - delta)
@@ -583,39 +699,46 @@ func _physics_process(delta: float) -> void:
 		else:
 			shield_changed.emit(false, ratio, eff_shield_lvl)
 
-	# 0.5. Time-Freeze Burst ([E]/[Q]) and Tactical Dash cooldown timers
-	if bullet_time_active:
-		bullet_time_timer = max(0.0, bullet_time_timer - delta)
-		var dur: float = max(0.01, GameState.get_slowmo_duration())
-		if bullet_time_timer <= 0.0:
-			bullet_time_active = false
+	# 0.5. Time-Stop, Bullet-Time, and Tactical Dash cooldown timers
+	if GameState.time_stop_active:
+		time_stop_timer = max(0.0, time_stop_timer - delta)
+		if time_stop_timer <= 0.0:
 			GameState.time_stop_active = false
-			GameState.enemy_time_scale = 1.0
-			AudioManager.set_bullet_time_fx(false)
-			bullet_time_cd = GameState.get_slowmo_cooldown()
-			bullet_time_changed.emit(false, 0.0, max(1, GameState.get_eff_slowmo_level()))
+			time_stop_cd = GameState.TIME_STOP_COOLDOWN
+			if bullet_time_active:
+				GameState.enemy_time_scale = 0.35
+			else:
+				GameState.enemy_time_scale = 1.0
+				AudioManager.set_bullet_time_fx(false)
+			time_stop_changed.emit(false, 0.0, GameState.time_stop_unlocked)
 		else:
-			bullet_time_changed.emit(true, bullet_time_timer / dur, max(1, GameState.get_eff_slowmo_level()))
-	elif bullet_time_cd > 0.0:
-		bullet_time_cd = max(0.0, bullet_time_cd - delta)
-		var cd_max: float = max(0.01, GameState.get_slowmo_cooldown())
-		bullet_time_changed.emit(false, 1.0 - (bullet_time_cd / cd_max), max(1, GameState.get_eff_slowmo_level()))
+			time_stop_changed.emit(true, time_stop_timer / GameState.TIME_STOP_DURATION, true)
+	elif time_stop_cd > 0.0:
+		time_stop_cd = max(0.0, time_stop_cd - delta)
+		time_stop_changed.emit(false, 1.0 - (time_stop_cd / GameState.TIME_STOP_COOLDOWN), GameState.time_stop_unlocked)
 
-	# 0.6. Out-of-combat passive HP regeneration (+1 HP every 35s without taking damage; 50s on Veteran)
-	if current_hp < float(max_hp):
-		var regen_interval: float = 50.0 if GameState.difficulty == GameState.Difficulty.VETERAN else 35.0
-		_hp_regen_timer += delta
-		if _hp_regen_timer >= regen_interval:
-			_hp_regen_timer = 0.0
-			heal(1.0)
-			AudioManager.play_sfx("checkpoint_chime", -10.0, 0.05)
-	else:
-		_hp_regen_timer = 0.0
+	if (not GameState.is_endless_run()) and GameState.slowmo_level > 0:
+		if bullet_time_active:
+			bullet_time_timer = max(0.0, bullet_time_timer - delta)
+			var dur: float = max(0.01, GameState.get_slowmo_duration())
+			if bullet_time_timer <= 0.0:
+				bullet_time_active = false
+				if not GameState.time_stop_active:
+					GameState.enemy_time_scale = 1.0
+					AudioManager.set_bullet_time_fx(false)
+				bullet_time_cd = GameState.get_slowmo_cooldown()
+				bullet_time_changed.emit(false, 0.0, GameState.slowmo_level)
+			else:
+				bullet_time_changed.emit(true, bullet_time_timer / dur, GameState.slowmo_level)
+		elif bullet_time_cd > 0.0:
+			bullet_time_cd = max(0.0, bullet_time_cd - delta)
+			var cd_max: float = max(0.01, GameState.get_slowmo_cooldown())
+			bullet_time_changed.emit(false, 1.0 - (bullet_time_cd / cd_max), GameState.slowmo_level)
 
-	if GameState.get_eff_dash_level() > 0 and dash_cd > 0.0:
+	if (not GameState.is_endless_run()) and GameState.dash_level > 0 and dash_cd > 0.0:
 		dash_cd = max(0.0, dash_cd - delta)
 		var d_max: float = max(0.01, GameState.get_dash_cooldown())
-		dash_changed.emit(dash_cd <= 0.0, 1.0 - (dash_cd / d_max), GameState.get_eff_dash_level())
+		dash_changed.emit(dash_cd <= 0.0, 1.0 - (dash_cd / d_max), GameState.dash_level)
 
 	var is_dashing: bool = dash_timer > 0.0
 	var wants_shoot: bool = Input.is_action_pressed("shoot") or force_shoot_held
@@ -644,19 +767,6 @@ func _physics_process(delta: float) -> void:
 		velocity.y = 0.0
 		jetpack_flying = false
 		is_climbing = false
-		# Dash-through impact strike: damage & knock back enemies we slice through during Dash!
-		var cur_scene := get_tree().current_scene
-		var enemies_root := cur_scene.get_node_or_null("Entities/Enemies") if cur_scene != null else null
-		if enemies_root == null and cur_scene != null:
-			enemies_root = cur_scene.get_node_or_null("Enemies")
-		if enemies_root != null:
-			for foe in enemies_root.get_children():
-				if foe is Node2D and is_instance_valid(foe) and not (foe in _dash_hit_enemies):
-					if (foe as Node2D).global_position.distance_to(global_position + Vector2(0.0, -7.0)) <= 24.0:
-						if foe.has_method("take_damage"):
-							_dash_hit_enemies.append(foe)
-							foe.take_damage(dash_damage, global_position)
-							AudioManager.play_sfx("hit_crit", -4.0, 0.08, 45)
 	else:
 		if is_rooted_by_weapon:
 			dash_timer = 0.0
@@ -1001,10 +1111,10 @@ func _check_overlapping_hazards() -> void:
 func _apply_hazard_from_area(area: Area2D) -> void:
 	if area == null or is_dead or invuln_timer > 0.0:
 		return
-	var dmg: float = 0.0
+	var dmg: int = 0
 	if area.has_meta("contact_damage"):
-		dmg = float(area.get_meta("contact_damage"))
+		dmg = int(area.get_meta("contact_damage"))
 	elif area.get_parent() != null and "contact_damage" in area.get_parent():
-		dmg = float(area.get_parent().contact_damage)
-	if dmg > 0.0:
+		dmg = int(area.get_parent().contact_damage)
+	if dmg > 0:
 		take_damage(dmg, area.global_position, true)

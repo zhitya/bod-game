@@ -81,6 +81,7 @@ func _physics_process(delta: float) -> void:
 			_throw_bone()
 	if not is_on_floor():
 		velocity.y += gravity * dt
+	EnemyStandoff.hold_before_world(self)
 	move_and_slide()
 	_sprite.flip_h = facing < 0.0
 	_anim_t += dt

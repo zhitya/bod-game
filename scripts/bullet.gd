@@ -64,26 +64,9 @@ func apply_run_modifiers(dmg_mult: float, range_mult: float, extra_pierce: int, 
 
 
 func _physics_process(delta: float) -> void:
-	# Time-Freeze Burst: bullets fired during [E] Time-Stop travel 14px out of the muzzle,
-	# suspend in stasis, then unleash together at 1.35x speed when time resumes!
+	# Time-Stop freezes hero shots in place; they resume and can hit after the stop ends.
 	if GameState.time_stop_active:
-		if not _frozen_in_time:
-			var step_px: float = speed * delta
-			position += direction * step_px
-			_freeze_travel_px += step_px
-			if _freeze_travel_px >= 14.0:
-				_frozen_in_time = true
-		if _frozen_in_time:
-			var pulse: float = 0.85 + 0.15 * sin(float(Time.get_ticks_msec()) * 0.018)
-			sprite.modulate = Color(0.55, 0.92, 1.0, pulse)
 		return
-	elif _frozen_in_time:
-		_frozen_in_time = false
-		if not _burst_released:
-			_burst_released = true
-			speed *= 1.35
-		sprite.modulate = _override_color
-
 	position += direction * speed * delta
 	_age += delta
 	# Visual fade-out & taper during the final 22% of effective bullet range (pause-safe!)
@@ -122,7 +105,7 @@ func _dissipate_at_range() -> void:
 
 
 func _on_body_entered(body: Node2D) -> void:
-	if _has_hit:
+	if _has_hit or GameState.time_stop_active:
 		return
 	if body in _hit_targets:
 		return
@@ -143,7 +126,7 @@ func _on_body_entered(body: Node2D) -> void:
 
 
 func _on_area_entered(area: Area2D) -> void:
-	if _has_hit:
+	if _has_hit or GameState.time_stop_active:
 		return
 	var parent_node := area.get_parent()
 	if parent_node != null and parent_node.has_method("take_zone_damage") and area.has_meta("damage_multiplier"):

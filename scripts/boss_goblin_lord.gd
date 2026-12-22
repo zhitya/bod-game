@@ -14,7 +14,7 @@ signal boss_warning(text: String)
 enum State { INTRO, AGILE_MOVE, SPINUP, MINIGUN_BURST, RELOAD, LEAP, DEAD }
 
 @export var boss_name: String = "GRAND GOBLIN LORD"
-@export var fixed_max_hp: int = 600
+@export var fixed_max_hp: int = 720
 @export var contact_damage: int = 2
 @export var coin_reward: int = 750
 @export var move_speed: float = 112.0
@@ -121,7 +121,7 @@ func _physics_process(delta: float) -> void:
 	if _player == null or not is_instance_valid(_player):
 		_player = get_tree().get_first_node_in_group("player") as Node2D
 	var player_alive: bool = _player != null and not _player.get("is_dead")
-	var player_pos: Vector2 = (_player.global_position + Vector2(0.0, -8.0)) if player_alive else Vector2(180.0, 290.0)
+	var player_pos: Vector2 = BossAim.lead_point(muzzle.global_position if muzzle != null else global_position, _player, 320.0) if player_alive else Vector2(180.0, 290.0)
 	var ph: int = get_phase()
 
 	if state == State.AGILE_MOVE:

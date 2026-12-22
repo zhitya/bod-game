@@ -196,8 +196,12 @@ func _finish_intro() -> void:
 		_fade_tween = null
 	AudioManager.play_sfx("ui_click", -4.0)
 	GameState.intro_seen = true
-	if GameState.has_save_data():
-		GameState.save_progress()
+	# Fresh campaigns have no save yet; still persist intro_seen so the comic does not replay.
+	GameState.save_progress()
+	call_deferred("_leave_intro")
+
+
+func _leave_intro() -> void:
 	if GameState.intro_return_to_menu:
 		GameState.intro_return_to_menu = false
 		GameState.call_deferred("go_to_main_menu")

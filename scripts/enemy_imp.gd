@@ -141,6 +141,7 @@ func _physics_process(delta: float) -> void:
 				state = State.CHASE
 
 	knockback_x = move_toward(knockback_x, 0.0, 260.0 * dt)
+	EnemyStandoff.hold_before_world(self)
 	move_and_slide()
 	_sync_facing_and_anim(dt)
 

@@ -14,14 +14,14 @@ signal boss_warning(text: String)
 enum State { IDLE_DRIVE, SPINUP, MINIGUN_FIRE, OVERHEAT, SPAWN_TROOPS, REPOSITION, DEAD }
 
 @export var boss_name: String = "ARMORED APC (BIOME 2)"
-@export var base_max_hp: int = 210
+@export var base_max_hp: int = 250
 @export var contact_damage: int = 2
 @export var coin_reward: int = 500
 @export var minigun_interval: float = 12.0
 @export var minigun_bullet_count: int = 50
 @export var minigun_fire_step: float = 0.05
-@export var minigun_bullet_speed: float = 295.0
-@export var turret_turn_rate_rad: float = 0.60
+@export var minigun_bullet_speed: float = 310.0
+@export var turret_turn_rate_rad: float = 0.78
 @export var grenade_damage: int = 2
 @export var drive_speed: float = 78.0
 @export var arena_left_x: float = 136.0
@@ -146,7 +146,7 @@ func _physics_process(delta: float) -> void:
 		_player = get_tree().get_first_node_in_group("player") as Node2D
 
 	var player_alive: bool = _player != null and not _player.get("is_dead")
-	var target_pos: Vector2 = (_player.global_position + Vector2(0.0, -8.0)) if player_alive else Vector2(180.0, 290.0)
+	var target_pos: Vector2 = BossAim.lead_point(turret_muzzle.global_position if turret_muzzle != null else global_position, _player, minigun_bullet_speed) if player_alive else Vector2(180.0, 290.0)
 
 	# Track strict 12-second Minigun cycle and grenade cooldown outside active minigun barrage
 	if state != State.SPINUP and state != State.MINIGUN_FIRE:

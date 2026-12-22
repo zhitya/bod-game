@@ -189,7 +189,7 @@ func _finish_cutscene() -> void:
 		_fade_tween.kill()
 		_fade_tween = null
 	AudioManager.play_sfx("ui_click", -4.0)
-	GameState.biome2_intro_seen = true
+	GameState.biome2_comic_seen = true
 	if GameState.has_save_data():
 		GameState.save_progress()
 	GameState.call_deferred("go_to_level", 11)

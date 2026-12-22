@@ -11,7 +11,7 @@ enum State { PATROL, ENGAGE, TELEGRAPH, DEAD }
 @export var contact_damage: int = 1
 @export var projectile_damage: int = 1
 @export var projectile_speed: float = 165.0
-@export var coin_reward: int = 12
+@export var coin_reward: int = 25
 @export var patrol_speed: float = 34.0
 @export var patrol_distance: float = 56.0
 @export var bob_amplitude: float = 10.0
@@ -132,10 +132,7 @@ func _physics_process(delta: float) -> void:
 
 	knockback_vel = knockback_vel.move_toward(Vector2.ZERO, 240.0 * dt)
 	velocity = (desired_vel + knockback_vel) * GameState.enemy_time_scale
-	# Allow flying ranged bacteria to descend back through thin one-way platforms cleanly.
-	if GameState.enemy_time_scale > 0.0 and is_on_floor() and desired_vel.y > 2.0:
-		if not test_move(global_transform.translated(Vector2(0.0, 12.0)), Vector2(0.0, 2.0)):
-			global_position.y += 3.0
+	FlyerOneWay.sync(self, velocity.y > 8.0)
 	move_and_slide()
 
 	if is_on_wall() and state == State.PATROL:
