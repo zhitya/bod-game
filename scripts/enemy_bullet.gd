@@ -3,7 +3,7 @@ extends Area2D
 ## Generic linear enemy projectile (acid spores, pistol/rifle rounds, minigun tracers).
 ## Respects GameState.enemy_time_scale and spawns an impact splash burst on contact.
 @export var speed: float = 165.0
-@export var damage: int = 1
+@export var damage: float = 1.0
 @export var lifetime: float = 2.6
 
 var direction: Vector2 = Vector2.RIGHT
@@ -13,7 +13,7 @@ var _anim_timer: float = 0.0
 @onready var sprite: Sprite2D = $Sprite2D
 
 
-func setup(p_direction: Vector2, p_speed: float = 165.0, p_damage: int = 1) -> void:
+func setup(p_direction: Vector2, p_speed: float = 165.0, p_damage: float = 1.0) -> void:
 	direction = p_direction.normalized() if p_direction.length_squared() > 0.0001 else Vector2.RIGHT
 	speed = p_speed
 	damage = p_damage

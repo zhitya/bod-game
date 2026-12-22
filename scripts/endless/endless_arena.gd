@@ -643,8 +643,8 @@ func _on_enemy_died(enemy: Node2D) -> void:
 	total_run_kills += 1
 	if _player != null and _player.has_method("notify_enemy_kill"):
 		_player.notify_enemy_kill()
-	var reward: int = int(enemy.get("coin_reward")) if "coin_reward" in enemy else 12
-	_spawn_coins(enemy.global_position, max(4, reward))
+	var reward: int = int(enemy.get("coin_reward")) if "coin_reward" in enemy else 6
+	_spawn_coins(enemy.global_position, max(2, reward))
 	_update_wave_hud()
 	if wave_killed >= wave_total and wave_enemies_to_spawn.is_empty():
 		_on_wave_cleared()
@@ -965,14 +965,29 @@ func _update_coins_hud() -> void:
 	_coin_label.text = Loc.tf("hud_coins", [GameState.banked_coins, GameState.run_coins])
 
 
-func _on_player_hp(cur: int, mx: int) -> void:
-	_hp_label.text = "HP %d/%d" % [cur, mx]
+func _on_player_hp(cur: float, mx: int) -> void:
+	var rounded_int: int = int(round(cur))
+	if absf(cur - float(rounded_int)) < 0.05:
+		_hp_label.text = "HP %d/%d" % [rounded_int, mx]
+	else:
+		_hp_label.text = "HP %.1f/%d" % [cur, mx]
 	for c in _hp_bar.get_children():
 		c.queue_free()
+	var full_pips: int = int(floor(cur + 0.02))
+	var frac: float = clampf(cur - float(full_pips), 0.0, 1.0)
 	for i in range(mx):
 		var pip := ColorRect.new()
 		pip.custom_minimum_size = Vector2(10.0, 6.0)
-		pip.color = Color(0.33, 0.94, 1.0, 1.0) if i < cur else Color(0.18, 0.22, 0.24, 0.85)
+		if i < full_pips:
+			pip.color = Color(0.33, 0.94, 1.0, 1.0)
+		else:
+			pip.color = Color(0.18, 0.22, 0.24, 0.85)
+			if i == full_pips and frac > 0.04:
+				var fill := ColorRect.new()
+				fill.position = Vector2.ZERO
+				fill.size = Vector2(round(10.0 * frac), 6.0)
+				fill.color = Color(0.33, 0.94, 1.0, 1.0)
+				pip.add_child(fill)
 		_hp_bar.add_child(pip)
 
 

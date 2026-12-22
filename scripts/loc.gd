@@ -527,6 +527,22 @@ const STRINGS: Dictionary = {
 	"hud_time_ready": {"en": "[Q] TIME: READY", "de": "[Q] ZEIT: BEREIT", "uk": "[Q] ЧАС: ГОТОВО"},
 	"hud_dash_ready": {"en": "[C] DASH: READY", "de": "[C] DASH: BEREIT", "uk": "[C] РИВОК: ГОТОВО"},
 	"hud_dash_cd": {"en": "[C] DASH: %d%%", "de": "[C] DASH: %d%%", "uk": "[C] РИВОК: %d%%"},
+	"hud_armor": {"en": "ARMOR: x%d", "de": "PANZER: x%d", "uk": "БРОНЯ: x%d"},
+	"toast_dark_heart": {
+		"en": "BIO-HEART: +2 HP / OVERHEAL!",
+		"de": "BIO-HERZ: +2 HP / ÜBERHEILUNG!",
+		"uk": "БІО-СЕРЦЕ: +2 HP / НАД-ЖИТТЯ!",
+	},
+	"toast_dark_armor": {
+		"en": "NANO-ARMOR: +%d HIT BLOCKS!",
+		"de": "NANO-PANZER: +%d TREFFER-SCHUTZ!",
+		"uk": "БРОНЕПЛАСТИНА: +%d БЛОКИ УДАРІВ!",
+	},
+	"toast_dark_coins": {
+		"en": "DARK CACHE: +%d COINS!",
+		"de": "GEHEIMVERSTECK: +%d MÜNZEN!",
+		"uk": "ТАЄМНА СХОВАНКА: +%d КОЇНІВ!",
+	},
 	"hud_saved": {"en": "Progress Saved", "de": "Gespeichert", "uk": "Прогрес збережено"},
 	"obj_reach_exit": {"en": "GOAL: REACH THE BEACON", "de": "ZIEL: LEUCHTFEUER ERREICHEN", "uk": "МЕТА: ДІЙТИ ДО МАЯКА"},
 	"obj_eliminate": {"en": "GOAL: CLEAR THE SECTOR", "de": "ZIEL: SEKTOR SÄUBERN", "uk": "МЕТА: ЗАЧИСТИТИ СЕКТОР"},
@@ -824,6 +840,95 @@ const STRINGS: Dictionary = {
 		"de": "Du hast geholfen! Teleport zum Start von Sektor 9...",
 		"uk": "Ти допоміг другові! Телепортація на початок Сектора 9...",
 	},
+
+	# --- Biome 2 Transition Cutscene (After Sector 10 Boss) ---
+	"b2_comic_header": {
+		"en": "CHAPTER II // CITY APPROACH",
+		"de": "KAPITEL II // STADTGRENZE",
+		"uk": "РОЗДІЛ II // ДОРОГА ДО МІСТА",
+	},
+	"b2_comic_finish": {
+		"en": "Enter Sector 11 [Space]",
+		"de": "Sektor 11 betreten [Space]",
+		"uk": "Увійти в Сектор 11 [Space]",
+	},
+	"b2_comic_p1_tag": {
+		"en": "FAREWELL TO THE INFECTED FOREST",
+		"de": "ABSCHIED VOM INFIZIERTEN WALD",
+		"uk": "ПРОЩАННЯ ІЗ ЗАРАЖЕНИМ ЛІСОМ",
+	},
+	"b2_comic_p1_text": {
+		"en": "With Inter Virus defeated, the toxic spores over the forest begin to fade. Looking back one last time, the lone survivor leaves the mutated woods behind.",
+		"de": "Nach dem Sieg über Inter Virus lichten sich die giftigen Sporen über dem Wald. Ein letzter Blick zurück — die infizierte Wildnis liegt hinter dir.",
+		"uk": "Після перемоги над Inter Virus отруйні спори над лісом поволі розсіюються. Востаннє озирнувшись, герой залишає заражену природу позаду.",
+	},
+	"b2_comic_p2_tag": {
+		"en": "RUINED CITY ON THE HORIZON",
+		"de": "RUINENSTADT AM HORIZONT",
+		"uk": "ЗРУЙНОВАНЕ МІСТО НА ГОРИЗОНТІ",
+	},
+	"b2_comic_p2_text": {
+		"en": "Ahead rises the skyline of the fallen city under a crimson smog sunset. Searchlights sweep shattered avenues where civilization made its final stand.",
+		"de": "Vor dir erhebt sich die Skyline der gefallenen Stadt im roten Smog. Scheinwerfer tasten zerstörte Alleen ab, in denen die Zivilisation zuletzt kämpfte.",
+		"uk": "Попереду на горизонті височіють силуети зруйнованого міста під багряним небом. Прожектори нишпорять по розбитих проспектах нового біому.",
+	},
+	"b2_comic_p3_tag": {
+		"en": "NEW CHALLENGES AHEAD",
+		"de": "NEUE GEFAHREN VORAUS",
+		"uk": "НОВІ ВИКЛИКИ ПОПЕРЕДУ",
+	},
+	"b2_comic_p3_text": {
+		"en": "Armed infected patrols, ballistic-shield SBU units, and armored convoys guard every street. Survival here will demand sharper reflexes and stronger gear.",
+		"de": "Bewaffnete Infizierte, SBU-Einheiten mit Schutzschilden und gepanzerte Konvois blockieren jede Straße. Hier zählt jeder Reflex und jedes Upgrade.",
+		"uk": "Озброєні патрулі, бійці СБУ зі щитами та броньовані заслони перекривають кожну вулицю. Попереду набагато жорсткіші випробування.",
+	},
+	"b2_comic_p4_tag": {
+		"en": "CLOSER TO THE CURE",
+		"de": "NÄHER AN DER HEILUNG",
+		"uk": "БЛИЖЧЕ ДО РОЗГАДКИ ТА ЛІКІВ",
+	},
+	"b2_comic_p4_text": {
+		"en": "Deep inside the city, the original research spire still broadcasts a faint signal. Every step brings you closer to the origin of the virus — and a possible cure.",
+		"de": "Tief in der Stadt sendet der alte Forschungsturm noch ein schwaches Signal. Jeder Schritt bringt dich näher zum Ursprung des Virus — und einer möglichen Heilung.",
+		"uk": "У глибині міста дослідницька вежа досі подає слабкий сигнал. Кожен крок наближає до розгадки появи вірусу — та можливого його лікування.",
+	},
+
+	# --- Endless Mode Independent Shop ---
+	"endless_shop_btn": {
+		"en": "Arena Shop [B]",
+		"de": "Arena-Shop [B]",
+		"uk": "Магазин арени [B]",
+	},
+	"endless_shop_title": {
+		"en": "ENDLESS ARENA SHOP (RUN COINS: %d)",
+		"de": "ENDLOS-SHOP (RUN-MÜNZEN: %d)",
+		"uk": "МАГАЗИН АРЕНИ (КОЇНИ ЗАБІГУ: %d)",
+	},
+	"endless_shop_close": {
+		"en": "Resume Fight [B / ESC]",
+		"de": "Weiterkämpfen [B / ESC]",
+		"uk": "Повернутися в бій [B / ESC]",
+	},
+	"endless_shop_maxed": {
+		"en": "MAXED",
+		"de": "MAX",
+		"uk": "МАКС",
+	},
+	"endless_shop_bought": {
+		"en": "UPGRADE ACQUIRED: %s",
+		"de": "UPGRADE ERHALTEN: %s",
+		"uk": "ПРИДБАНО АПГРЕЙД: %s",
+	},
+	"endless_shop_no_coins": {
+		"en": "Not enough Endless coins!",
+		"de": "Nicht genug Endlos-Münzen!",
+		"uk": "Недостатньо коїнів забігу!",
+	},
+	"endless_hint_controls": {
+		"en": "A/D Move | Space x2 | S+Space Drop | LMB Shoot | E Time-Freeze | C Dash | B Shop | ESC",
+		"de": "A/D Laufen | Space x2 | S+Space Runter | LMT Feuer | E Zeitstopp | C Dash | B Shop | ESC",
+		"uk": "A/D Біг | Space ×2 | S+Space Вниз | ЛКМ Вогонь | E Зупинка часу | C Ривок | B Магазин | ESC",
+	},
 }
 
 ## Short sector button names for Shop (1..20) in all 3 languages
@@ -885,14 +990,14 @@ const SECTOR_TITLES: Dictionary = {
 ## Bottom HUD control/tactical hints per level category
 const HINTS: Dictionary = {
 	"default_b1": {
-		"en": "A/D Move | Space x2 Jump | LMB 360° Fire | 1-4 Weapons | Shift Jetpack | ESC Pause",
-		"de": "A/D Laufen | Space x2 Sprung | LMT 360° Feuer | 1-4 Waffen | Shift Jetpack | ESC Pause",
-		"uk": "A/D Біг | Space ×2 Стрибок | ЛКМ 360° Вогонь | 1-4 Зброя | Shift Джетпак | ESC Пауза",
+		"en": "A/D Move | Space x2 | S+Space Drop | LMB 360° | E Time-Freeze | C Dash | Shift Jetpack | ESC",
+		"de": "A/D Laufen | Space x2 | S+Space Runter | LMT 360° | E Zeitstopp | C Dash | Shift Jetpack | ESC",
+		"uk": "A/D Біг | Space ×2 | S+Space Вниз | ЛКМ 360° | E Зупинка часу | C Ривок | Shift Джетпак | ESC",
 	},
 	"default_b2": {
-		"en": "A/D Move | Space x2 | LMB 360° | 1-4 Weapons | Shift Jetpack | Q Bullet-Time | C Dash | ESC",
-		"de": "A/D Laufen | Space x2 | LMT 360° | 1-4 Waffen | Shift Jetpack | Q Zeitlupe | C Dash | ESC",
-		"uk": "A/D Біг | Space ×2 | ЛКМ 360° | 1-4 Зброя | Shift Джетпак | Q Bullet-Time | C Ривок | ESC",
+		"en": "A/D Move | Space x2 | S+Space Drop | LMB 360° | E Time-Freeze | C Dash | Shift Jetpack | ESC",
+		"de": "A/D Laufen | Space x2 | S+Space Runter | LMT 360° | E Zeitstopp | C Dash | Shift Jetpack | ESC",
+		"uk": "A/D Біг | Space ×2 | S+Space Вниз | ЛКМ 360° | E Зупинка часу | C Ривок | Shift Джетпак | ESC",
 	},
 	"delivery": {
 		"en": "DELIVER THE CURE TO THE BEACON! [E] Drop/Pick up | 2 Delivery Chances | ESC Pause",

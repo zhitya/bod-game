@@ -3,8 +3,9 @@ extends CharacterBody2D
 ## Player Survivor controller: 2D platforming with coyote time & double jump,
 ## 360-degree mouse aiming, WeaponData-driven shooting, Energy Shield, Jetpack Mk.I/II,
 ## Bullet-Time ([Q]), and Tactical Dash ([C]).
-signal health_changed(current_hp: int, max_hp: int)
+signal health_changed(current_hp: float, max_hp: int)
 signal shield_changed(shield_ready: bool, regen_ratio: float, shield_level: int)
+signal armor_changed(charges: int)
 signal bullet_time_changed(active: bool, ratio: float, level: int)
 signal dash_changed(ready: bool, ratio: float, level: int)
 signal weapon_changed(weapon_name: String)
@@ -24,9 +25,10 @@ signal shot_fired(bullet: Node2D)
 @export var jetpack_recharge_duration: float = 2.0
 @export var jetpack_fly_speed: float = -115.0
 
-# Tactical Dash (Biome 2: [C] / [Ctrl])
-@export var dash_speed: float = 260.0
-@export var dash_duration: float = 0.16
+# Tactical Dash (Biome 2: [C] / [Ctrl] — high-speed dash-through with full i-frames & impact damage)
+@export var dash_speed: float = 385.0
+@export var dash_duration: float = 0.20
+@export var dash_damage: int = 4
 
 # Combat parameters
 @export var max_hp: int = 5
@@ -47,7 +49,7 @@ const MUZZLE_RADIUS: float = 9.0
 @onready var camera: Camera2D = $Camera2D
 @onready var hurtbox: Area2D = $Hurtbox
 
-var current_hp: int = 5
+var current_hp: float = 5.0
 var owned_weapons: Array[WeaponData] = []
 var weapon_index: int = 0
 var carried_cargo: Node2D = null
@@ -59,9 +61,10 @@ var reload_timer: float = 0.0
 var is_rooted_by_weapon: bool = false
 var force_shoot_held: bool = false
 
-# Energy Shield (Lv.1 = 14s regen, Lv.2 = 10s regen)
+# Energy Shield (Lv.1 = 14s regen, Lv.2 = 10s regen) & sector-scoped Tactical Armor plates
 var shield_ready: bool = false
 var shield_regen_timer: float = 0.0
+var tactical_armor_charges: int = 0
 
 # Jetpack runtime state
 var has_jetpack: bool = false
@@ -70,14 +73,18 @@ var jetpack_fuel: float = 6.5
 var jetpack_exhausted: bool = false
 var jetpack_flying: bool = false
 
-# Biome 2 active abilities: Bullet-Time ([Q]/[F]) and Tactical Dash ([C]/[Ctrl])
+# Biome 2 active abilities: Time-Freeze Burst ([E]/[Q]/[F]) and Tactical Dash ([C]/[Ctrl])
 var bullet_time_active: bool = false
 var bullet_time_timer: float = 0.0
 var bullet_time_cd: float = 0.0
 var dash_timer: float = 0.0
 var dash_cd: float = 0.0
 var dash_dir: float = 1.0
+var _dash_hit_enemies: Array[Node] = []
 var _base_move_speed: float = 95.0
+var _hp_regen_timer: float = 0.0
+var _last_down_tap_ms: int = -1000
+var endless_isolated_mode: bool = false
 
 var facing: float = 1.0
 var aim_direction: Vector2 = Vector2.RIGHT
@@ -125,28 +132,28 @@ func _ready() -> void:
 			weapon = WeaponData.new()
 			weapon.bullet_scene = DEFAULT_BULLET_SCENE
 		owned_weapons.append(weapon)
-	weapon_index = clampi(GameState.equipped_weapon_index, 0, owned_weapons.size() - 1)
+	weapon_index = 0 if GameState.endless_active else clampi(GameState.equipped_weapon_index, 0, owned_weapons.size() - 1)
 	weapon = owned_weapons[weapon_index]
 	for w in owned_weapons:
 		if w.mag_size > 0:
 			weapon_mag_ammo[w.weapon_id] = w.mag_size
 
-	max_hp += GameState.bonus_max_hp + (2 if GameState.horseman_defeated else 0)
-	current_hp = max_hp
+	max_hp += GameState.get_eff_bonus_hp()
+	current_hp = float(max_hp)
 
 	# Initialize Energy Shield
-	shield_ready = GameState.shield_level > 0
+	shield_ready = GameState.get_eff_shield_level() > 0
 	shield_regen_timer = 0.0
 	shield_sprite.visible = shield_ready
-	shield_changed.emit(shield_ready, 1.0 if shield_ready else 0.0, GameState.shield_level)
+	shield_changed.emit(shield_ready, 1.0 if shield_ready else 0.0, GameState.get_eff_shield_level())
 
 	# Festive Santa skin (after buying Kolomoychyk) — Sguvno NEVER replaces the hero sprite
 	if GameState.kolomoychyk_bought:
 		sprite.texture = SANTA_SKIN_TEX
 
 	# Initialize Jetpack (Mk.I = 6.5s, Mk.II = 10.0s with faster lift and recharge)
-	has_jetpack = GameState.jetpack_unlocked
-	has_jetpack_mk2 = GameState.jetpack_unlocked and GameState.jetpack_mk2_unlocked
+	has_jetpack = GameState.get_eff_jetpack()
+	has_jetpack_mk2 = GameState.get_eff_jetpack_mk2()
 	if has_jetpack_mk2:
 		jetpack_max_fuel = 10.0
 		jetpack_recharge_duration = 1.1
@@ -162,21 +169,25 @@ func _ready() -> void:
 	bullet_time_timer = 0.0
 	bullet_time_cd = 0.0
 	GameState.enemy_time_scale = 1.0
+	GameState.time_stop_active = false
 	dash_timer = 0.0
 	dash_cd = 0.0
-	bullet_time_changed.emit(false, 1.0, GameState.slowmo_level)
-	dash_changed.emit(true, 1.0, GameState.dash_level)
+	_hp_regen_timer = 0.0
+	bullet_time_changed.emit(false, 1.0, max(1, GameState.get_eff_slowmo_level()))
+	dash_changed.emit(true, 1.0, GameState.get_eff_dash_level())
 
 	last_safe_position = global_position
 	muzzle_flash.color = weapon.muzzle_flash_color
 	hurtbox.area_entered.connect(_on_hurtbox_area_entered)
 	health_changed.emit(current_hp, max_hp)
+	armor_changed.emit(tactical_armor_charges)
 	weapon_changed.emit(weapon.weapon_name)
 	_emit_weapon_ammo()
 
 
 func _exit_tree() -> void:
 	GameState.enemy_time_scale = 1.0
+	GameState.time_stop_active = false
 	AudioManager.set_jetpack_active(false)
 	AudioManager.set_bullet_time_fx(false)
 
@@ -201,11 +212,20 @@ func _unhandled_input(event: InputEvent) -> void:
 			trigger_dash()
 		elif event.physical_keycode == KEY_SPACE:
 			_space_jump_just_pressed = true
+		elif event.physical_keycode == KEY_S or event.physical_keycode == KEY_DOWN:
+			var now_ms: int = Time.get_ticks_msec()
+			if now_ms - _last_down_tap_ms <= 280:
+				_try_drop_through_platform()
+				_last_down_tap_ms = -1000
+			else:
+				_last_down_tap_ms = now_ms
 		elif event.physical_keycode == KEY_E:
 			if _try_interact_nearby():
 				return
 			if carried_cargo != null and is_instance_valid(carried_cargo) and carried_cargo.has_method("drop_to_ground"):
 				carried_cargo.drop_to_ground()
+				return
+			activate_bullet_time()
 	elif event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP and owned_weapons.size() > 1:
 			_equip_weapon((weapon_index + 1) % owned_weapons.size())
@@ -214,31 +234,46 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func activate_bullet_time() -> bool:
-	if is_dead or GameState.slowmo_level <= 0 or bullet_time_active or bullet_time_cd > 0.0:
+	if is_dead or bullet_time_active or bullet_time_cd > 0.0:
 		return false
 	bullet_time_active = true
 	bullet_time_timer = GameState.get_slowmo_duration()
-	GameState.enemy_time_scale = 0.35
+	GameState.time_stop_active = true
+	GameState.enemy_time_scale = 0.0
 	AudioManager.set_bullet_time_fx(true)
-	bullet_time_changed.emit(true, 1.0, GameState.slowmo_level)
+	bullet_time_changed.emit(true, 1.0, max(1, GameState.get_eff_slowmo_level()))
 	return true
 
 
 func trigger_dash() -> bool:
-	if is_dead or is_rooted_by_weapon or slime_overlap_count > 0 or GameState.dash_level <= 0 or dash_timer > 0.0 or dash_cd > 0.0:
+	if is_dead or is_rooted_by_weapon or slime_overlap_count > 0 or GameState.get_eff_dash_level() <= 0 or dash_timer > 0.0 or dash_cd > 0.0:
 		return false
 	is_climbing = false
+	_dash_hit_enemies.clear()
 	var input_dir: float = Input.get_axis("move_left", "move_right")
 	dash_dir = sign(input_dir) if abs(input_dir) > 0.05 else facing
 	facing = dash_dir
 	dash_timer = dash_duration
 	dash_cd = GameState.get_dash_cooldown()
-	invuln_timer = max(invuln_timer, dash_duration + 0.08)
+	invuln_timer = max(invuln_timer, dash_duration + 0.12)
 	velocity.x = dash_dir * dash_speed
 	velocity.y = 0.0
-	AudioManager.play_sfx("dash_whoosh", -3.0, 0.06)
+	AudioManager.play_sfx("dash_whoosh", -2.5, 0.06)
 	_spawn_dash_particles()
-	dash_changed.emit(false, 0.0, GameState.dash_level)
+	dash_changed.emit(false, 0.0, GameState.get_eff_dash_level())
+	return true
+
+
+## Drop cleanly through thin one-way platforms (never into thick solid ground).
+func _try_drop_through_platform() -> bool:
+	if is_dead or is_climbing or not is_on_floor():
+		return false
+	# Verify empty air exists 11px below feet so we only drop through thin 10px one-way platforms.
+	if test_move(global_transform.translated(Vector2(0.0, 11.0)), Vector2(0.0, 2.0)):
+		return false
+	global_position.y += 3.0
+	velocity.y = max(velocity.y, 45.0)
+	coyote_timer = 0.0
 	return true
 
 
@@ -250,7 +285,8 @@ func _equip_weapon(idx: int) -> void:
 		is_reloading = false
 		reload_timer = 0.0
 	weapon_index = idx
-	GameState.set_equipped_weapon_index(idx)
+	if not GameState.endless_active:
+		GameState.set_equipped_weapon_index(idx)
 	weapon = owned_weapons[idx]
 	muzzle_flash.color = weapon.muzzle_flash_color
 	AudioManager.play_sfx("weapon_switch", -5.0, 0.05)
@@ -269,7 +305,7 @@ func _start_weapon_reload() -> void:
 	is_reloading = true
 	var dur: float = weapon.reload_duration
 	# Spectral Loader Champion reward: beating Headless Horseman speeds Minigun reload to 2.2s
-	if weapon.weapon_id == "minigun" and GameState.horseman_defeated:
+	if weapon.weapon_id == "minigun" and GameState.horseman_defeated and not GameState.endless_active:
 		dur = min(dur, 2.2)
 	dur *= run_reload_mult
 	reload_timer = max(0.2, dur)
@@ -311,7 +347,7 @@ func revive_at_checkpoint(pos: Vector2) -> void:
 	is_climbing = false
 	is_reloading = false
 	reload_timer = 0.0
-	current_hp = max_hp
+	current_hp = float(max_hp)
 	global_position = pos
 	velocity = Vector2.ZERO
 	jumps_left = max_jumps
@@ -325,13 +361,34 @@ func revive_at_checkpoint(pos: Vector2) -> void:
 
 
 ## Heal the player by up to amount HP (used on Normal difficulty checkpoint activation).
-func heal(amount: int) -> void:
-	if is_dead or amount <= 0:
+func heal(amount: float) -> void:
+	if is_dead or amount <= 0.0:
 		return
-	var next_hp: int = min(max_hp, current_hp + amount)
-	if next_hp != current_hp:
+	var next_hp: float = snappedf(minf(float(max_hp), current_hp + amount), 0.01)
+	if not is_equal_approx(next_hp, current_hp):
 		current_hp = next_hp
 		health_changed.emit(current_hp, max_hp)
+
+
+## Apply Dark Zone Bio-Heart reward: restores +2 HP, converting excess into +1 sector Overheal Max HP.
+func apply_dark_heart_bonus() -> void:
+	if is_dead:
+		return
+	var missing: float = float(max_hp) - current_hp
+	if missing >= 2.0 - 0.01:
+		heal(2.0)
+	else:
+		max_hp += 1
+		current_hp = float(max_hp)
+		health_changed.emit(current_hp, max_hp)
+
+
+## Grant sector-scoped Tactical Nano-Armor charges (absorbs direct hits when Energy Shield is down).
+func grant_tactical_armor(charges: int = 2) -> void:
+	if is_dead or charges <= 0:
+		return
+	tactical_armor_charges = min(4, tactical_armor_charges + charges)
+	armor_changed.emit(tactical_armor_charges)
 
 
 ## Grant run-only Max HP bonus and optional full heal (used in Endless Mode upgrades & boss rewards).
@@ -340,9 +397,9 @@ func add_run_max_hp(delta_hp: int, heal_full: bool = true) -> void:
 		return
 	max_hp += max(0, delta_hp)
 	if heal_full:
-		current_hp = max_hp
+		current_hp = float(max_hp)
 	else:
-		current_hp = min(max_hp, current_hp + max(0, delta_hp))
+		current_hp = snappedf(minf(float(max_hp), current_hp + float(max(0, delta_hp))), 0.01)
 	health_changed.emit(current_hp, max_hp)
 
 
@@ -355,7 +412,7 @@ func grant_run_shield(regen_sec: float = 10.0) -> void:
 	shield_ready = true
 	shield_regen_timer = 0.0
 	shield_sprite.visible = true
-	shield_changed.emit(true, 1.0, max(1, GameState.shield_level))
+	shield_changed.emit(true, 1.0, max(1, GameState.get_eff_shield_level()))
 
 
 ## Notify player of an enemy kill for Endless Vampiric Rounds healing.
@@ -419,14 +476,15 @@ func _try_interact_nearby() -> bool:
 	return false
 
 
-func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO, apply_difficulty_scale: bool = true) -> void:
-	if is_dead or invuln_timer > 0.0 or amount <= 0:
+func take_damage(amount: float, source_position: Vector2 = Vector2.ZERO, apply_difficulty_scale: bool = true) -> void:
+	if is_dead or invuln_timer > 0.0 or amount <= 0.0:
 		return
 
-	var final_damage: int = GameState.scale_damage_to_player(amount) if apply_difficulty_scale else amount
+	var final_damage: float = GameState.scale_damage_to_player(amount) if apply_difficulty_scale else amount
+	_hp_regen_timer = 0.0
 
 	# Energy Shield completely absorbs 1 incoming hit (including heavy boss attacks)
-	var eff_shield_lvl: int = max(GameState.shield_level, 1 if run_shield_regen_override > 0.0 else 0)
+	var eff_shield_lvl: int = max(GameState.get_eff_shield_level(), 1 if run_shield_regen_override > 0.0 else 0)
 	var eff_shield_regen: float = run_shield_regen_override if run_shield_regen_override > 0.0 else GameState.get_shield_regen_seconds()
 	if shield_ready:
 		shield_ready = false
@@ -438,27 +496,39 @@ func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO, apply_dif
 		shield_changed.emit(false, 0.0, eff_shield_lvl)
 		return
 
+	# Tactical Nano-Armor Plate from Dark Zones blocks 1 incoming hit per charge
+	if tactical_armor_charges > 0:
+		tactical_armor_charges -= 1
+		invuln_timer = 0.65
+		AudioManager.play_sfx("shield_block", -2.5, 0.08)
+		_spawn_shield_break_particles()
+		armor_changed.emit(tactical_armor_charges)
+		return
+
 	# Reset shield regeneration timer whenever taking direct damage
 	if eff_shield_lvl > 0:
 		shield_regen_timer = eff_shield_regen
 		shield_changed.emit(false, 0.0, eff_shield_lvl)
 
-	current_hp = max(0, current_hp - final_damage)
+	current_hp = snappedf(maxf(0.0, current_hp - final_damage), 0.01)
+	if current_hp < 0.04:
+		current_hp = 0.0
 	health_changed.emit(current_hp, max_hp)
 
 	# If carrying fragile delivery cargo, damage the container by 1 HP when hit
 	if carried_cargo != null and is_instance_valid(carried_cargo) and carried_cargo.has_method("take_damage"):
 		carried_cargo.take_damage(1, source_position)
 
-	if current_hp <= 0:
+	if current_hp <= 0.0:
 		is_dead = true
 		jetpack_flying = false
 		bullet_time_active = false
+		GameState.time_stop_active = false
 		GameState.enemy_time_scale = 1.0
 		AudioManager.set_jetpack_active(false)
 		AudioManager.set_bullet_time_fx(false)
 		AudioManager.play_sfx("player_death", -1.0, 0.03)
-		bullet_time_changed.emit(false, 0.0, GameState.slowmo_level)
+		bullet_time_changed.emit(false, 0.0, GameState.get_eff_slowmo_level())
 		velocity = Vector2.ZERO
 		sprite.frame = 5
 		sprite.modulate = Color(1.0, 0.55, 0.55, 0.85)
@@ -500,7 +570,7 @@ func _physics_process(delta: float) -> void:
 	_space_jump_just_pressed = false
 
 	# 0. Energy Shield regeneration (supports Campaign levels + Endless Mode run shield override)
-	var eff_shield_lvl: int = max(GameState.shield_level, 1 if run_shield_regen_override > 0.0 else 0)
+	var eff_shield_lvl: int = max(GameState.get_eff_shield_level(), 1 if run_shield_regen_override > 0.0 else 0)
 	if eff_shield_lvl > 0 and not shield_ready:
 		var total_regen: float = run_shield_regen_override if run_shield_regen_override > 0.0 else GameState.get_shield_regen_seconds()
 		shield_regen_timer = max(0.0, shield_regen_timer - delta)
@@ -513,28 +583,39 @@ func _physics_process(delta: float) -> void:
 		else:
 			shield_changed.emit(false, ratio, eff_shield_lvl)
 
-	# 0.5. Bullet-Time and Tactical Dash cooldown timers
-	if GameState.slowmo_level > 0:
-		if bullet_time_active:
-			bullet_time_timer = max(0.0, bullet_time_timer - delta)
-			var dur: float = max(0.01, GameState.get_slowmo_duration())
-			if bullet_time_timer <= 0.0:
-				bullet_time_active = false
-				GameState.enemy_time_scale = 1.0
-				AudioManager.set_bullet_time_fx(false)
-				bullet_time_cd = GameState.get_slowmo_cooldown()
-				bullet_time_changed.emit(false, 0.0, GameState.slowmo_level)
-			else:
-				bullet_time_changed.emit(true, bullet_time_timer / dur, GameState.slowmo_level)
-		elif bullet_time_cd > 0.0:
-			bullet_time_cd = max(0.0, bullet_time_cd - delta)
-			var cd_max: float = max(0.01, GameState.get_slowmo_cooldown())
-			bullet_time_changed.emit(false, 1.0 - (bullet_time_cd / cd_max), GameState.slowmo_level)
+	# 0.5. Time-Freeze Burst ([E]/[Q]) and Tactical Dash cooldown timers
+	if bullet_time_active:
+		bullet_time_timer = max(0.0, bullet_time_timer - delta)
+		var dur: float = max(0.01, GameState.get_slowmo_duration())
+		if bullet_time_timer <= 0.0:
+			bullet_time_active = false
+			GameState.time_stop_active = false
+			GameState.enemy_time_scale = 1.0
+			AudioManager.set_bullet_time_fx(false)
+			bullet_time_cd = GameState.get_slowmo_cooldown()
+			bullet_time_changed.emit(false, 0.0, max(1, GameState.get_eff_slowmo_level()))
+		else:
+			bullet_time_changed.emit(true, bullet_time_timer / dur, max(1, GameState.get_eff_slowmo_level()))
+	elif bullet_time_cd > 0.0:
+		bullet_time_cd = max(0.0, bullet_time_cd - delta)
+		var cd_max: float = max(0.01, GameState.get_slowmo_cooldown())
+		bullet_time_changed.emit(false, 1.0 - (bullet_time_cd / cd_max), max(1, GameState.get_eff_slowmo_level()))
 
-	if GameState.dash_level > 0 and dash_cd > 0.0:
+	# 0.6. Out-of-combat passive HP regeneration (+1 HP every 35s without taking damage; 50s on Veteran)
+	if current_hp < float(max_hp):
+		var regen_interval: float = 50.0 if GameState.difficulty == GameState.Difficulty.VETERAN else 35.0
+		_hp_regen_timer += delta
+		if _hp_regen_timer >= regen_interval:
+			_hp_regen_timer = 0.0
+			heal(1.0)
+			AudioManager.play_sfx("checkpoint_chime", -10.0, 0.05)
+	else:
+		_hp_regen_timer = 0.0
+
+	if GameState.get_eff_dash_level() > 0 and dash_cd > 0.0:
 		dash_cd = max(0.0, dash_cd - delta)
 		var d_max: float = max(0.01, GameState.get_dash_cooldown())
-		dash_changed.emit(dash_cd <= 0.0, 1.0 - (dash_cd / d_max), GameState.dash_level)
+		dash_changed.emit(dash_cd <= 0.0, 1.0 - (dash_cd / d_max), GameState.get_eff_dash_level())
 
 	var is_dashing: bool = dash_timer > 0.0
 	var wants_shoot: bool = Input.is_action_pressed("shoot") or force_shoot_held
@@ -563,6 +644,19 @@ func _physics_process(delta: float) -> void:
 		velocity.y = 0.0
 		jetpack_flying = false
 		is_climbing = false
+		# Dash-through impact strike: damage & knock back enemies we slice through during Dash!
+		var cur_scene := get_tree().current_scene
+		var enemies_root := cur_scene.get_node_or_null("Entities/Enemies") if cur_scene != null else null
+		if enemies_root == null and cur_scene != null:
+			enemies_root = cur_scene.get_node_or_null("Enemies")
+		if enemies_root != null:
+			for foe in enemies_root.get_children():
+				if foe is Node2D and is_instance_valid(foe) and not (foe in _dash_hit_enemies):
+					if (foe as Node2D).global_position.distance_to(global_position + Vector2(0.0, -7.0)) <= 24.0:
+						if foe.has_method("take_damage"):
+							_dash_hit_enemies.append(foe)
+							foe.take_damage(dash_damage, global_position)
+							AudioManager.play_sfx("hit_crit", -4.0, 0.08, 45)
 	else:
 		if is_rooted_by_weapon:
 			dash_timer = 0.0
@@ -581,19 +675,34 @@ func _physics_process(delta: float) -> void:
 				jetpack_flying = false
 				AudioManager.play_sfx("jetpack_empty", -3.0, 0.05)
 		else:
-			# 1.5. Ladder engagement & climbing state (W/Up or S/Down while overlapping a ladder)
-			if not overlapping_ladders.is_empty() and ladder_jump_lockout <= 0.0 and not is_rooted_by_weapon:
+			# 1.5. Ladder engagement & climbing state (W/Up or S/Down, including descending through one-way platforms)
+			var active_ladder: Area2D = overlapping_ladders[0] if not overlapping_ladders.is_empty() else null
+			var ladder_extends_below: bool = active_ladder != null and global_position.y < active_ladder.global_position.y - 10.0
+			if active_ladder != null and ladder_jump_lockout <= 0.0 and not is_rooted_by_weapon:
 				if not is_climbing and abs(climb_axis) > 0.1:
-					if climb_axis < 0.0 or not is_on_floor():
+					if climb_axis < 0.0 or not is_on_floor() or ladder_extends_below:
 						is_climbing = true
 						jumps_left = max_jumps
 						velocity.y = 0.0
+						if climb_axis > 0.1 and is_on_floor() and ladder_extends_below:
+							global_position.x = move_toward(global_position.x, active_ladder.global_position.x, 6.0)
+							global_position.y += 2.5
 			if is_climbing:
 				jumps_left = max_jumps
 				coyote_timer = coyote_duration
 				velocity.y = climb_axis * climb_speed
-				if is_on_floor() and climb_axis > 0.1:
-					is_climbing = false
+				if active_ladder != null and climb_axis <= 0.0:
+					var h_tiles: int = max(2, int(active_ladder.get("height_tiles"))) if "height_tiles" in active_ladder else 5
+					var ladder_top_y: float = active_ladder.global_position.y - float(h_tiles) * 16.0
+					if global_position.y <= ladder_top_y:
+						global_position.y = ladder_top_y
+						velocity.y = 0.0
+						is_climbing = false
+				if is_climbing and is_on_floor() and climb_axis > 0.1:
+					if ladder_extends_below:
+						global_position.y += 2.5
+					else:
+						is_climbing = false
 			else:
 				# Standard gravity, coyote time, and ground jetpack recharge
 				if is_on_floor():
@@ -642,7 +751,9 @@ func _physics_process(delta: float) -> void:
 		else:
 			velocity.x = move_toward(velocity.x, 0.0, eff_move_speed * 14.0 * delta)
 
-	# 4. Jump and double jump (suppress W/Up jump while grabbing a ladder; Space jumps off ladders)
+	# 4. Jump and double jump (S+Space drops through one-way platforms; W/Up suppressed on ladder)
+	if space_pressed_now and Input.is_action_pressed("climb_down") and not is_climbing and _try_drop_through_platform():
+		space_pressed_now = false
 	var ladder_suppresses_jump: bool = (is_climbing or (not overlapping_ladders.is_empty() and Input.is_action_pressed("climb_up"))) and not space_pressed_now
 	var wants_jump: bool = (space_pressed_now if is_climbing else (Input.is_action_just_pressed("jump") and not ladder_suppresses_jump))
 	if wants_jump and not jetpack_flying and not is_dashing and not is_rooted_by_weapon:
@@ -890,10 +1001,10 @@ func _check_overlapping_hazards() -> void:
 func _apply_hazard_from_area(area: Area2D) -> void:
 	if area == null or is_dead or invuln_timer > 0.0:
 		return
-	var dmg: int = 0
+	var dmg: float = 0.0
 	if area.has_meta("contact_damage"):
-		dmg = int(area.get_meta("contact_damage"))
+		dmg = float(area.get_meta("contact_damage"))
 	elif area.get_parent() != null and "contact_damage" in area.get_parent():
-		dmg = int(area.get_parent().contact_damage)
-	if dmg > 0:
+		dmg = float(area.get_parent().contact_damage)
+	if dmg > 0.0:
 		take_damage(dmg, area.global_position, true)

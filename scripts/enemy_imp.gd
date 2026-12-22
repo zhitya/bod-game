@@ -11,7 +11,7 @@ enum State { PATROL, CHASE, TELEGRAPH, LUNGE, RECOVER, DEAD }
 @export var is_boss_minion: bool = false
 @export var contact_damage: int = 1
 @export var knife_damage: int = 1
-@export var coin_reward: int = 45
+@export var coin_reward: int = 22
 @export var gravity: float = 680.0
 @export var patrol_speed: float = 52.0
 @export var chase_speed: float = 114.0
@@ -66,6 +66,10 @@ func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> void:
 		_die()
 
 
+func _has_wall_ahead(dir: float, margin: float = 10.0) -> bool:
+	return test_move(global_transform, Vector2(dir * margin, 0.0))
+
+
 func _physics_process(delta: float) -> void:
 	if state == State.DEAD:
 		return
@@ -89,9 +93,10 @@ func _physics_process(delta: float) -> void:
 	match state:
 		State.PATROL:
 			var edge_ray: RayCast2D = floor_left if facing < 0.0 else floor_right
-			if is_on_floor() and (is_on_wall() or not edge_ray.is_colliding()):
+			if is_on_floor() and (is_on_wall() or not edge_ray.is_colliding() or _has_wall_ahead(facing, 10.0)):
 				facing = -facing
-			velocity.x = (facing * patrol_speed + knockback_x) * GameState.enemy_time_scale
+			var move_x: float = 0.0 if _has_wall_ahead(facing, 10.0) else facing * patrol_speed
+			velocity.x = (move_x + knockback_x) * GameState.enemy_time_scale
 			if player_alive and dist <= detect_radius:
 				state = State.CHASE
 		State.CHASE:
@@ -102,7 +107,7 @@ func _physics_process(delta: float) -> void:
 				if abs(dx) > 6.0:
 					facing = sign(dx)
 				var edge_ray: RayCast2D = floor_left if facing < 0.0 else floor_right
-				if is_on_floor() and not edge_ray.is_colliding() and not is_boss_minion:
+				if (is_on_floor() and not edge_ray.is_colliding() and not is_boss_minion) or _has_wall_ahead(facing, 10.0):
 					velocity.x = knockback_x * GameState.enemy_time_scale
 				else:
 					velocity.x = (facing * chase_speed + knockback_x) * GameState.enemy_time_scale

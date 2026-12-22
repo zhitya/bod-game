@@ -16,6 +16,9 @@ var _hit_targets: Array[Node] = []
 var _override_texture: Texture2D = null
 var _override_color: Color = Color.WHITE
 var _age: float = 0.0
+var _frozen_in_time: bool = false
+var _freeze_travel_px: float = 0.0
+var _burst_released: bool = false
 
 @onready var sprite: Sprite2D = $Sprite2D
 
@@ -61,6 +64,26 @@ func apply_run_modifiers(dmg_mult: float, range_mult: float, extra_pierce: int, 
 
 
 func _physics_process(delta: float) -> void:
+	# Time-Freeze Burst: bullets fired during [E] Time-Stop travel 14px out of the muzzle,
+	# suspend in stasis, then unleash together at 1.35x speed when time resumes!
+	if GameState.time_stop_active:
+		if not _frozen_in_time:
+			var step_px: float = speed * delta
+			position += direction * step_px
+			_freeze_travel_px += step_px
+			if _freeze_travel_px >= 14.0:
+				_frozen_in_time = true
+		if _frozen_in_time:
+			var pulse: float = 0.85 + 0.15 * sin(float(Time.get_ticks_msec()) * 0.018)
+			sprite.modulate = Color(0.55, 0.92, 1.0, pulse)
+		return
+	elif _frozen_in_time:
+		_frozen_in_time = false
+		if not _burst_released:
+			_burst_released = true
+			speed *= 1.35
+		sprite.modulate = _override_color
+
 	position += direction * speed * delta
 	_age += delta
 	# Visual fade-out & taper during the final 22% of effective bullet range (pause-safe!)

@@ -8,7 +8,7 @@ signal died(enemy: Node2D)
 @export var leap_velocity: Vector2 = Vector2(185.0, -210.0)
 @export var gravity: float = 680.0
 @export var contact_damage: int = 1
-@export var coin_reward: int = 18
+@export var coin_reward: int = 9
 
 const TEX: Texture2D = preload("res://assets/sprites/endless/enemy_hell_hound.png")
 
@@ -74,7 +74,10 @@ func _physics_process(delta: float) -> void:
 			facing = sign(dx)
 		_leap_cd -= dt
 		if is_on_floor():
-			if abs(dx) < 150.0 and _leap_cd <= 0.0:
+			var wall_ahead: bool = test_move(global_transform, Vector2(facing * 10.0, 0.0))
+			if wall_ahead:
+				velocity.x = 0.0
+			elif abs(dx) < 150.0 and _leap_cd <= 0.0:
 				velocity.x = facing * leap_velocity.x * GameState.enemy_time_scale
 				velocity.y = leap_velocity.y
 				_leap_cd = 2.0

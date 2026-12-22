@@ -1,6 +1,6 @@
 # Technical Architecture (Godot 4.8)
 
-> **Статус документа:** Living Document (синхронізовано з Milestone 4.2)  
+> **Статус документа:** Living Document (синхронізовано з `v1.6.1`)  
 > **Проєкт:** `B.O.D. (Bads Own Dimension)`  
 > **Рушій:** `Godot v4.8-stable` (`GL Compatibility`), запуск: [open_godot.bat](file:///c:/Users/PC/googleprojects/firstsimplegame/open_godot.bat) / [play_game.bat](file:///c:/Users/PC/googleprojects/firstsimplegame/play_game.bat), збірки ([export_presets.cfg](file:///c:/Users/PC/googleprojects/firstsimplegame/export_presets.cfg)): Windows `build/windows/B.O.D.exe` (`embed_pck=true`, GitHub Release `v1.0`) та HTML5 Web `build/web/index.html` (Single-Threaded WebAssembly, GitHub Pages `https://zhitya.github.io/bod-game/`)
 
@@ -100,3 +100,14 @@
   - `bullet.gd`: паузо-безпечний лічильник `_age` у `_physics_process`, плавне згасання/звуження в останні 22% дальності (`_dissipate_at_range`) та метод `apply_run_modifiers(...)` для roguelike-бафів.
   - `player.gd`: тимчасові модифікатори забігу (`run_damage_mult`, `run_fire_rate_mult`, `run_range_mult`, `run_extra_pellets`, `run_extra_pierce`, `run_explosive_radius`, `run_vampiric_step`, `run_shield_regen_override`).
   - `scenes/endless_menu.tscn` + `scripts/endless/endless_menu.gd` та `scenes/endless_arena.tscn` + `scripts/endless/endless_arena.gd` + 5 біомних акторів (`enemy_hell_hound`, `enemy_lab_drone`, `enemy_skeleton`, `boss_lab_mutant`, `boss_bone_warden`, `endless_medkit`) + постійні поля рекордів `endless_biome_records` у `game_state.gd`.
+- **Візуальна архітектура, темні зони, стельові перешкоди та тактична броня (`v1.6.1`):**
+  - `level.gd::_align_tall_parallax()`: фіксує `SkyLayer` у 1:1 піксельній сітці (`scroll_scale.y = 0.0`, `scale = Vector2.ONE`, без вертикального розтягування) і вирівнює `640×540` `FarLayer`/`MidLayer` (`scroll_scale.y = 0.22 / 0.44`).
+  - `level.gd::_connect_enemy()`: підтримує метадані `optional_ambush = true` для ворогів-засідок у темних зонах (підключає `_on_optional_enemy_died` із видачею коїнів і записом `record_enemy_kill()`, не збільшуючи обов'язковий лічильник `total_enemies` для `ELIMINATE_ALL`).
+  - `dark_subroom.gd`: двошаровий GL-Compatibility шейдер — внутрішня стіна гроту/бункера (`BACKWALL_SHADER_CODE`, `z_index = -2`) + зовнішня завіса темряви з м'яким супереліптичним рваним краєм і UV-променем героя (`SHROUD_SHADER_CODE`, `z_index = 8`).
+  - `dark_zone_pickup.tscn/.gd` + `player.gd` + `hud.gd`: тактичні бонуси сектора (`BIO_HEART` → `apply_dark_heart_bonus()`, `NANO_ARMOR` → `grant_tactical_armor(2)` / сигнал `armor_changed(charges)` / золоті поділки в `HPBar`, `COIN_CACHE` → залп 5 магнітних монет).
+  - `ambient_dark_eyes.gd` (`ambient_hollow.png`, авто-визначення біому по `level_index`), `hazard_thorny_vine.gd` (3-кадрове стебло + хвильове маятникове хитання `_apply_sway_pose` із поворотом хітбокса) та новий міський стельовий актор `scenes/hazards/hazard_live_wire.tscn` (`scripts/hazards/hazard_live_wire.gd`, `collision_layer = 16`, `collision_mask = 2`, маятникове хитання + періодична електрична дуга).
+- **Наскрізні драбини, дробове HP (`float`) та біомні пастки ям (`v1.6.2`):**
+  - `resources/tiles_infected_{nature,city}.tres` та `resources/tiles_hell.tres`: тайли тонких платформ `0:2..3:2` мають `one_way = true`; `player.gd` підтримує безперешкодний підйом знизу вгору з авто-виходом на верхній сходинці (`ladder_top_y`) та спуск згори вниз крізь `one_way` платформу (`global_position.y += 2.5` при `ladder_extends_below`).
+  - `player.gd`, `game_state.gd`, `enemy_bullet.gd`, `enemy_infected_sbu.gd`, `hud.gd`, `endless_arena.gd`: сигнал `health_changed(current_hp: float, max_hp: int)` і `take_damage(amount: float, ...)` працюють із точністю до десятих (`snappedf(..., 0.01)`), забезпечуючи чесні `+30%` урону куль СБУ (`1.3` Normal / `2.6` Hard & Veteran) і часткове заповнення активної поділки `HPBar`.
+  - `scenes/hazards/hazard_pit_fill.tscn` (`scripts/hazards/hazard_pit_fill.gd`) + `level.gd::trigger_pit_fall()`: закриті знизу ями з киплячою кислотою (`pit_style = 0`, 30 ям Біому 1) та уламками бетону з арматурою (`pit_style = 1`, 30 ям Біому 2) зі збереженням відкритої секретної ями #0 на `level_11.tscn` (`X: 608..656`, `platonluchuyfr`).
+  - `export_presets.cfg` + `build/.gdignore`: захист від сканування скомпільованих Web/Windows артефактів редактором Godot під час пакування `.pck`.

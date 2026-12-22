@@ -8,7 +8,7 @@ signal projectile_fired(projectile: Node2D)
 @export var move_speed: float = 68.0
 @export var gravity: float = 680.0
 @export var contact_damage: int = 1
-@export var coin_reward: int = 18
+@export var coin_reward: int = 9
 
 const TEX: Texture2D = preload("res://assets/sprites/endless/enemy_skeleton.png")
 const BULLET_SCENE: PackedScene = preload("res://scenes/enemy_bullet.tscn")
@@ -73,7 +73,8 @@ func _physics_process(delta: float) -> void:
 		var dx: float = _player.global_position.x - global_position.x
 		if abs(dx) > 6.0:
 			facing = sign(dx)
-		velocity.x = facing * move_speed * GameState.enemy_time_scale
+		var wall_ahead: bool = test_move(global_transform, Vector2(facing * 10.0, 0.0))
+		velocity.x = 0.0 if wall_ahead else facing * move_speed * GameState.enemy_time_scale
 		_throw_cd -= dt
 		if _throw_cd <= 0.0 and abs(dx) < 250.0 and abs(_player.global_position.y - global_position.y) < 90.0:
 			_throw_cd = 2.6

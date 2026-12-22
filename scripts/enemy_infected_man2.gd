@@ -1,6 +1,6 @@
 extends CharacterBody2D
 
-## Infected Man 2 — Heavy baseball-bat bruiser (16 HP, 1 contact / 2 extended bat swing, 65 coins).
+## Infected Man 2 — Heavy baseball-bat bruiser (16 HP, 1 contact / 2 extended bat swing, 32 coins).
 signal died(enemy: Node2D)
 
 enum State { PATROL, CHASE, WINDUP, SWING, RECOVER, DEAD }
@@ -8,7 +8,7 @@ enum State { PATROL, CHASE, WINDUP, SWING, RECOVER, DEAD }
 @export var max_hp: int = 16
 @export var contact_damage: int = 1
 @export var bat_damage: int = 2
-@export var coin_reward: int = 65
+@export var coin_reward: int = 32
 @export var gravity: float = 680.0
 @export var patrol_speed: float = 34.0
 @export var chase_speed: float = 64.0
@@ -81,6 +81,10 @@ func _has_floor_ahead(dir: float) -> bool:
 	return floor_left.is_colliding() if dir < 0.0 else floor_right.is_colliding()
 
 
+func _has_wall_ahead(dir: float, margin: float = 10.0) -> bool:
+	return test_move(global_transform, Vector2(dir * margin, 0.0))
+
+
 func _physics_process(delta: float) -> void:
 	if state == State.DEAD:
 		return
@@ -110,9 +114,10 @@ func _physics_process(delta: float) -> void:
 			if player_alive and dist <= detect_radius and abs(to_player.y) < 76.0:
 				state = State.CHASE
 			else:
-				if is_on_floor() and not _has_floor_ahead(facing):
+				if is_on_floor() and (not _has_floor_ahead(facing) or _has_wall_ahead(facing, 10.0)):
 					facing = -facing
-				velocity.x = (facing * patrol_speed + knockback_x) * GameState.enemy_time_scale
+				var move_x: float = 0.0 if _has_wall_ahead(facing, 10.0) else facing * patrol_speed
+				velocity.x = (move_x + knockback_x) * GameState.enemy_time_scale
 		State.CHASE:
 			_set_bat_active(false)
 			if not player_alive or dist > detect_radius * 1.45:
@@ -124,7 +129,7 @@ func _physics_process(delta: float) -> void:
 					state = State.WINDUP
 					state_timer = windup_duration
 					velocity.x = 0.0
-				elif is_on_floor() and not _has_floor_ahead(facing):
+				elif (is_on_floor() and not _has_floor_ahead(facing)) or _has_wall_ahead(facing, 10.0):
 					velocity.x = knockback_x * GameState.enemy_time_scale
 				else:
 					velocity.x = (facing * chase_speed + knockback_x) * GameState.enemy_time_scale
@@ -141,8 +146,8 @@ func _physics_process(delta: float) -> void:
 				_set_bat_active(true)
 				AudioManager.play_sfx("man2_bat_swing", -2.5, 0.07, 100, true)
 		State.SWING:
-			# Small forward step into the heavy swing, stopping safely at cliffs
-			var step_v: float = facing * 48.0 if _has_floor_ahead(facing) else 0.0
+			# Small forward step into the heavy swing, stopping safely at cliffs and walls
+			var step_v: float = facing * 48.0 if (_has_floor_ahead(facing) and not _has_wall_ahead(facing, 10.0)) else 0.0
 			velocity.x = step_v * GameState.enemy_time_scale
 			bat_hitbox.position.x = 20.0 * facing
 			if not _bat_hit_applied and player_alive:

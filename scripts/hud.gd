@@ -53,6 +53,9 @@ var _pause_mus_lbl: Label = null
 var _pause_sfx_lbl: Label = null
 var _slowmo_text: String = ""
 var _dash_text: String = ""
+var _armor_charges: int = 0
+var _cached_cur_hp: float = 5.0
+var _cached_max_hp: int = 5
 
 # Cached values so live language switching inside Pause Menu refreshes HUD labels immediately
 var _cached_banked: int = 0
@@ -284,6 +287,7 @@ func _refresh_localized_labels() -> void:
 	if not _cached_weapon.is_empty():
 		update_weapon(_cached_weapon)
 	update_enemy_counter(_cached_killed, _cached_total)
+	_refresh_ability_label()
 	if _pause_active and _pause_stats_label != null:
 		_pause_stats_label.text = Loc.tf("pause_stats", [
 			GameState.completed_levels.size(), GameState.LEVEL_SCENES.size(),
@@ -352,15 +356,43 @@ func _unhandled_input(event: InputEvent) -> void:
 			restart_requested.emit()
 
 
-func update_health(current_hp: int, max_hp: int) -> void:
-	hp_label.text = "HP %d/%d" % [current_hp, max_hp]
+func update_health(current_hp: float, max_hp: int) -> void:
+	_cached_cur_hp = current_hp
+	_cached_max_hp = max_hp
+	var rounded_int: int = int(round(current_hp))
+	if absf(current_hp - float(rounded_int)) < 0.05:
+		hp_label.text = "HP %d/%d" % [rounded_int, max_hp]
+	else:
+		hp_label.text = "HP %.1f/%d" % [current_hp, max_hp]
 	for child in hp_bar.get_children():
 		child.queue_free()
+	var full_pips: int = int(floor(current_hp + 0.02))
+	var frac: float = clampf(current_hp - float(full_pips), 0.0, 1.0)
 	for i in range(max_hp):
 		var pip := ColorRect.new()
 		pip.custom_minimum_size = Vector2(11, 6)
-		pip.color = Color(0.33, 0.94, 1.0, 1.0) if i < current_hp else Color(0.18, 0.22, 0.24, 0.85)
+		if i < full_pips:
+			pip.color = Color(0.33, 0.94, 1.0, 1.0)
+		else:
+			pip.color = Color(0.18, 0.22, 0.24, 0.85)
+			if i == full_pips and frac > 0.04:
+				var fill := ColorRect.new()
+				fill.position = Vector2.ZERO
+				fill.size = Vector2(round(11.0 * frac), 6.0)
+				fill.color = Color(0.33, 0.94, 1.0, 1.0)
+				pip.add_child(fill)
 		hp_bar.add_child(pip)
+	for a in range(_armor_charges):
+		var apip := ColorRect.new()
+		apip.custom_minimum_size = Vector2(9, 6)
+		apip.color = Color(0.98, 0.82, 0.28, 1.0)
+		hp_bar.add_child(apip)
+
+
+func update_armor(charges: int) -> void:
+	_armor_charges = max(0, charges)
+	update_health(_cached_cur_hp, _cached_max_hp)
+	_refresh_ability_label()
 
 
 func update_shield(ready: bool, ratio: float, lvl: int) -> void:
@@ -376,12 +408,10 @@ func update_shield(ready: bool, ratio: float, lvl: int) -> void:
 		shield_label.add_theme_color_override("font_color", Color(0.58, 0.72, 0.78, 1.0))
 
 
-func update_bullet_time(active: bool, ratio: float, lvl: int) -> void:
+func update_bullet_time(active: bool, ratio: float, _lvl: int) -> void:
 	if _slowmo_vignette != null:
 		_slowmo_vignette.visible = active
-	if lvl <= 0:
-		_slowmo_text = ""
-	elif active:
+	if active:
 		_slowmo_text = Loc.tf("hud_time_active", [int(ratio * 100.0)])
 	elif ratio >= 0.99:
 		_slowmo_text = Loc.t("hud_time_ready")
@@ -404,6 +434,8 @@ func _refresh_ability_label() -> void:
 	if _ability_label == null:
 		return
 	var parts: Array[String] = []
+	if _armor_charges > 0:
+		parts.append(Loc.tf("hud_armor", [_armor_charges]))
 	if not _slowmo_text.is_empty():
 		parts.append(_slowmo_text)
 	if not _dash_text.is_empty():

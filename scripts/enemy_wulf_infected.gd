@@ -8,7 +8,7 @@ enum State { PATROL, CHASE, CROUCH, LEAP, DEAD }
 
 @export var max_hp: int = 12
 @export var contact_damage: int = 1
-@export var coin_reward: int = 50
+@export var coin_reward: int = 25
 @export var gravity: float = 680.0
 @export var patrol_speed: float = 48.0
 @export var chase_speed: float = 84.0
@@ -61,6 +61,10 @@ func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> void:
 		_die()
 
 
+func _has_wall_ahead(dir: float, margin: float = 10.0) -> bool:
+	return test_move(global_transform, Vector2(dir * margin, 0.0))
+
+
 func _physics_process(delta: float) -> void:
 	if state == State.DEAD:
 		return
@@ -90,9 +94,10 @@ func _physics_process(delta: float) -> void:
 				state = State.CHASE
 			else:
 				if is_on_floor():
-					if (facing < 0.0 and not floor_left.is_colliding()) or (facing > 0.0 and not floor_right.is_colliding()):
+					if (facing < 0.0 and not floor_left.is_colliding()) or (facing > 0.0 and not floor_right.is_colliding()) or _has_wall_ahead(facing, 10.0):
 						facing = -facing
-				velocity.x = (facing * patrol_speed + knockback_x) * GameState.enemy_time_scale
+				var move_x: float = 0.0 if _has_wall_ahead(facing, 10.0) else facing * patrol_speed
+				velocity.x = (move_x + knockback_x) * GameState.enemy_time_scale
 		State.CHASE:
 			if not player_alive or dist > detect_radius * 1.45 or abs(to_player.y) > 120.0:
 				state = State.PATROL
@@ -107,6 +112,8 @@ func _physics_process(delta: float) -> void:
 					crouch_timer = crouch_duration
 					velocity.x = 0.0
 					AudioManager.play_sfx("wulf_growl", -4.0, 0.08, 140, true)
+				elif _has_wall_ahead(facing, 10.0):
+					velocity.x = knockback_x * GameState.enemy_time_scale
 				else:
 					velocity.x = (facing * chase_speed + knockback_x) * GameState.enemy_time_scale
 		State.CROUCH:

@@ -8,7 +8,7 @@ signal projectile_fired(projectile: Node2D)
 @export var hover_speed: float = 72.0
 @export var fire_interval: float = 2.1
 @export var contact_damage: int = 1
-@export var coin_reward: int = 20
+@export var coin_reward: int = 10
 
 const TEX: Texture2D = preload("res://assets/sprites/endless/enemy_lab_drone.png")
 const BULLET_SCENE: PackedScene = preload("res://scenes/enemy_bullet.tscn")

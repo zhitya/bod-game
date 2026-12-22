@@ -26,6 +26,7 @@ const SAVE_BACKUP_PATH: String = "user://save_bod.json.bak"
 const SAVE_TEMP_PATH: String = "user://save_bod.json.tmp"
 const MAIN_MENU_SCENE_PATH: String = "res://scenes/main_menu.tscn"
 const INTRO_COMIC_SCENE_PATH: String = "res://scenes/intro_comic.tscn"
+const BIOME2_COMIC_SCENE_PATH: String = "res://scenes/biome2_transition_comic.tscn"
 const ENDLESS_MENU_SCENE_PATH: String = "res://scenes/endless_menu.tscn"
 const ENDLESS_ARENA_SCENE_PATH: String = "res://scenes/endless_arena.tscn"
 const SHOP_SCENE_PATH: String = "res://scenes/shop_screen.tscn"
@@ -84,6 +85,14 @@ const MAGNET_UPGRADE_COSTS: Array[int] = [350, 650]
 var banked_coins: int = 0
 var run_coins: int = 0
 var enemy_time_scale: float = 1.0
+var time_stop_active: bool = false
+var current_level_is_replay: bool = false
+var biome2_intro_seen: bool = false
+
+## Endless Mode runtime-only isolated economy and loadout (never saved, never touches Campaign progress)
+var endless_active: bool = false
+var endless_coins: int = 0
+var endless_loadout: Dictionary = {}
 
 ## Always defaults to NORMAL automatically at game launch!
 var difficulty: Difficulty = Difficulty.NORMAL
@@ -383,35 +392,46 @@ func get_coin_mult() -> float:
 	return 0.5 if difficulty == Difficulty.VETERAN else 1.0
 
 
-func scale_damage_to_player(base_damage: int) -> int:
-	if base_damage <= 0:
-		return 0
+func scale_damage_to_player(base_damage: float) -> float:
+	if base_damage <= 0.0:
+		return 0.0
 	match difficulty:
 		Difficulty.NORMAL:
 			return base_damage
 		Difficulty.HARD:
-			return 2 if base_damage == 1 else 3
+			return base_damage * 2.0 if base_damage < 1.8 else (3.0 if is_equal_approx(base_damage, 2.0) else base_damage * 1.5)
 		Difficulty.VETERAN:
-			return 2 if base_damage == 1 else 4
+			return base_damage * 2.0
 	return base_damage
 
 
 func scale_coin_reward(base_coins: int) -> int:
 	if base_coins <= 0:
 		return 0
-	return max(1, int(round(float(base_coins) * get_coin_mult() * get_magnet_coin_mult())))
+	var mult: float = get_coin_mult() * get_magnet_coin_mult() * 0.50
+	if current_secret_stage.is_empty() and current_level_is_replay:
+		mult *= 0.10
+	return max(1, int(round(float(base_coins) * mult)))
 
 
 func start_level_run(level_idx: int = -1) -> void:
 	if level_idx >= 1:
 		current_level_index = level_idx
+		current_level_is_replay = is_level_completed(level_idx)
+	else:
+		current_level_is_replay = false
 	run_coins = 0
 	enemy_time_scale = 1.0
+	time_stop_active = false
 	coins_changed.emit(banked_coins, run_coins)
 
 
 func add_run_coins(amount: int) -> void:
 	if amount <= 0:
+		return
+	if endless_active:
+		endless_coins += amount
+		coins_changed.emit(banked_coins, endless_coins)
 		return
 	run_coins += amount
 	coins_changed.emit(banked_coins, run_coins)
@@ -510,9 +530,10 @@ func buy_shield_upgrade() -> bool:
 
 
 func get_shield_regen_seconds() -> float:
-	if shield_level <= 0:
+	var sl: int = get_eff_shield_level()
+	if sl <= 0:
 		return 0.0
-	return 14.0 if shield_level == 1 else 10.0
+	return 14.0 if sl == 1 else 10.0
 
 
 func buy_jetpack() -> bool:
@@ -554,15 +575,17 @@ func buy_slowmo_upgrade() -> bool:
 
 
 func get_slowmo_duration() -> float:
-	if slowmo_level <= 0:
-		return 0.0
-	return 3.5 if slowmo_level == 1 else 5.0
+	var lv: int = get_eff_slowmo_level()
+	if lv <= 0:
+		return 3.0
+	return 4.0 if lv == 1 else 5.0
 
 
 func get_slowmo_cooldown() -> float:
-	if slowmo_level <= 0:
-		return 0.0
-	return 14.0 if slowmo_level == 1 else 10.0
+	var lv: int = get_eff_slowmo_level()
+	if lv <= 0:
+		return 14.0
+	return 11.0 if lv == 1 else 9.0
 
 
 func get_next_dash_cost() -> int:
@@ -580,17 +603,63 @@ func buy_dash_upgrade() -> bool:
 
 
 func get_sprint_speed_mult() -> float:
-	if dash_level == 1:
+	var lv: int = get_eff_dash_level()
+	if lv == 1:
 		return 1.18
-	if dash_level >= 2:
+	if lv >= 2:
 		return 1.30
 	return 1.0
 
 
 func get_dash_cooldown() -> float:
-	if dash_level <= 0:
+	var lv: int = get_eff_dash_level()
+	if lv <= 0:
 		return 0.0
-	return 2.2 if dash_level == 1 else 1.4
+	return 1.5 if lv == 1 else 0.95
+
+
+## Effective upgrade levels: Endless Mode reads its own isolated loadout, Campaign reads saved progress.
+func get_eff_shield_level() -> int:
+	return int(endless_loadout.get("shield_level", 0)) if endless_active else shield_level
+
+
+func get_eff_dash_level() -> int:
+	return int(endless_loadout.get("dash_level", 0)) if endless_active else dash_level
+
+
+func get_eff_slowmo_level() -> int:
+	return int(endless_loadout.get("slowmo_level", 0)) if endless_active else slowmo_level
+
+
+func get_eff_jetpack() -> bool:
+	return bool(endless_loadout.get("jetpack", false)) if endless_active else jetpack_unlocked
+
+
+func get_eff_jetpack_mk2() -> bool:
+	return false if endless_active else (jetpack_unlocked and jetpack_mk2_unlocked)
+
+
+func get_eff_bonus_hp() -> int:
+	if endless_active:
+		return int(endless_loadout.get("bonus_hp", 0))
+	return bonus_max_hp + (2 if horseman_defeated else 0)
+
+
+## Start a fresh isolated Endless run: weakest weapon, base HP, zero upgrades, zero coins.
+func begin_endless_run() -> void:
+	endless_active = true
+	endless_coins = 0
+	endless_loadout = {
+		"carbine_tier": 1, "shotgun": false, "rail_tier": 0, "minigun": false,
+		"bonus_hp": 0, "shield_level": 0, "jetpack": false, "dash_level": 0, "slowmo_level": 0,
+	}
+	enemy_time_scale = 1.0
+	time_stop_active = false
+	coins_changed.emit(banked_coins, endless_coins)
+
+
+func end_endless_run() -> void:
+	endless_active = false
 
 
 func buy_jetpack_mk2() -> bool:
@@ -617,6 +686,8 @@ func buy_magnet_upgrade() -> bool:
 
 
 func get_magnet_radius() -> float:
+	if endless_active:
+		return 72.0
 	if magnet_level == 1:
 		return 160.0
 	if magnet_level >= 2:
@@ -625,6 +696,8 @@ func get_magnet_radius() -> float:
 
 
 func get_magnet_coin_mult() -> float:
+	if endless_active:
+		return 1.0
 	if magnet_level == 1:
 		return 1.25
 	if magnet_level >= 2:
@@ -634,6 +707,25 @@ func get_magnet_coin_mult() -> float:
 
 func get_owned_weapons() -> Array[WeaponData]:
 	var list: Array[WeaponData] = []
+	if endless_active:
+		var lo: Dictionary = endless_loadout
+		var c_path: String = "res://resources/weapons/uv_carbine_lv%d.tres" % clampi(int(lo.get("carbine_tier", 1)), 1, 3)
+		var c_w := load(c_path) as WeaponData
+		if c_w != null:
+			list.append(c_w)
+		if bool(lo.get("shotgun", false)):
+			var s_w := load("res://resources/weapons/bio_shotgun_lv1.tres") as WeaponData
+			if s_w != null:
+				list.append(s_w)
+		if int(lo.get("rail_tier", 0)) > 0:
+			var r_w := load("res://resources/weapons/rail_rifle_lv%d.tres" % clampi(int(lo.get("rail_tier", 1)), 1, 3)) as WeaponData
+			if r_w != null:
+				list.append(r_w)
+		if bool(lo.get("minigun", false)):
+			var m_w := load("res://resources/weapons/minigun.tres") as WeaponData
+			if m_w != null:
+				list.append(m_w)
+		return list
 	var carbine_path: String = "res://resources/weapons/uv_carbine_lv%d.tres" % clampi(carbine_tier, 1, 3)
 	var carbine := load(carbine_path) as WeaponData
 	if carbine != null:
@@ -677,10 +769,18 @@ func has_next_level() -> bool:
 
 
 func go_to_level(level_idx: int) -> void:
+	endless_active = false
 	get_tree().paused = false
 	current_secret_stage = ""
 	current_level_index = clampi(level_idx, 1, LEVEL_SCENES.size())
 	get_tree().change_scene_to_file(get_level_path(current_level_index))
+
+
+## Launch the 4-panel Biome 1 -> Biome 2 transition comic cutscene before Sector 11.
+func go_to_biome2_transition() -> void:
+	get_tree().paused = false
+	current_secret_stage = ""
+	get_tree().change_scene_to_file(BIOME2_COMIC_SCENE_PATH)
 
 
 ## Launch one of the 3 secret Hell levels (1..3) under Veteran combat rules.
@@ -773,6 +873,7 @@ func go_to_secret_level() -> void:
 
 
 func go_to_main_menu() -> void:
+	endless_active = false
 	get_tree().paused = false
 	current_secret_stage = ""
 	get_tree().change_scene_to_file(MAIN_MENU_SCENE_PATH)
@@ -790,6 +891,7 @@ func go_to_intro_comic(return_to_menu: bool = false) -> void:
 
 
 func go_to_endless_menu() -> void:
+	endless_active = false
 	get_tree().paused = false
 	current_secret_stage = ""
 	get_tree().change_scene_to_file(ENDLESS_MENU_SCENE_PATH)
@@ -818,15 +920,16 @@ func record_endless_run(biome_id: String, wave_reached: int, kills: int, bosses_
 		endless_best_biome_overall = biome_id
 	endless_total_kills += kills
 	endless_total_bosses += bosses_slain
-	var banked_now: int = int(floor(float(run_coins) * 0.5)) + max(0, bonus_coins)
-	banked_coins += banked_now
-	run_coins = 0
+	# Endless economy is fully isolated from the Campaign bank: nothing is deposited into banked_coins.
+	var banked_now: int = endless_coins + max(0, bonus_coins)
+	end_endless_run()
 	save_progress()
 	coins_changed.emit(banked_coins, run_coins)
 	return {"is_new_overall": is_new_overall, "is_new_biome": is_new_biome, "banked_now": banked_now}
 
 
 func go_to_shop() -> void:
+	endless_active = false
 	get_tree().paused = false
 	current_secret_stage = ""
 	get_tree().change_scene_to_file(SHOP_SCENE_PATH)
@@ -873,6 +976,7 @@ func save_progress() -> void:
 		"vol_ambience": vol_ambience,
 		"language": language,
 		"intro_seen": intro_seen,
+		"biome2_intro_seen": biome2_intro_seen,
 		"endless_best_wave_overall": endless_best_wave_overall,
 		"endless_best_biome_overall": endless_best_biome_overall,
 		"endless_total_kills": endless_total_kills,
@@ -1033,6 +1137,7 @@ func load_progress() -> void:
 	var loaded_lang: String = str(d.get("language", "en")).to_lower()
 	language = loaded_lang if loaded_lang in ["en", "de", "uk"] else "en"
 	intro_seen = bool(d.get("intro_seen", false))
+	biome2_intro_seen = bool(d.get("biome2_intro_seen", false))
 	var loc_node: Node = get_node_or_null("/root/Loc")
 	if loc_node != null:
 		loc_node.set("current_language", language)
@@ -1073,6 +1178,7 @@ func reset_progress() -> void:
 	minigun_tier = 1
 	horseman_defeated = false
 	intro_seen = false
+	biome2_intro_seen = false
 	current_secret_stage = ""
 	pending_hell_teleport = false
 	for p in [SAVE_PATH, SAVE_BACKUP_PATH, SAVE_TEMP_PATH]:

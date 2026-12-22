@@ -11,7 +11,7 @@ enum State { PATROL, CHASE, HOVER_BURST, LANDING, DEAD }
 @export var max_hp: int = 42
 @export var contact_damage: int = 1
 @export var swoop_damage: int = 2
-@export var coin_reward: int = 120
+@export var coin_reward: int = 60
 @export var gravity: float = 640.0
 @export var patrol_speed: float = 42.0
 @export var chase_speed: float = 74.0

@@ -9,7 +9,7 @@ enum State { PATROL, TELEGRAPH, CHARGE, RECOVER, DEAD }
 @export var max_hp: int = 14
 @export var contact_damage: int = 1
 @export var charge_damage: int = 2
-@export var coin_reward: int = 45
+@export var coin_reward: int = 22
 @export var gravity: float = 680.0
 @export var patrol_speed: float = 36.0
 @export var charge_speed: float = 155.0
@@ -60,6 +60,10 @@ func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> void:
 		_die()
 
 
+func _has_wall_ahead(dir: float, margin: float = 10.0) -> bool:
+	return test_move(global_transform, Vector2(dir * margin, 0.0))
+
+
 func _physics_process(delta: float) -> void:
 	if state == State.DEAD:
 		return
@@ -87,9 +91,9 @@ func _physics_process(delta: float) -> void:
 		State.PATROL:
 			contact_hitbox.set_meta("contact_damage", contact_damage)
 			if is_on_floor():
-				if (facing < 0.0 and not floor_left.is_colliding()) or (facing > 0.0 and not floor_right.is_colliding()):
+				if (facing < 0.0 and not floor_left.is_colliding()) or (facing > 0.0 and not floor_right.is_colliding()) or _has_wall_ahead(facing, 10.0):
 					facing = -facing
-			desired_vx = facing * patrol_speed
+			desired_vx = 0.0 if _has_wall_ahead(facing, 10.0) else facing * patrol_speed
 			if player_alive and abs(to_player.x) <= detect_radius and abs(to_player.y) <= 44.0:
 				facing = sign(to_player.x) if abs(to_player.x) > 1.0 else facing
 				state = State.TELEGRAPH
@@ -106,8 +110,9 @@ func _physics_process(delta: float) -> void:
 			desired_vx = facing * charge_speed
 			state_timer -= dt
 			var ledge_ahead: bool = is_on_floor() and ((facing < 0.0 and not floor_left.is_colliding()) or (facing > 0.0 and not floor_right.is_colliding()))
-			if state_timer <= 0.0 or is_on_wall() or ledge_ahead:
-				if ledge_ahead:
+			var wall_ahead: bool = _has_wall_ahead(facing, 10.0)
+			if state_timer <= 0.0 or is_on_wall() or ledge_ahead or wall_ahead:
+				if ledge_ahead or wall_ahead:
 					desired_vx = 0.0
 					velocity.x = 0.0
 				state = State.RECOVER

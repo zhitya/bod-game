@@ -1,13 +1,13 @@
 extends CharacterBody2D
 
-## Infected Man 1 — Bare-hands melee city brawler (9 HP, 1 dmg, 30 coins).
+## Infected Man 1 — Bare-hands melee city brawler (9 HP, 1 dmg, 15 coins).
 signal died(enemy: Node2D)
 
 enum State { PATROL, CHASE, WINDUP, LUNGE, RECOVER, DEAD }
 
 @export var max_hp: int = 9
 @export var contact_damage: int = 1
-@export var coin_reward: int = 30
+@export var coin_reward: int = 15
 @export var gravity: float = 680.0
 @export var patrol_speed: float = 42.0
 @export var chase_speed: float = 82.0
@@ -70,6 +70,10 @@ func _has_floor_ahead(dir: float) -> bool:
 	return floor_left.is_colliding() if dir < 0.0 else floor_right.is_colliding()
 
 
+func _has_wall_ahead(dir: float, margin: float = 10.0) -> bool:
+	return test_move(global_transform, Vector2(dir * margin, 0.0))
+
+
 func _physics_process(delta: float) -> void:
 	if state == State.DEAD:
 		return
@@ -98,9 +102,10 @@ func _physics_process(delta: float) -> void:
 			if player_alive and dist <= detect_radius and abs(to_player.y) < 72.0:
 				state = State.CHASE
 			else:
-				if is_on_floor() and not _has_floor_ahead(facing):
+				if is_on_floor() and (not _has_floor_ahead(facing) or _has_wall_ahead(facing, 10.0)):
 					facing = -facing
-				velocity.x = (facing * patrol_speed + knockback_x) * GameState.enemy_time_scale
+				var move_x: float = 0.0 if _has_wall_ahead(facing, 10.0) else facing * patrol_speed
+				velocity.x = (move_x + knockback_x) * GameState.enemy_time_scale
 		State.CHASE:
 			if not player_alive or dist > detect_radius * 1.45:
 				state = State.PATROL
@@ -111,7 +116,7 @@ func _physics_process(delta: float) -> void:
 					state = State.WINDUP
 					state_timer = windup_duration
 					velocity.x = 0.0
-				elif is_on_floor() and not _has_floor_ahead(facing):
+				elif (is_on_floor() and not _has_floor_ahead(facing)) or _has_wall_ahead(facing, 10.0):
 					velocity.x = knockback_x * GameState.enemy_time_scale
 				else:
 					velocity.x = (facing * chase_speed + knockback_x) * GameState.enemy_time_scale
@@ -124,7 +129,7 @@ func _physics_process(delta: float) -> void:
 				lunge_cd_timer = lunge_cooldown
 				AudioManager.play_sfx("man1_lunge", -4.5, 0.10, 100, true)
 		State.LUNGE:
-			if is_on_floor() and not _has_floor_ahead(facing):
+			if (is_on_floor() and not _has_floor_ahead(facing)) or _has_wall_ahead(facing, 10.0):
 				velocity.x = 0.0
 				state = State.RECOVER
 				state_timer = recover_duration

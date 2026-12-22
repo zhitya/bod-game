@@ -1,6 +1,6 @@
 extends CharacterBody2D
 
-## Infected Man 3 — Tactical pistol gunner (22 HP, 1 contact / 1 pistol burst, 85 coins).
+## Infected Man 3 — Tactical pistol gunner (22 HP, 1 contact / 1 pistol burst, 42 coins).
 ## STRICT RULE: Completely stops walking (velocity.x = 0) whenever aiming/shooting (AIM_STAND / FIRE_BURST / RECOVER)!
 ## Aims 360° toward the player (effective anti-jetpack shooter on rooftops & streets).
 signal died(enemy: Node2D)
@@ -12,7 +12,7 @@ enum State { PATROL, POSITION, AIM_STAND, FIRE_BURST, RECOVER, DEAD }
 @export var contact_damage: int = 1
 @export var projectile_damage: int = 1
 @export var projectile_speed: float = 235.0
-@export var coin_reward: int = 85
+@export var coin_reward: int = 42
 @export var gravity: float = 680.0
 @export var patrol_speed: float = 36.0
 @export var position_speed: float = 56.0
@@ -87,6 +87,10 @@ func _has_floor_ahead(dir: float) -> bool:
 	return floor_left.is_colliding() if dir < 0.0 else floor_right.is_colliding()
 
 
+func _has_wall_ahead(dir: float, margin: float = 10.0) -> bool:
+	return test_move(global_transform, Vector2(dir * margin, 0.0))
+
+
 func _has_line_of_sight(target_global: Vector2) -> bool:
 	sight_ray.target_position = sight_ray.to_local(target_global)
 	sight_ray.force_raycast_update()
@@ -124,9 +128,10 @@ func _physics_process(delta: float) -> void:
 			if player_alive and dist <= detect_radius:
 				state = State.POSITION
 			else:
-				if is_on_floor() and not _has_floor_ahead(facing):
+				if is_on_floor() and (not _has_floor_ahead(facing) or _has_wall_ahead(facing, 10.0)):
 					facing = -facing
-				velocity.x = (facing * patrol_speed + knockback_x) * GameState.enemy_time_scale
+				var move_x: float = 0.0 if _has_wall_ahead(facing, 10.0) else facing * patrol_speed
+				velocity.x = (move_x + knockback_x) * GameState.enemy_time_scale
 		State.POSITION:
 			if not player_alive or dist > detect_radius * 1.45:
 				state = State.PATROL
@@ -142,13 +147,13 @@ func _physics_process(delta: float) -> void:
 					state = State.AIM_STAND
 					state_timer = aim_duration
 				else:
-					# Walk slowly into firing distance (never off ledges)
+					# Walk slowly into firing distance (never off ledges or into walls)
 					var move_dir: float = 0.0
 					if dist > shoot_range - 20.0:
 						move_dir = sign(to_player.x)
 					elif dist < min_stand_dist and abs(to_player.y) < 42.0:
 						move_dir = -sign(to_player.x)
-					if move_dir != 0.0 and _has_floor_ahead(move_dir):
+					if move_dir != 0.0 and _has_floor_ahead(move_dir) and not _has_wall_ahead(move_dir, 10.0):
 						velocity.x = (move_dir * position_speed + knockback_x) * GameState.enemy_time_scale
 					else:
 						velocity.x = knockback_x * GameState.enemy_time_scale

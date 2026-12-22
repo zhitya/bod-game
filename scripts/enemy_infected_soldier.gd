@@ -1,6 +1,6 @@
 extends CharacterBody2D
 
-## Infected Soldier with AK-47 (20 HP, 3-shot burst, 110 coins; or 9 HP Boss 2 paratrooper minion).
+## Infected Soldier with AK-47 (20 HP, 3-shot burst, 55 coins; or 9 HP Boss 2 paratrooper minion).
 ## STRICT Biome 2 Rule: Completely stops walking (velocity.x = 0) whenever aiming/shooting.
 signal died(enemy: Node2D)
 signal projectile_fired(projectile: Node2D)
@@ -11,7 +11,7 @@ enum State { PATROL, POSITION, AIM_STAND, FIRE_BURST, RECOVER, DEAD }
 @export var contact_damage: int = 1
 @export var projectile_damage: int = 1
 @export var projectile_speed: float = 215.0
-@export var coin_reward: int = 110
+@export var coin_reward: int = 55
 @export var is_boss_minion: bool = false
 @export var gravity: float = 680.0
 @export var patrol_speed: float = 38.0
@@ -62,7 +62,7 @@ func _ready() -> void:
 		shoot_cooldown = 2.15
 		detect_radius = 480.0
 		shoot_range = 340.0
-		coin_reward = 15
+		coin_reward = 7
 	hp = float(max_hp) * GameState.get_enemy_hp_mult()
 	contact_hitbox.set_meta("contact_damage", contact_damage)
 	GameState.apply_sguvno_if_active(sprite, Vector2(1.0, 1.0))
@@ -93,6 +93,10 @@ func _has_floor_ahead(dir: float) -> bool:
 	if not is_on_floor():
 		return true
 	return floor_left.is_colliding() if dir < 0.0 else floor_right.is_colliding()
+
+
+func _has_wall_ahead(dir: float, margin: float = 10.0) -> bool:
+	return test_move(global_transform, Vector2(dir * margin, 0.0))
 
 
 func _has_line_of_sight(target_global: Vector2) -> bool:
@@ -132,9 +136,10 @@ func _physics_process(delta: float) -> void:
 			if player_alive and dist <= detect_radius:
 				state = State.POSITION
 			else:
-				if is_on_floor() and not _has_floor_ahead(facing):
+				if is_on_floor() and (not _has_floor_ahead(facing) or _has_wall_ahead(facing, 10.0)):
 					facing = -facing
-				velocity.x = (facing * patrol_speed + knockback_x) * GameState.enemy_time_scale
+				var move_x: float = 0.0 if _has_wall_ahead(facing, 10.0) else facing * patrol_speed
+				velocity.x = (move_x + knockback_x) * GameState.enemy_time_scale
 		State.POSITION:
 			if not player_alive or dist > detect_radius * 1.45:
 				state = State.PATROL
@@ -154,7 +159,7 @@ func _physics_process(delta: float) -> void:
 						move_dir = sign(to_player.x)
 					elif dist < min_stand_dist and abs(to_player.y) < 42.0:
 						move_dir = -sign(to_player.x)
-					if move_dir != 0.0 and _has_floor_ahead(move_dir):
+					if move_dir != 0.0 and _has_floor_ahead(move_dir) and not _has_wall_ahead(move_dir, 10.0):
 						velocity.x = (move_dir * position_speed + knockback_x) * GameState.enemy_time_scale
 					else:
 						velocity.x = knockback_x * GameState.enemy_time_scale

@@ -76,6 +76,8 @@ func _ready() -> void:
 	player.set_level_bounds(level_bounds)
 	player.health_changed.connect(_on_player_health_changed)
 	player.shield_changed.connect(_on_player_shield_changed)
+	if player.has_signal("armor_changed"):
+		player.armor_changed.connect(_on_player_armor_changed)
 	player.bullet_time_changed.connect(_on_player_bullet_time_changed)
 	player.dash_changed.connect(_on_player_dash_changed)
 	player.weapon_changed.connect(_on_player_weapon_changed)
@@ -113,6 +115,8 @@ func _ready() -> void:
 		$Entities.add_child(ally)
 
 	hud.update_health(player.current_hp, player.max_hp)
+	if hud.has_method("update_armor") and "tactical_armor_charges" in player:
+		hud.update_armor(player.tactical_armor_charges)
 	hud.update_shield(player.shield_ready, 1.0 if player.shield_ready else 0.0, GameState.shield_level)
 	hud.update_bullet_time(player.bullet_time_active, 1.0, GameState.slowmo_level)
 	hud.update_dash(true, 1.0, GameState.dash_level)
@@ -155,9 +159,10 @@ func _on_language_changed(_new_lang: String) -> void:
 
 func _connect_enemy(enemy: Node, is_minion: bool) -> void:
 	if enemy.has_signal("died"):
-		if not is_minion:
+		var is_optional: bool = not is_minion and enemy.has_meta("optional_ambush") and bool(enemy.get_meta("optional_ambush"))
+		if not is_minion and not is_optional:
 			total_enemies += 1
-		enemy.died.connect(_on_minion_died if is_minion else _on_enemy_died)
+		enemy.died.connect(_on_minion_died if is_minion else (_on_optional_enemy_died if is_optional else _on_enemy_died))
 	if enemy.has_signal("projectile_fired"):
 		enemy.projectile_fired.connect(_on_enemy_projectile_fired)
 	if enemy.has_signal("boss_health_changed"):
@@ -262,6 +267,8 @@ func _find_nearest_alive_enemy() -> Node2D:
 		if c is Node2D and is_instance_valid(c):
 			if "is_dead" in c and bool(c.get("is_dead")):
 				continue
+			if c.has_meta("optional_ambush") and bool(c.get_meta("optional_ambush")):
+				continue
 			var d2: float = (c as Node2D).global_position.distance_squared_to(player.global_position)
 			if d2 < best_d2:
 				best_d2 = d2
@@ -300,7 +307,7 @@ func _apply_mood() -> void:
 		spores.color = mood.spore_color
 
 
-## Ensure tall 540px Far/Mid parallax sprites and Sky backdrop cover 4-floor multi-tier levels with zero gray void.
+## Ensure tall 540px Far/Mid parallax sprites and 1:1 native pixel Sky backdrop cover multi-tier levels cleanly.
 func _align_tall_parallax() -> void:
 	var pb := get_node_or_null("ParallaxBackground")
 	if pb == null:
@@ -310,10 +317,11 @@ func _align_tall_parallax() -> void:
 	if sky_layer != null:
 		sky_layer.repeat_times = need_repeats
 		var sky_sp := sky_layer.get_node_or_null("Sprite2D") as Sprite2D
-		if sky_sp != null and sky_sp.texture != null and level_bounds.position.y < 0.0:
-			var total_h: float = max(360.0, level_bounds.size.y)
-			sky_sp.position.y = level_bounds.position.y
-			sky_sp.scale.y = total_h / float(sky_sp.texture.get_height())
+		if sky_sp != null:
+			# With scroll_scale.y == 0, Parallax2D already stays pinned to the 640x360 viewport at 1:1 native pixel crispness.
+			sky_layer.scroll_scale.y = 0.0
+			sky_sp.position.y = 0.0
+			sky_sp.scale = Vector2.ONE
 	for lname in ["FarLayer", "MidLayer"]:
 		var layer := pb.get_node_or_null(lname) as Parallax2D
 		if layer == null:
@@ -325,7 +333,7 @@ func _align_tall_parallax() -> void:
 			if th > 360:
 				sp.position.y = float(360 - th)
 				if level_bounds.position.y < -16.0:
-					layer.scroll_scale.y = 0.20 if lname == "FarLayer" else 0.42
+					layer.scroll_scale.y = 0.22 if lname == "FarLayer" else 0.44
 
 
 func _apply_new_year_season() -> void:
@@ -494,16 +502,26 @@ func _on_minion_died(enemy: Node2D) -> void:
 		_grant_enemy_coins(enemy)
 
 
+func _on_optional_enemy_died(enemy: Node2D) -> void:
+	GameState.record_enemy_kill()
+	_grant_enemy_coins(enemy)
+
+
 func _on_coins_changed(banked: int, run_collected: int) -> void:
 	hud.update_coins(banked, run_collected)
 
 
-func _on_player_health_changed(current_hp: int, max_hp: int) -> void:
+func _on_player_health_changed(current_hp: float, max_hp: int) -> void:
 	hud.update_health(current_hp, max_hp)
 
 
 func _on_player_shield_changed(ready: bool, ratio: float, lvl: int) -> void:
 	hud.update_shield(ready, ratio, lvl)
+
+
+func _on_player_armor_changed(charges: int) -> void:
+	if hud.has_method("update_armor"):
+		hud.update_armor(charges)
 
 
 func _on_player_bullet_time_changed(active: bool, ratio: float, lvl: int) -> void:
@@ -531,7 +549,7 @@ func _on_enemy_projectile_fired(projectile: Node2D) -> void:
 
 
 func _grant_enemy_coins(enemy: Node2D) -> void:
-	var base_reward: int = int(enemy.get("coin_reward")) if "coin_reward" in enemy else 10
+	var base_reward: int = int(enemy.get("coin_reward")) if "coin_reward" in enemy else 5
 	var scaled_reward: int = GameState.scale_coin_reward(base_reward)
 	if scaled_reward <= 0:
 		return
@@ -599,13 +617,27 @@ func _on_kill_zone_entered(body: Node2D) -> void:
 	if body == player:
 		if player.is_dead:
 			return
-		# Secret code "platonluchuyfr": falling into the 1st pit on Sector 9 (X: 440..540) teleports to Secret Level!
+		# Secret code "platonluchuyfr": jumping into the open 1st pit on Sector 9 (Biome 1, X: 440..540) teleports to Secret Level!
 		if level_index == 9 and GameState.platon_code_active and not GameState.secret_friend_helped:
 			if player.global_position.x >= 440.0 and player.global_position.x <= 540.0:
 				level_finished = true
 				GameState.go_to_secret_level()
 				return
-		player.take_damage(pit_damage, Vector2.ZERO, false)
+		trigger_pit_fall(body, level_index < 11)
+	elif body.has_method("take_damage"):
+		body.take_damage(9999)
+
+
+## Handle contact with a closed-bottom Biome 1 Acid Pit or Biome 2 Trash & Rebar Pit (or fallback KillZone).
+## Damages the player by pit_damage and immediately returns them to the last safe ledge so they never softlock inside a pit.
+func trigger_pit_fall(body: Node2D, is_acid: bool = true) -> void:
+	if level_finished or body == null:
+		return
+	if body == player:
+		if player.is_dead:
+			return
+		AudioManager.play_sfx("slime_step" if is_acid else "hit_armor_ricochet", -2.5, 0.08)
+		player.take_damage(float(pit_damage), Vector2.ZERO, false)
 		if not player.is_dead:
 			var safe_pos: Vector2 = player.last_safe_position
 			if safe_pos.y > level_bounds.end.y - 20.0:
@@ -709,6 +741,10 @@ func _on_next_level_requested() -> void:
 		GameState.go_to_shop()
 		return
 	if GameState.has_next_level():
-		GameState.go_to_level(GameState.current_level_index + 1)
+		var next_idx: int = GameState.current_level_index + 1
+		if GameState.current_level_index == 10 and not GameState.biome2_intro_seen:
+			GameState.go_to_biome2_transition()
+		else:
+			GameState.go_to_level(next_idx)
 	else:
 		GameState.go_to_shop()

@@ -15,11 +15,11 @@ const PANEL_TEXTURES: Array[Texture2D] = [
 	preload("res://assets/sprites/intro_comic/panel_7.png"),
 ]
 const PANEL_SFX: Array[String] = [
-	"boss2_warn",
+	"boss2_minigun_spinup",
 	"gate_open",
-	"ui_click",
-	"hit_player",
-	"slowmo_end",
+	"checkpoint_chime",
+	"player_hurt",
+	"slowmo_exit",
 	"gameover_sting",
 	"victory_jingle",
 ]
@@ -29,6 +29,7 @@ const TYPEWRITER_CPS: float = 42.0
 @onready var progress_label: Label = $Margin/VBox/TopBar/ProgressLabel
 @onready var skip_btn: Button = $Margin/VBox/TopBar/SkipBtn
 @onready var panel_tex_rect: TextureRect = $Margin/VBox/ComicFrame/PanelTexture
+@onready var caption_box: Control = $Margin/VBox/CaptionBox
 @onready var panel_tag_label: Label = $Margin/VBox/CaptionBox/CaptionMargin/CaptionVBox/TagLabel
 @onready var caption_label: Label = $Margin/VBox/CaptionBox/CaptionMargin/CaptionVBox/CaptionLabel
 @onready var prev_btn: Button = $Margin/VBox/Footer/PrevBtn
@@ -39,6 +40,8 @@ var _full_caption: String = ""
 var _shown_chars: float = 0.0
 var _text_done: bool = false
 var _fade_tween: Tween = null
+var _last_tap_ms: int = -1000
+var _finishing: bool = false
 
 
 func _ready() -> void:
@@ -63,6 +66,9 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if _fade_tween != null and _fade_tween.is_valid():
+		_fade_tween.kill()
+		_fade_tween = null
 	if Loc.language_changed.is_connected(_on_language_changed):
 		Loc.language_changed.disconnect(_on_language_changed)
 
@@ -83,6 +89,8 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _finishing:
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode == KEY_ESCAPE:
 			_finish_intro()
@@ -94,11 +102,25 @@ func _unhandled_input(event: InputEvent) -> void:
 			_on_prev_pressed()
 			get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		# Advance only when clicking on the comic art or caption area (buttons handle themselves).
-		var pos: Vector2 = event.position
-		if pos.y > 32.0 and pos.y < 326.0:
-			_on_next_pressed()
-			get_viewport().set_input_as_handled()
+		_try_pointer_advance(event.position)
+	elif event is InputEventScreenTouch and event.pressed:
+		_try_pointer_advance(event.position)
+
+
+## Advance or complete typewriter reveal when clicking/tapping inside the comic frame or caption box,
+## debounced so touch-to-mouse emulation never skips two steps on a single tap.
+func _try_pointer_advance(pos: Vector2) -> void:
+	var on_art: bool = panel_tex_rect != null and panel_tex_rect.get_global_rect().has_point(pos)
+	var on_caption: bool = caption_box != null and caption_box.get_global_rect().has_point(pos)
+	if not on_art and not on_caption:
+		return
+	var now_ms: int = Time.get_ticks_msec()
+	if now_ms - _last_tap_ms < 120:
+		get_viewport().set_input_as_handled()
+		return
+	_last_tap_ms = now_ms
+	_on_next_pressed()
+	get_viewport().set_input_as_handled()
 
 
 func _show_panel(idx: int) -> void:
@@ -139,12 +161,16 @@ func _refresh_panel_texts(instant: bool) -> void:
 
 
 func _on_prev_pressed() -> void:
+	if _finishing:
+		return
 	if current_panel > 0:
 		AudioManager.play_sfx("ui_click", -6.0)
 		_show_panel(current_panel - 1)
 
 
 func _on_next_pressed() -> void:
+	if _finishing:
+		return
 	if not _text_done:
 		caption_label.visible_characters = -1
 		_text_done = true
@@ -156,12 +182,24 @@ func _on_next_pressed() -> void:
 
 
 func _finish_intro() -> void:
+	if _finishing:
+		return
+	_finishing = true
+	if skip_btn != null:
+		skip_btn.disabled = true
+	if prev_btn != null:
+		prev_btn.disabled = true
+	if next_btn != null:
+		next_btn.disabled = true
+	if _fade_tween != null and _fade_tween.is_valid():
+		_fade_tween.kill()
+		_fade_tween = null
 	AudioManager.play_sfx("ui_click", -4.0)
 	GameState.intro_seen = true
 	if GameState.has_save_data():
 		GameState.save_progress()
 	if GameState.intro_return_to_menu:
 		GameState.intro_return_to_menu = false
-		GameState.go_to_main_menu()
+		GameState.call_deferred("go_to_main_menu")
 	else:
-		GameState.go_to_level(1)
+		GameState.call_deferred("go_to_level", 1)
