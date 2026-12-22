@@ -99,6 +99,7 @@ func _physics_process(delta: float) -> void:
 
 	knockback_vel = knockback_vel.move_toward(Vector2.ZERO, 260.0 * dt)
 	velocity = (desired_vel + knockback_vel) * GameState.enemy_time_scale
+	FlyerOneWay.sync(self, velocity.y > 8.0)
 	move_and_slide()
 
 	if is_on_wall() and state == State.PATROL:

@@ -64,6 +64,7 @@ func _physics_process(delta: float) -> void:
 		if _fire_cd <= 0.0 and global_position.distance_to(_player.global_position) < 290.0:
 			_fire_cd = fire_interval
 			_shoot_bolt()
+	FlyerOneWay.sync(self, velocity.y > 8.0)
 	move_and_slide()
 	_sprite.flip_h = facing < 0.0
 	_anim_t += dt

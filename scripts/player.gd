@@ -53,6 +53,10 @@ const MUZZLE_RADIUS: float = 9.0
 var current_hp: int = 5
 var owned_weapons: Array[WeaponData] = []
 var weapon_index: int = 0
+## Endless-only weapon ladder. Campaign tiers stay untouched.
+var endless_carbine_tier: int = 1
+var endless_shotgun: bool = false
+var endless_rail_tier: int = 0
 var carried_cargo: Node2D = null
 
 # Magazine & rooted reload state (used by Minigun: 20-shot mag, 5.0s rooted reload)
@@ -129,7 +133,9 @@ func _ready() -> void:
 	if endless_fresh:
 		# Endless always starts on UV Carbine Mk.I with no campaign upgrades.
 		var mk1 := load("res://resources/weapons/uv_carbine_lv1.tres") as WeaponData
-		owned_weapons = [mk1] if mk1 != null else []
+		owned_weapons.clear()
+		if mk1 != null:
+			owned_weapons.append(mk1)
 	else:
 		owned_weapons = GameState.get_owned_weapons()
 	if owned_weapons.is_empty():
@@ -312,6 +318,48 @@ func trigger_dash() -> bool:
 	return true
 
 
+func grant_endless_carbine(tier: int) -> void:
+	endless_carbine_tier = clampi(tier, 1, 3)
+	_rebuild_endless_weapons(true)
+
+
+func grant_endless_shotgun() -> void:
+	endless_shotgun = true
+	_rebuild_endless_weapons(true)
+
+
+func grant_endless_rail(tier: int) -> void:
+	endless_rail_tier = clampi(tier, 1, 3)
+	_rebuild_endless_weapons(true)
+
+
+func _rebuild_endless_weapons(equip_newest: bool) -> void:
+	var rebuilt: Array[WeaponData] = []
+	var carbine := load("res://resources/weapons/uv_carbine_lv%d.tres" % endless_carbine_tier) as WeaponData
+	if carbine != null:
+		rebuilt.append(carbine)
+	if endless_shotgun:
+		var shotgun := load("res://resources/weapons/bio_shotgun_lv1.tres") as WeaponData
+		if shotgun != null:
+			rebuilt.append(shotgun)
+	if endless_rail_tier > 0:
+		var rail := load("res://resources/weapons/rail_rifle_lv%d.tres" % endless_rail_tier) as WeaponData
+		if rail != null:
+			rebuilt.append(rail)
+	if rebuilt.is_empty():
+		return
+	owned_weapons = rebuilt
+	for w in owned_weapons:
+		if w.mag_size > 0 and not weapon_mag_ammo.has(w.weapon_id):
+			weapon_mag_ammo[w.weapon_id] = w.mag_size
+	var next_index: int = owned_weapons.size() - 1 if equip_newest else clampi(weapon_index, 0, owned_weapons.size() - 1)
+	weapon_index = next_index
+	weapon = owned_weapons[weapon_index]
+	muzzle_flash.color = weapon.muzzle_flash_color
+	weapon_changed.emit(weapon.weapon_name)
+	_emit_weapon_ammo()
+
+
 func _equip_weapon(idx: int) -> void:
 	if idx < 0 or idx >= owned_weapons.size() or idx == weapon_index:
 		return
@@ -320,7 +368,8 @@ func _equip_weapon(idx: int) -> void:
 		is_reloading = false
 		reload_timer = 0.0
 	weapon_index = idx
-	GameState.set_equipped_weapon_index(idx)
+	if not GameState.is_endless_run():
+		GameState.set_equipped_weapon_index(idx)
 	weapon = owned_weapons[idx]
 	muzzle_flash.color = weapon.muzzle_flash_color
 	AudioManager.play_sfx("weapon_switch", -5.0, 0.05)
