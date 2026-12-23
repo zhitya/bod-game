@@ -17,9 +17,9 @@ var current_language: String = DEFAULT_LANGUAGE
 const STRINGS: Dictionary = {
 	# --- Main Menu ---
 	"menu_subtitle": {
-		"en": "Post-Virus Pixel Action Platformer (Biomes 1-2 | Sectors 1-20)",
-		"de": "Post-Virus Pixel-Action-Plattformer (Biome 1-2 | Sektoren 1-20)",
-		"uk": "Поствірусний піксельний екшн-платформер (Біоми 1-2 | Сектори 1-20)",
+		"en": "Post-Virus Pixel Action Platformer (Biomes 1-3 | Sectors 1-30)",
+		"de": "Post-Virus Pixel-Action-Plattformer (Biome 1-3 | Sektoren 1-30)",
+		"uk": "Поствірусний піксельний екшн-платформер (Біоми 1-3 | Сектори 1-30)",
 	},
 	"menu_subtitle_ny": {
 		"en": "Post-Virus Action Platformer | WINTER HOLIDAY EVENT",
@@ -162,9 +162,9 @@ const STRINGS: Dictionary = {
 		"uk": "Усі пройдені сектори, зброя, апгрейди та параметри героя зберігаються автоматично.",
 	},
 	"menu_fresh_footer": {
-		"en": "Sectors 1-20 (Biome 1: Infected Wilds + Biome 2: Infected City)",
-		"de": "Sektoren 1-20 (Biom 1: Infizierte Wildnis + Biom 2: Infizierte Stadt)",
-		"uk": "Сектори 1-20 (Біом 1: Природа + Біом 2: Заражене місто)",
+		"en": "Sectors 1-30 (Biome 1: Infected Wilds + Biome 2: Infected City + Biome 3: Dump Metro)",
+		"de": "Sektoren 1-30 (Biom 1: Infizierte Wildnis + Biom 2: Infizierte Stadt + Biom 3: Müll-Metro)",
+		"uk": "Сектори 1-30 (Біом 1: Природа + Біом 2: Заражене місто + Біом 3: Метро-звалище)",
 	},
 	"lbl_music": {"en": "Music:", "de": "Musik:", "uk": "Музика:"},
 	"lbl_sfx": {"en": "SFX:", "de": "Effekte:", "uk": "Ефекти:"},
@@ -231,6 +231,18 @@ const STRINGS: Dictionary = {
 		"en": "BIOME 2 — INFECTED CITY (SECTORS 11-20 + BOSS 2 ARMORED APC):",
 		"de": "BIOM 2 — INFIZIERTE STADT (SEKTOREN 11-20 + BOSS 2 PANZERWAGEN):",
 		"uk": "БІОМ 2 — ЗАРАЖЕНЕ МІСТО (СЕКТОРИ 11-20 + БОС 2 БРОНЕМАШИНА):",
+	},
+	"tab_b3": {"en": "BIOME 3: Metro (21-30)", "de": "BIOM 3: Metro (21-30)", "uk": "БІОМ 3: Метро (21-30)"},
+	"tab_b3_active": {"en": "BIOME 3: Metro (21-30)", "de": "BIOM 3: Metro (21-30)", "uk": "БІОМ 3: Метро (21-30)"},
+	"tab_b3_locked": {
+		"en": "BIOME 3: Metro (Beat Boss 2 on Sector 20)",
+		"de": "BIOM 3: Metro (Besiege Boss 2 in Sektor 20)",
+		"uk": "БІОМ 3: Метро (пройди Боса 2 на Секторі 20)",
+	},
+	"sectors_b3_hdr": {
+		"en": "BIOME 3 — DUMP METRO (SECTORS 21-30 + BOSS 3 BROODMOTHER):",
+		"de": "BIOM 3 — MÜLL-METRO (SEKTOREN 21-30 + BOSS 3 BRUTMUTTER):",
+		"uk": "БІОМ 3 — МЕТРО-ЗВАЛИЩЕ (СЕКТОРИ 21-30 + БОС 3 МАТКА):",
 	},
 	"upg_hp_name": {"en": "HEALTH", "de": "LEBEN", "uk": "ЗДОРОВ'Я"},
 	"upg_hp_info": {"en": "Max HP: %d (+%d/3)", "de": "Max. HP: %d (+%d/3)", "uk": "Макс. HP: %d (+%d/3)"},
@@ -549,9 +561,11 @@ const STRINGS: Dictionary = {
 	"obj_delivery": {"en": "GOAL: DELIVER CURE TO BEACON", "de": "ZIEL: HEILMITTEL ABLIEFERN", "uk": "МЕТА: ДОСТАВИТИ ЛІКИ ДО МАЯКА"},
 	"obj_boss1": {"en": "BIOME 1 BOSS: DESTROY INTER VIRUS", "de": "BIOM 1 BOSS: INTER VIRUS BESIEGEN", "uk": "БОС БІОМУ 1: ЗНИЩИТИ INTER VIRUS"},
 	"obj_boss2": {"en": "BIOME 2 BOSS: DESTROY ARMORED APC", "de": "BIOM 2 BOSS: PANZERWAGEN ZERSTÖREN", "uk": "БОС БІОМУ 2: ЗНИЩИТИ БРОНЕМАШИНУ"},
+	"obj_boss3": {"en": "BIOME 3 BOSS: DESTROY THE BROODMOTHER", "de": "BIOM 3 BOSS: BRUTMUTTER ZERSTOEREN", "uk": "БОС БІОМУ 3: ЗНИЩИТИ МАТКУ"},
 	"win_sector": {"en": "SECTOR CLEARED", "de": "SEKTOR GESCHAFFT", "uk": "СЕКТОР ПРОЙДЕНО"},
 	"win_boss1": {"en": "BIOME 1 CLEARED! INTER VIRUS DEFEATED!", "de": "BIOM 1 GESCHAFFT! INTER VIRUS BESIEGT!", "uk": "БІОМ 1 ЗАВЕРШЕНО! БОС INTER VIRUS ЗНИЩЕНИЙ!"},
 	"win_boss2": {"en": "BIOME 2 CLEARED! ARMORED APC DESTROYED!", "de": "BIOM 2 GESCHAFFT! PANZERWAGEN ZERSTÖRT!", "uk": "БІОМ 2 ЗАВЕРШЕНО! ВІЙСЬКОВУ БРОНЕМАШИНУ ЗНИЩЕНО!"},
+	"win_boss3": {"en": "BIOME 3 CLEARED! BROODMOTHER DESTROYED!", "de": "BIOM 3 GESCHAFFT! BRUTMUTTER ZERSTOERT!", "uk": "БІОМ 3 ЗАВЕРШЕНО! МАТКУ ЗНИЩЕНО!"},
 	"gameover_title": {"en": "FATAL INFECTION", "de": "TÖDLICHE INFEKTION", "uk": "ЗАРАЖЕННЯ ФАТАЛЬНЕ"},
 	"gameover_delivery": {
 		"en": "CURE DESTROYED TWICE — MISSION FAILED",
@@ -655,6 +669,68 @@ const STRINGS: Dictionary = {
 	# --- Bosses & Warnings ---
 	"boss1_name": {"en": "INTER VIRUS (BIOME 1)", "de": "INTER VIRUS (BIOM 1)", "uk": "INTER VIRUS (БІОМ 1)"},
 	"boss2_name": {"en": "ARMORED APC (BIOME 2)", "de": "PANZERWAGEN APC (BIOM 2)", "uk": "ARMORED APC (БІОМ 2)"},
+	"boss3_name": {"en": "BROODMOTHER (BIOME 3)", "de": "BRUTMUTTER (BIOM 3)", "uk": "МАТКА (БІОМ 3)"},
+	"boss3_warn_web": {
+		"en": "[!] BROODMOTHER SPITS WEBS — KEEP MOVING!",
+		"de": "[!] BRUTMUTTER SPEIT NETZE — IN BEWEGUNG BLEIBEN!",
+		"uk": "[!] МАТКА ПЛЮЄ ПАВУТИННЯМ — РУХАЙСЯ!",
+	},
+	"cs27_title": {
+		"en": "SECTOR 27 — THE WEB TAKES YOU",
+		"de": "SEKTOR 27 — DAS NETZ NIMMT DICH",
+		"uk": "СЕКТОР 27 — ПАВУТИННЯ БЕРЕ ТЕБЕ",
+	},
+	"cs27_cocoon": {
+		"en": "Silk wraps the hero. There is no way out.",
+		"de": "Seide umhüllt den Helden. Es gibt keinen Ausweg.",
+		"uk": "Шовк обгортає героя. Виходу немає.",
+	},
+	"cs27_approach": {
+		"en": "A spider crawls closer to feed.",
+		"de": "Eine Spinne kriecht näher, um zu fressen.",
+		"uk": "Павук повзе ближче, щоб з'їсти.",
+	},
+	"cs27_sting": {
+		"en": "The fangs strike. The tunnel goes dark.",
+		"de": "Die Fangzähne treffen. Der Tunnel wird dunkel.",
+		"uk": "Ікла б'ють. Тунель темніє.",
+	},
+	"cs27_blackout": {
+		"en": "The hero loses consciousness.",
+		"de": "Der Held verliert das Bewusstsein.",
+		"uk": "Герой втрачає свідомість.",
+	},
+	"settle_title": {
+		"en": "METRO SETTLEMENT — SURVIVORS",
+		"de": "METRO-SIEDLUNG — ÜBERLEBENDE",
+		"uk": "ПОСЕЛЕННЯ МЕТРО — ВЦІЛІЛІ",
+	},
+	"settle_speech": {
+		"en": "\"We cut you free. Rest. The tunnels still need you.\"",
+		"de": "\"Wir haben dich befreit. Ruh dich aus. Die Tunnel brauchen dich.\"",
+		"uk": "\"Ми тебе витягли. Відпочинь. Тунелі ще потребують тебе.\"",
+	},
+	"settle_details": {
+		"en": "Survivors took your strongest campaign weapon: %s. Extra protection: +%d Max HP.",
+		"de": "Überlebende nahmen deine stärkste Kampagnenwaffe: %s. Extra-Schutz: +%d Max. HP.",
+		"uk": "Вцілілі забрали найсильнішу кампанійну зброю: %s. Додатковий захист: +%d макс. HP.",
+	},
+	"settle_weapon_none": {
+		"en": "none left above UV Carbine Mk.I",
+		"de": "keine über UV Carbine Mk.I",
+		"uk": "немає вищої за UV Carbine Mk.I",
+	},
+	"settle_continue": {
+		"en": "Continue to Sector 28",
+		"de": "Weiter zu Sektor 28",
+		"uk": "Далі до Сектора 28",
+	},
+	"settle_wpn_rail3": {"en": "Rail-Pulse Mk.III", "de": "Rail-Pulse Mk.III", "uk": "Rail-Pulse Mk.III"},
+	"settle_wpn_rail2": {"en": "Rail-Pulse Mk.II", "de": "Rail-Pulse Mk.II", "uk": "Rail-Pulse Mk.II"},
+	"settle_wpn_rail1": {"en": "Rail-Pulse Mk.I", "de": "Rail-Pulse Mk.I", "uk": "Rail-Pulse Mk.I"},
+	"settle_wpn_shotgun": {"en": "Bio-Shotgun", "de": "Bio-Schrotflinte", "uk": "Біо-дробовик"},
+	"settle_wpn_carbine3": {"en": "UV Carbine Mk.III", "de": "UV-Karabiner Mk.III", "uk": "UV-карабін Mk.III"},
+	"settle_wpn_carbine2": {"en": "UV Carbine Mk.II", "de": "UV-Karabiner Mk.II", "uk": "UV-карабін Mk.II"},
 	"boss2_warn_minigun": {
 		"en": "[!] MINIGUN! 50 ROUNDS — TAKE COVER!",
 		"de": "[!] MINIGUN! 50 SCHUSS — IN DECKUNG!",
@@ -977,22 +1053,28 @@ const SECTOR_SHORT_NAMES: Dictionary = {
 		"6: Cure II", "7: Rat II", "8: Wolf II", "9: Both", "10: BOSS",
 		"11: Ave", "12: Bat", "13: Cure III", "14: Guns", "15: Clear",
 		"16: House", "17: SBU", "18: Cure IV", "19: Cordon", "20: BOSS 2",
+		"21: Mouth", "22: Bazaar", "23: Webs", "24: Cure V", "25: Swarm",
+		"26: Cars", "27: Cocoon", "28: Convoy", "29: Last", "30: BOSS 3",
 	],
 	"de": [
 		"1: Ausgang", "2: Ratte", "3: Heilung", "4: Virus2", "5: Wolf",
 		"6: Heil. II", "7: Ratte II", "8: Wolf II", "9: Beide", "10: BOSS",
 		"11: Straße", "12: Schläger", "13: Heil. III", "14: Schützen", "15: Kreuzung",
 		"16: Haus", "17: SBU", "18: Heil. IV", "19: Grenze", "20: BOSS 2",
+		"21: Mund", "22: Basar", "23: Netze", "24: Heil. V", "25: Schwarm",
+		"26: Wagen", "27: Kokon", "28: Konvoi", "29: Letzte", "30: BOSS 3",
 	],
 	"uk": [
 		"1: Вихід", "2: Щур", "3: Ліки", "4: Virus2", "5: Вовк",
 		"6: Ліки II", "7: Щур II", "8: Вовк II", "9: Обидва", "10: БОС",
 		"11: Проспект", "12: Бита", "13: Ліки III", "14: Стрільці", "15: Зачистка",
 		"16: Будинок", "17: СБУ", "18: Ліки IV", "19: Кордон", "20: БОС 2",
+		"21: Вхід", "22: Базар", "23: Сіті", "24: Ліки V", "25: Рій",
+		"26: Вагони", "27: Кокон", "28: Конвой", "29: Остання", "30: БОС 3",
 	],
 }
 
-## Full HUD sector titles for Sectors 1..20 in all 3 languages
+## Full HUD sector titles for Sectors 1..30 in all 3 languages
 const SECTOR_TITLES: Dictionary = {
 	"en": [
 		"Sector 1 — Infected Outskirts", "Sector 2 — Proto Rat Den", "Sector 3 — Bio-Cure Run",
@@ -1003,6 +1085,10 @@ const SECTOR_TITLES: Dictionary = {
 		"Sector 14 — Firing Positions", "Sector 15 — Infected Crossroads", "Sector 16 — Residential Block",
 		"Sector 17 — Military Avenue (SBU)", "Sector 18 — Besieged Bridge", "Sector 19 — Last Cordon",
 		"Sector 20 — BOSS 2: Armored APC",
+		"Sector 21 — Metro: Tunnel Mouth", "Sector 22 — Bazaar Dust", "Sector 23 — Web Gallery",
+		"Sector 24 — Stall Delivery", "Sector 25 — Fly Swarm", "Sector 26 — Wrecked Cars",
+		"Sector 27 — Wolf Rails", "Sector 28 — Dump Convoy", "Sector 29 — Last Platform",
+		"Sector 30 — BOSS 3: Broodmother",
 	],
 	"de": [
 		"Sektor 1 — Infizierter Waldrand", "Sektor 2 — Rattenbau", "Sektor 3 — Heilmittel-Lieferung",
@@ -1013,6 +1099,10 @@ const SECTOR_TITLES: Dictionary = {
 		"Sektor 14 — Feuerstellungen", "Sektor 15 — Infizierte Kreuzung", "Sektor 16 — Wohnviertel",
 		"Sektor 17 — Militärallee (SBU)", "Sektor 18 — Belagerte Brücke", "Sektor 19 — Letzte Sperre",
 		"Sektor 20 — BOSS 2: Panzerwagen",
+		"Sektor 21 — Metro: Tunneleingang", "Sektor 22 — Basarstaub", "Sektor 23 — Netzgalerie",
+		"Sektor 24 — Stand-Lieferung", "Sektor 25 — Fliegenschwarm", "Sektor 26 — Wrackwagen",
+		"Sektor 27 — Wolfsschienen", "Sektor 28 — Müllkonvoi", "Sektor 29 — Letzter Bahnsteig",
+		"Sektor 30 — BOSS 3: Brutmutter",
 	],
 	"uk": [
 		"Сектор 1 — Заражена околиця", "Сектор 2 — Лігво Щура", "Сектор 3 — Доставка ліків",
@@ -1023,6 +1113,10 @@ const SECTOR_TITLES: Dictionary = {
 		"Сектор 14 — Вогневі позиції", "Сектор 15 — Перехрестя заражених", "Сектор 16 — Житловий квартал",
 		"Сектор 17 — Військовий проспект (СБУ)", "Сектор 18 — Обложений міст", "Сектор 19 — Останній кордон",
 		"Сектор 20 — БОС 2: Військова бронемашина",
+		"Сектор 21 — Метро: Вхід у тунель", "Сектор 22 — Пил базару", "Сектор 23 — Галерея павутиння",
+		"Сектор 24 — Доставка до яток", "Сектор 25 — Рій мух", "Сектор 26 — Розбиті вагони",
+		"Сектор 27 — Вовчі рейки", "Сектор 28 — Конвой звалища", "Сектор 29 — Остання платформа",
+		"Сектор 30 — БОС 3: Матка",
 	],
 }
 
@@ -1062,6 +1156,16 @@ const HINTS: Dictionary = {
 		"en": "BOSS 2: Hide behind blocks from 50 minigun rounds, dodge lobbed grenades, shoot TOP TURRET!",
 		"de": "BOSS 2: Deckung vor 50 Minigun-Schüssen, weiche Granaten aus, triff den OBEREN TURM!",
 		"uk": "БОС 2: Ховайся за блоки від 50 куль мінігану, ухиляйся від гранат, бий у ВЕРХНЮ БАШТУ!",
+	},
+	"default_b3": {
+		"en": "Low roof: jetpack still works | Shoot webs | Trains are cover | ESC",
+		"de": "Niedrige Decke: Jetpack bleibt | Netze schießen | Wagen = Deckung | ESC",
+		"uk": "Низька стеля: джетпак лишається | Стріляй у сіті | Вагони = укриття | ESC",
+	},
+	"boss3": {
+		"en": "BOSS 3: Shoot the abdomen weakspot, dodge web volleys, clear spawned insects!",
+		"de": "BOSS 3: Triff den Hinterleib, weiche Netzsalven aus, räume Insekten!",
+		"uk": "БОС 3: Бий у черевце, ухиляйся від сітей, зачищай комах!",
 	},
 }
 
@@ -1103,7 +1207,7 @@ func tf(key: String, args: Array) -> String:
 	return t(key) % args
 
 
-## Return localized short button label for Sector 1..20.
+## Return localized short button label for Sector 1..30.
 func get_sector_short_name(level_idx: int) -> String:
 	var arr: Array = SECTOR_SHORT_NAMES.get(current_language, SECTOR_SHORT_NAMES["en"])
 	if level_idx >= 1 and level_idx <= arr.size():
@@ -1111,7 +1215,7 @@ func get_sector_short_name(level_idx: int) -> String:
 	return "%d" % level_idx
 
 
-## Return localized full HUD title for Sector 1..20.
+## Return localized full HUD title for Sector 1..30.
 func get_sector_title(level_idx: int, fallback: String = "") -> String:
 	var arr: Array = SECTOR_TITLES.get(current_language, SECTOR_TITLES["en"])
 	if level_idx >= 1 and level_idx <= arr.size():
@@ -1126,12 +1230,16 @@ func get_level_hint(level_idx: int, objective_type: int) -> String:
 		key = "boss1"
 	elif level_idx == 20:
 		key = "boss2"
+	elif level_idx == 30:
+		key = "boss3"
 	elif level_idx == 16:
 		key = "s16"
 	elif level_idx == 17:
 		key = "s17"
 	elif objective_type == 2:
 		key = "delivery"
+	elif level_idx >= 21:
+		key = "default_b3"
 	elif level_idx >= 11:
 		key = "default_b2"
 	var entry: Dictionary = HINTS.get(key, HINTS["default_b1"])

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="LevelMoodData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_mood_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+mood_name = "Last Platform"
+sky_tint = Color(0.72, 0.7, 0.68, 1)
+far_tint = Color(0.691, 0.672, 0.653, 1)
+mid_tint = Color(0.677, 0.658, 0.639, 1)
+world_tint = Color(1.0, 1.0, 1.0, 1)
+spore_amount = 42
+spore_color = Color(0.62, 0.58, 0.50, 0.34)

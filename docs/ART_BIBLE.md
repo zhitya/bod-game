@@ -1,6 +1,6 @@
 # Art Bible & Pixel-Art Standards
 
-> **Статус документа:** Living Document (синхронізовано з `v1.6.2`)  
+> **Статус документа:** Living Document (синхронізовано з кампанійним Біомом 3 метро поверх `v1.6.2`)  
 > **Проєкт:** `B.O.D. (Bads Own Dimension)`  
 > **Стиль:** Стилізований **dark-arcade (~12+)**, в'юпорт **`640×360`**, тайли **`16×16`**, формат **`32bpp RGBA`**.
 
@@ -57,3 +57,8 @@
 | `assets/sprites/bg_nature_{sky,far,mid}.png` | `640×360` / `640×540` `32bpp RGBA` | 1 | `[Overhauled v1.6.1]` | Деталізовані лісові паралакси: нічне небо з кратерним місяцем і туманом, багатопланові хребти ялин із карантинною вежею, покручені стовбури з кореневищами, фактурною корою, органічним мохом, грибами-трутовиками й багатошаровим листям крон |
 | `assets/sprites/{hazards,world,props,ambient}/*` | `8×10`..`96×44` `32bpp RGBA` | 1–4 | `[M6.2–v1.6.1]` | Органічна 3-сегментна шипаста ліана (`hazard_thorny_vine.png` `48×16` + цибулина `16×16`), іскристий високовольтний дріт (`hazard_live_wire.png` `48×16`), приземлені ніші з очима (`ambient_hollow.png` `64×20`, нора / цегляна решітка), приземлені скелети/рештки (`prop_city_window_skel.png` `64×28`, `prop_skull_mutated.png` `24×18`, `prop_ribcage.png` `32×20`), тактичні бонуси темних зон (`pickup_dark_bonus.png` `48×16`: Серце, Броня, Схованка), трамвай Tatra T3, драбини, ворота, краплі, рудий кіт |
 | `assets/sprites/endless/*` & `ui_icons/icon_{infinity,trophy,leaf,flask,skull,gear,dice}.png` | `10×10`..`640×360` `32bpp RGBA` | 1–4 | `[v1.6 Endless]` | 7 нових UI-іконок, 4 фони й 3 тайлсети (Джунглі/Лабораторія/Данжеон/Завод), 3 вороги (`Hell Hound`, `Lab Drone`, `Skeleton`), 2 нові боси (`Patient Zero`, `Bone Warden`) та `Bio-Medkit` |
+| `tiles_metro.png`, `bg_metro_{sky,far,mid}.png` | `64×48`, `640×360` / `640×540` | 1 | `[Biome 3 Metro]` | Тайлсет тунелю (підлога/стіна-стеля/one-way) і 3 паралакс-шари низької насиченості |
+| `assets/sprites/metro/enemy_metro_{spider,roach,beetle,fly,wasp,moth}.png` | `144×20`, `96×12`, `120×14`, `96×12`, `108×14`, `120×14` | 6 | `[Biome 3 Metro]` | Бойовий павук і набір комах у наявному піксель-стилі. Референси `extra spider.jpg` / `mega bug.jpg` не надавались |
+| `boss_broodmother.png`, `spider_web_shot.png`, `hazard_web_sheet.png`, `hazard_pit_dump.png` | `256×48`, `32×8`, `48×32`, `48×28` | 4/2/1/3 | `[Biome 3 Metro]` | Бос Матка, шовковий снаряд, статична сіть, яма звалища |
+| `world_metro_{car,train}.png`, `prop_{bazaar_stall,dump_pile,tunnel_lamp,hero_cocoon}.png` | `128×48`, `48×36`..`32×40` | 1 | `[Biome 3 Metro]` | Цілий вагон, розбитий потяг, декоративний базар, купа сміття, ліхтар, кокон героя |
+| `bg_metro_cocoon.png`, `bg_settlement_{clinic,bunk,mess,workshop}.png` | `640×360` | 1 | `[Biome 3 Metro]` | Фон катсцени кокона і 4 кімнати поселення вцілілих |

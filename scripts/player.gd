@@ -152,7 +152,7 @@ func _ready() -> void:
 			weapon_mag_ammo[w.weapon_id] = w.mag_size
 
 	if not endless_fresh:
-		max_hp += GameState.bonus_max_hp + (2 if GameState.horseman_defeated else 0)
+		max_hp += GameState.bonus_max_hp + GameState.metro_settlement_hp + (2 if GameState.horseman_defeated else 0)
 	current_hp = float(max_hp)
 
 	# Initialize Energy Shield

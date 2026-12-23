@@ -1,0 +1,71 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/metro_settlement.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/metro/bg_settlement_clinic.png" id="2_bg"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player.png" id="3_hero"]
+[ext_resource type="Texture2D" path="res://assets/sprites/companion_ally.png" id="4_ally"]
+
+[node name="MetroSettlement" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="BG" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="HeroSprite" type="Sprite2D" parent="."]
+position = Vector2(220, 250)
+scale = Vector2(2, 2)
+texture = ExtResource("3_hero")
+hframes = 6
+
+[node name="SurvivorSprite" type="Sprite2D" parent="."]
+position = Vector2(400, 246)
+scale = Vector2(2, 2)
+texture = ExtResource("4_ally")
+hframes = 5
+flip_h = true
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="TopBar" type="ColorRect" parent="UI"]
+offset_right = 640.0
+offset_bottom = 26.0
+color = Color(0.05, 0.04, 0.07, 0.92)
+
+[node name="Title" type="Label" parent="UI/TopBar"]
+offset_left = 14.0
+offset_top = 5.0
+offset_right = 626.0
+offset_bottom = 22.0
+theme_override_font_sizes/font_size = 11
+text = "SETTLEMENT"
+
+[node name="Speech" type="Label" parent="UI"]
+offset_left = 28.0
+offset_top = 40.0
+offset_right = 612.0
+offset_bottom = 88.0
+theme_override_colors/font_color = Color(0.92, 0.95, 0.9, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.11, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 10
+autowrap_mode = 3
+
+[node name="Details" type="Label" parent="UI"]
+offset_left = 28.0
+offset_top = 292.0
+offset_right = 612.0
+offset_bottom = 328.0
+theme_override_colors/font_color = Color(0.96, 0.82, 0.42, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.11, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 9
+autowrap_mode = 3
+horizontal_alignment = 1
+
+[node name="ContinueBtn" type="Button" parent="UI"]
+offset_left = 230.0
+offset_top = 332.0
+offset_right = 410.0
+offset_bottom = 354.0
+text = "Continue"

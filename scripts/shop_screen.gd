@@ -90,7 +90,9 @@ func _ready() -> void:
 	AudioManager.play_ambience("")
 	AudioManager.play_music("bgm_menu_newyear" if GameState.is_new_year_season() else "bgm_menu_base")
 
-	if GameState.highest_unlocked_level >= 11 and GameState.current_level_index >= 10:
+	if GameState.highest_unlocked_level >= 21 and GameState.current_level_index >= 20:
+		active_biome_tab = 3
+	elif GameState.highest_unlocked_level >= 11 and GameState.current_level_index >= 10:
 		active_biome_tab = 2
 	else:
 		active_biome_tab = 1
@@ -101,6 +103,7 @@ func _ready() -> void:
 
 	biome1_tab_btn.pressed.connect(func() -> void: set_biome_tab(1))
 	biome2_tab_btn.pressed.connect(func() -> void: set_biome_tab(2))
+	_ensure_biome3_tab()
 
 	# Biome 1 purchase signals
 	hp_btn.pressed.connect(func() -> void: _try_buy(GameState.buy_max_hp_upgrade()))
@@ -219,9 +222,23 @@ func _try_buy(ok: bool) -> void:
 func set_biome_tab(tab: int) -> void:
 	if tab == 2 and GameState.highest_unlocked_level < 11:
 		return
-	active_biome_tab = clampi(tab, 1, 2)
+	if tab == 3 and GameState.highest_unlocked_level < 21:
+		return
+	active_biome_tab = clampi(tab, 1, 3)
 	AudioManager.play_sfx("ui_click", -6.0)
 	_refresh_ui()
+
+
+func _ensure_biome3_tab() -> void:
+	var row := get_node_or_null("Margin/VBox/BiomeTabRow") as HBoxContainer
+	if row == null or row.get_node_or_null("Biome3TabBtn") != null:
+		return
+	var btn := Button.new()
+	btn.name = "Biome3TabBtn"
+	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	btn.add_theme_font_size_override("font_size", 10)
+	btn.pressed.connect(func() -> void: set_biome_tab(3))
+	row.add_child(btn)
 
 
 ## Apply winter starry background, snowfall, and twinkling garland during Dec 10 - Jan 5.
@@ -336,8 +353,11 @@ func _refresh_ui() -> void:
 
 	# Biome tabs state with pixel Play/Lock icons
 	var b2_unlocked: bool = GameState.highest_unlocked_level >= 11
+	var b3_unlocked: bool = GameState.highest_unlocked_level >= 21
 	if not b2_unlocked:
 		active_biome_tab = 1
+	elif active_biome_tab == 3 and not b3_unlocked:
+		active_biome_tab = 2
 	biome1_tab_btn.text = Loc.t("tab_b1_active" if active_biome_tab == 1 else "tab_b1")
 	biome1_tab_btn.disabled = (active_biome_tab == 1)
 	UiIcons.set_btn_icon(biome1_tab_btn, UiIcons.PLAY if active_biome_tab == 1 else null)
@@ -349,14 +369,24 @@ func _refresh_ui() -> void:
 		biome2_tab_btn.text = Loc.t("tab_b2_locked")
 		biome2_tab_btn.disabled = true
 		UiIcons.set_btn_icon(biome2_tab_btn, UiIcons.LOCK)
+	var b3_btn := get_node_or_null("Margin/VBox/BiomeTabRow/Biome3TabBtn") as Button
+	if b3_btn != null:
+		if b3_unlocked:
+			b3_btn.text = Loc.t("tab_b3_active" if active_biome_tab == 3 else "tab_b3")
+			b3_btn.disabled = (active_biome_tab == 3)
+			UiIcons.set_btn_icon(b3_btn, UiIcons.PLAY if active_biome_tab == 3 else null)
+		else:
+			b3_btn.text = Loc.t("tab_b3_locked")
+			b3_btn.disabled = true
+			UiIcons.set_btn_icon(b3_btn, UiIcons.LOCK)
 
 	shop_grid_b1.visible = (active_biome_tab == 1)
-	shop_grid_b2.visible = (active_biome_tab == 2)
+	shop_grid_b2.visible = (active_biome_tab != 1)
 
 	# --- BIOME 1 UPGRADES ---
 	hp_name.text = Loc.t("upg_hp_name")
 	var hp_cost: int = GameState.get_next_hp_cost()
-	var total_hp: int = 5 + GameState.bonus_max_hp + (2 if GameState.horseman_defeated else 0)
+	var total_hp: int = GameState.get_campaign_max_hp()
 	hp_info.text = Loc.tf("upg_hp_info", [total_hp, GameState.bonus_max_hp])
 	hp_btn.text = Loc.t("btn_max") if hp_cost < 0 else "+1 HP (%d)" % hp_cost
 	hp_btn.disabled = (hp_cost < 0 or GameState.banked_coins < hp_cost)
@@ -462,7 +492,7 @@ func _refresh_ui() -> void:
 	magnet_btn.disabled = (m_cost < 0 or GameState.banked_coins < m_cost)
 
 	if _ts_box != null:
-		_ts_box.visible = (active_biome_tab == 2)
+		_ts_box.visible = (active_biome_tab != 1)
 		_ts_name.text = Loc.t("upg_timestop_name")
 		if GameState.time_stop_unlocked:
 			_ts_info.text = Loc.t("upg_timestop_1")
@@ -488,8 +518,9 @@ func _refresh_ui() -> void:
 		for child in row.get_children():
 			child.queue_free()
 
-	var base_idx: int = 1 if active_biome_tab == 1 else 11
-	sectors_header.text = Loc.t("sectors_b1_hdr" if active_biome_tab == 1 else "sectors_b2_hdr")
+	var base_idx: int = 1 if active_biome_tab == 1 else (11 if active_biome_tab == 2 else 21)
+	var hdr_key: String = "sectors_b1_hdr" if active_biome_tab == 1 else ("sectors_b2_hdr" if active_biome_tab == 2 else "sectors_b3_hdr")
+	sectors_header.text = Loc.t(hdr_key)
 	for offset in range(10):
 		var lvl_idx: int = base_idx + offset
 		var b := Button.new()

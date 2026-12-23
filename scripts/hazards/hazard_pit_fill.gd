@@ -3,6 +3,7 @@ extends Area2D
 ## Closed-bottom Pit Hazard placed inside ground pits across Biome 1 and Biome 2:
 ## pit_style 0 = Bubbling Toxic Acid Basin (Biome 1, animated 3-frame meniscus + rising vapor bubbles).
 ## pit_style 1 = Crushed Urban Trash & Jagged Rebar Pit (Biome 2, varied rubble & steel spikes).
+## pit_style 2 = Dump-metro refuse pit (Biome 3, wet trash and insect husks).
 ## Position marks the BOTTOM-CENTER of the pit floor (y = 352.0); sprites span 28px upward (y = 324..352).
 
 @export var width_tiles: int = 3
@@ -10,6 +11,7 @@ extends Area2D
 
 const TEX_ACID: Texture2D = preload("res://assets/sprites/hazards/hazard_pit_acid.png")
 const TEX_REBAR: Texture2D = preload("res://assets/sprites/hazards/hazard_pit_rebar.png")
+const TEX_DUMP: Texture2D = preload("res://assets/sprites/hazards/hazard_pit_dump.png")
 
 var _sprites: Array[Sprite2D] = []
 var _anim_t: float = 0.0
@@ -23,7 +25,7 @@ func _ready() -> void:
 
 	var count: int = max(1, width_tiles)
 	var total_w: float = float(count) * 16.0
-	var tex: Texture2D = TEX_ACID if pit_style == 0 else TEX_REBAR
+	var tex: Texture2D = TEX_ACID if pit_style == 0 else (TEX_DUMP if pit_style == 2 else TEX_REBAR)
 	for i in range(count):
 		var sp := Sprite2D.new()
 		sp.texture = tex
@@ -119,7 +121,7 @@ func _spawn_contact_fx(hit_pos: Vector2) -> void:
 	burst.initial_velocity_min = 38.0
 	burst.initial_velocity_max = 88.0
 	burst.gravity = Vector2(0.0, 190.0)
-	burst.color = Color(0.62, 1.0, 0.24, 0.95) if pit_style == 0 else Color(0.88, 0.62, 0.36, 0.95)
+	burst.color = Color(0.62, 1.0, 0.24, 0.95) if pit_style == 0 else (Color(0.62, 0.52, 0.38, 0.95) if pit_style == 2 else Color(0.88, 0.62, 0.36, 0.95))
 	burst.scale_amount_min = 1.4
 	burst.scale_amount_max = 2.4
 	parent_node.add_child(burst)
