@@ -21,7 +21,7 @@
   - 4 шини звуку (`Master` + `AudioEffectLimiter`, `Music` + `AudioEffectLowPassFilter`, `SFX`, `Ambience`).
   - 16-канальний пул SFX з `anti-spam` (`min_interval_ms`), `pitch`-рандомізацією та наростаючим тоном серії монет (`play_coin_pickup()`).
   - Безшовний 2-дековий кросфейд музики (`play_music`, підтримує `.wav` і користувацькі `.ogg`-заміни у `assets/audio/music/`), безперервний луп Джетпака (`set_jetpack_active`), динамічні фільтри `Bullet-Time` (LowPass + pitch `0.78×`) і `Pause` (LowPass).
-  - **Універсальне меню паузи `[ESC]` (`hud.gd`):** працює на всіх 20 рівнях (`PROCESS_MODE_ALWAYS`) + слайдери гучності `Музика`/`SFX` + індикатор `💾 Прогрес збережено`.
+  - **Універсальне меню паузи `[ESC]` (`hud.gd`):** працює на всіх 30 кампанійних рівнях (`PROCESS_MODE_ALWAYS`) + слайдери гучності `Музика`/`SFX` + індикатор `💾 Прогрес збережено`.
 
 ---
 
@@ -116,9 +116,9 @@
 - **Наскрізні драбини, дробове HP (`float`) та біомні пастки ям (`v1.6.2`):**
   - `resources/tiles_infected_{nature,city}.tres` та `resources/tiles_hell.tres`: тайли тонких платформ `0:2..3:2` мають `one_way = true`; `player.gd` підтримує безперешкодний підйом знизу вгору з авто-виходом на верхній сходинці (`ladder_top_y`) та спуск згори вниз крізь `one_way` платформу (`global_position.y += 2.5` при `ladder_extends_below`).
   - `player.gd`, `game_state.gd`, `enemy_bullet.gd`, `enemy_infected_sbu.gd`, `hud.gd`, `endless_arena.gd`: сигнал `health_changed(current_hp: float, max_hp: int)` і `take_damage(amount: float, ...)` працюють із точністю до десятих (`snappedf(..., 0.01)`), забезпечуючи чесні `+30%` урону куль СБУ (`1.3` Normal / `2.6` Hard & Veteran) і часткове заповнення активної поділки `HPBar`.
-  - `scenes/hazards/hazard_pit_fill.tscn` (`scripts/hazards/hazard_pit_fill.gd`) + `level.gd::trigger_pit_fall()`: закриті знизу ями з киплячою кислотою (`pit_style = 0`, 30 ям Біому 1) та уламками бетону з арматурою (`pit_style = 1`, 30 ям Біому 2) зі збереженням відкритої секретної ями #0 на `level_11.tscn` (`X: 608..656`, `platonluchuyfr`).
+  - `scenes/hazards/hazard_pit_fill.tscn` (`scripts/hazards/hazard_pit_fill.gd`) + `level.gd::trigger_pit_fall()`: закриті знизу ями з киплячою кислотою (`pit_style = 0`, ями Біому 1), уламками бетону з арматурою (`pit_style = 1`, ями Біому 2) та звалищним сміттям (`pit_style = 2`, `hazard_pit_dump.png`, ями Біому 3) зі збереженням відкритої секретної ями #0 на `level_11.tscn` (`X: 608..656`, `platonluchuyfr`).
   - `export_presets.cfg` + `build/.gdignore`: захист від сканування скомпільованих Web/Windows артефактів редактором Godot під час пакування `.pck`.
-- **Біом 3 метро (кампанія 21–30):**
+- **Біом 3 метро-звалище (кампанія 21–30) `[Implemented campaign]`:**
   - Тайлсет `resources/tiles_metro.tres` + `assets/sprites/tiles_metro.png` (`64×48`, one-way ряд `y=2`). Паралакс `bg_metro_{sky,far,mid}.png`. Настрої `resources/moods/mood_21..30_metro.tres`.
   - Актори: `scripts/metro/enemy_metro_spider.gd` (земля/стеля, **не літає**, `spider_web_shot.tscn`), `enemy_metro_crawler.gd` (тарган/жук), `enemy_metro_flyer.gd` (муха/оса/міль + `FlyerOneWay`), `enemy_metro_lurker.gd`, `enemy_metro_spitter.gd` + `spitter_glob.tscn`, `enemy_metro_spiderling.gd`, `boss_broodmother.gd`. Павутиння: `hazard_web_sheet.gd` (`collision_layer = 4`, `take_damage`, сповільнення через `enter_slime`).
   - Перешкоди: `metro_ambush_hole.gd` (Сектор 22), `metro_generator.gd` + `dark_subroom.gd::set_light_radius` + `world_gate` `metro_dark_gate` (Сектор 23), `metro_flood_zone.gd` → `player.enter_water()` / `exit_water()` (Сектор 24, не слиз). Сектор 26: `web_exit_gate.gd` + 4× `web_anchor.gd`; завіса шар 1 висотою `192 px`; `ExitZone.monitoring = false` доки якорі й випущені павуки не зникнуть. `level.gd::register_spawned_enemy()` підключає runtime-спавн. Сектори 28–29 ставлять `checkpoint_beacon.tscn`.
