@@ -109,6 +109,7 @@ func _ready() -> void:
 	_build_arena()
 	_spawn_player()
 	_build_hud()
+	GridOverlay.attach_to(self, Rect2(0.0, 0.0, ARENA_W, ARENA_H))
 	_play_biome_music(false)
 
 	# Begin Wave 1 after a crisp 1.2s intro beat

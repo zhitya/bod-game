@@ -2,7 +2,7 @@ extends Node
 
 ## Global campaign manager (Sectors 1..20 + Secret Level), 3 Difficulty modes (always NORMAL on launch),
 ## anti-farm coin economy, shop upgrades (HP, Carbine, Shotgun, Rail-Pulse, Shield, Jetpack, Kolomoychyk),
-## secret codes (Sguvno, platonluchuyfr, mamamimi), JSON auto-save persistence, and bullet-time scale.
+## secret codes (Sguvno, platonluchuyfr, mamamimi, grid), JSON auto-save persistence, and bullet-time scale.
 signal coins_changed(banked: int, run_collected: int)
 signal upgrades_changed
 signal difficulty_changed(new_difficulty: int)
@@ -13,7 +13,7 @@ enum KirieshkiStage { LOCKED, ACTIVE, HELL_UNLOCKED, HALLOWEEN_UNLOCKED, GOBLIN_
 
 const VETERAN_TARGET_SECTORS: int = 2
 const VETERAN_BOSS_SECTORS: Array[int] = [10, 20]
-const VALID_SECRET_CODES: Array[String] = ["sguvno", "platonluchuyfr", "mamamimi", "kirieshki", "kirieshka"]
+const VALID_SECRET_CODES: Array[String] = ["sguvno", "platonluchuyfr", "mamamimi", "kirieshki", "kirieshka", "grid"]
 const HELL_SCENES: Array[String] = [
 	"res://scenes/levels/hell_01.tscn",
 	"res://scenes/levels/hell_02.tscn",
@@ -155,6 +155,8 @@ var kolomoychyk_bought: bool = false
 ## Festive RPG ownership. Kept separate from the Santa skin so the settlement can take the gun only.
 var festive_rpg_unlocked: bool = false
 var mama_companion_active: bool = false
+## Shop code "grid": world-space 16px tile overlay with 64px coordinate labels.
+var grid_overlay_active: bool = false
 
 ## Kirieshki secret endgame questline (20/20 Veteran -> Hell 1-3 -> Halloween -> Goblin -> Minigun)
 var kirieshki_code_active: bool = false
@@ -362,6 +364,10 @@ func redeem_code(raw_code: String) -> String:
 			mama_companion_active = not mama_companion_active
 			save_progress()
 			return Loc.t("code_mama_on" if mama_companion_active else "code_mama_off")
+		"grid":
+			grid_overlay_active = not grid_overlay_active
+			save_progress()
+			return Loc.t("code_grid_on" if grid_overlay_active else "code_grid_off")
 		"kirieshki", "kirieshka":
 			kirieshki_code_active = true
 			if kirieshki_stage < KirieshkiStage.ACTIVE:
@@ -1050,6 +1056,7 @@ func save_progress() -> void:
 		"kolomoychyk_bought": kolomoychyk_bought,
 		"festive_rpg_unlocked": festive_rpg_unlocked,
 		"mama_companion_active": mama_companion_active,
+		"grid_overlay_active": grid_overlay_active,
 		"kirieshki_code_active": kirieshki_code_active,
 		"kirieshki_stage": kirieshki_stage,
 		"veteran_completed_levels": veteran_completed_levels,
@@ -1187,6 +1194,7 @@ func load_progress() -> void:
 	# Old saves tied the RPG to the Santa purchase; keep that gun unless a later strip cleared it.
 	festive_rpg_unlocked = bool(d.get("festive_rpg_unlocked", kolomoychyk_bought))
 	mama_companion_active = bool(d.get("mama_companion_active", false))
+	grid_overlay_active = bool(d.get("grid_overlay_active", false))
 	kirieshki_code_active = bool(d.get("kirieshki_code_active", false))
 	kirieshki_stage = clampi(int(d.get("kirieshki_stage", KirieshkiStage.LOCKED)), 0, KirieshkiStage.HORSEMAN_DEFEATED)
 	hell_highest_unlocked = clampi(int(d.get("hell_highest_unlocked", 1)), 1, HELL_SCENES.size())
@@ -1274,6 +1282,7 @@ func reset_progress() -> void:
 	kolomoychyk_bought = false
 	festive_rpg_unlocked = false
 	mama_companion_active = false
+	grid_overlay_active = false
 	kirieshki_code_active = false
 	kirieshki_stage = KirieshkiStage.LOCKED
 	veteran_completed_levels.clear()
