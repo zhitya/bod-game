@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="LevelMoodData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_mood_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+mood_name = "Wolf Rails"
+sky_tint = Color(0.78, 0.74, 0.72, 1)
+far_tint = Color(0.749, 0.710, 0.691, 1)
+mid_tint = Color(0.733, 0.696, 0.677, 1)
+world_tint = Color(1.0, 1.0, 1.0, 1)
+spore_amount = 36
+spore_color = Color(0.62, 0.58, 0.50, 0.34)

@@ -32,6 +32,14 @@ const ENDLESS_ARENA_SCENE_PATH: String = "res://scenes/endless_arena.tscn"
 const SHOP_SCENE_PATH: String = "res://scenes/shop_screen.tscn"
 const SECRET_LEVEL_PATH: String = "res://scenes/levels/secret_new_year.tscn"
 const CUTSCENE_S16_PATH: String = "res://scenes/cutscene_sector16_house.tscn"
+const CUTSCENE_METRO_COCOON_PATH: String = "res://scenes/cutscene_metro_cocoon.tscn"
+const METRO_SETTLEMENT_PATH: String = "res://scenes/metro_settlement.tscn"
+const METRO_STORY_NONE: int = 0
+const METRO_STORY_COCOON: int = 1
+const METRO_STORY_SETTLEMENT: int = 2
+const METRO_STORY_DONE: int = 3
+## Survivors grant this permanent Max HP after the Sector 27 sting.
+const METRO_SETTLEMENT_HP: int = 2
 const HALLOWEEN_ROOM_PATH: String = "res://scenes/secret_halloween_room.tscn"
 const GOBLIN_LAIR_PATH: String = "res://scenes/levels/secret_goblin_lair.tscn"
 const HORSEMAN_ARENA_PATH: String = "res://scenes/levels/secret_horseman_arena.tscn"
@@ -66,6 +74,16 @@ const LEVEL_SCENES: Array[String] = [
 	"res://scenes/levels/level_18.tscn",
 	"res://scenes/levels/level_19.tscn",
 	"res://scenes/levels/level_20_boss.tscn",
+	"res://scenes/levels/level_21.tscn",
+	"res://scenes/levels/level_22.tscn",
+	"res://scenes/levels/level_23.tscn",
+	"res://scenes/levels/level_24.tscn",
+	"res://scenes/levels/level_25.tscn",
+	"res://scenes/levels/level_26.tscn",
+	"res://scenes/levels/level_27.tscn",
+	"res://scenes/levels/level_28.tscn",
+	"res://scenes/levels/level_29.tscn",
+	"res://scenes/levels/level_30_boss.tscn",
 ]
 
 const HP_UPGRADE_COSTS: Array[int] = [150, 300, 500]
@@ -121,6 +139,12 @@ var dash_level: int = 0
 var jetpack_mk2_unlocked: bool = false
 var magnet_level: int = 0
 var ally_companion_recruited: bool = false
+## Metro Sector 27 story: 0 none, 1 cocoon cutscene, 2 settlement, 3 finished.
+var metro_story_stage: int = 0
+var metro_settlement_hp: int = 0
+var metro_help_applied: bool = false
+var metro_settlement_room: int = -1
+var metro_weapon_removed_label: String = ""
 
 ## Secret codes & Easter-egg progression
 var sguvno_mode: bool = false
@@ -128,6 +152,8 @@ var platon_code_active: bool = false
 var secret_friend_helped: bool = false
 var kolomoychyk_unlocked: bool = false
 var kolomoychyk_bought: bool = false
+## Festive RPG ownership. Kept separate from the Santa skin so the settlement can take the gun only.
+var festive_rpg_unlocked: bool = false
 var mama_companion_active: bool = false
 
 ## Kirieshki secret endgame questline (20/20 Veteran -> Hell 1-3 -> Halloween -> Goblin -> Minigun)
@@ -225,12 +251,16 @@ func get_resume_level() -> int:
 	return clampi(highest_unlocked_level, 1, LEVEL_SCENES.size())
 
 
+func get_campaign_max_hp() -> int:
+	return 5 + bonus_max_hp + metro_settlement_hp + (2 if horseman_defeated else 0)
+
+
 func get_hero_stats_dict() -> Dictionary:
 	var weapons: Array[String] = []
 	for w in get_owned_weapons():
 		weapons.append(w.weapon_name)
 	return {
-		"max_hp": 5 + bonus_max_hp + (2 if horseman_defeated else 0),
+		"max_hp": get_campaign_max_hp(),
 		"move_speed_mult": get_sprint_speed_mult(),
 		"shield_level": shield_level,
 		"shield_regen_sec": get_shield_regen_seconds(),
@@ -252,7 +282,7 @@ func get_hero_stats_dict() -> Dictionary:
 
 func get_hero_summary_text() -> String:
 	var parts: Array[String] = []
-	parts.append("HP: %d" % (5 + bonus_max_hp + (2 if horseman_defeated else 0)))
+	parts.append("HP: %d" % get_campaign_max_hp())
 	if horseman_defeated:
 		parts.append(Loc.t("tag_champion"))
 	parts.append("Carbine Mk.%d" % carbine_tier)
@@ -260,7 +290,7 @@ func get_hero_summary_text() -> String:
 		parts.append("Shotgun")
 	if rail_rifle_tier > 0:
 		parts.append("Rail Mk.%d" % rail_rifle_tier)
-	if kolomoychyk_bought:
+	if festive_rpg_unlocked:
 		parts.append(Loc.t("tag_xmas_rpg"))
 	if minigun_unlocked:
 		parts.append(Loc.t("tag_minigun"))
@@ -367,6 +397,7 @@ func buy_kolomoychyk() -> bool:
 	if not kolomoychyk_unlocked or kolomoychyk_bought or not spend_coins(KOLOMOYCHYK_COST):
 		return false
 	kolomoychyk_bought = true
+	festive_rpg_unlocked = true
 	save_progress()
 	upgrades_changed.emit()
 	return true
@@ -702,7 +733,7 @@ func get_owned_weapons() -> Array[WeaponData]:
 		var rail := load(rail_path) as WeaponData
 		if rail != null:
 			list.append(rail)
-	if kolomoychyk_bought:
+	if festive_rpg_unlocked:
 		var rpg := load("res://resources/weapons/festive_rpg.tres") as WeaponData
 		if rpg != null:
 			list.append(rpg)
@@ -737,6 +768,13 @@ func go_to_level(level_idx: int) -> void:
 	current_level_index = clampi(level_idx, 1, LEVEL_SCENES.size())
 	time_stop_active = false
 	enemy_time_scale = 1.0
+	# Resume an interrupted Sector 27 cocoon / settlement beat before any later sector.
+	if metro_story_stage == METRO_STORY_COCOON:
+		get_tree().change_scene_to_file(CUTSCENE_METRO_COCOON_PATH)
+		return
+	if metro_story_stage == METRO_STORY_SETTLEMENT:
+		get_tree().change_scene_to_file(METRO_SETTLEMENT_PATH)
+		return
 	# First entry into Biome 2 plays the goodbye / city-horizon comic once.
 	if current_level_index == 11 and not biome2_comic_seen:
 		get_tree().change_scene_to_file(BIOME2_COMIC_SCENE_PATH)
@@ -836,6 +874,81 @@ func go_to_sector16_cutscene() -> void:
 	get_tree().change_scene_to_file(CUTSCENE_S16_PATH)
 
 
+func mark_metro_story_stage(stage: int) -> void:
+	metro_story_stage = clampi(stage, METRO_STORY_NONE, METRO_STORY_DONE)
+	save_progress()
+
+
+func begin_metro_cocoon_story() -> void:
+	metro_story_stage = METRO_STORY_COCOON
+	current_level_index = 27
+	save_progress()
+	get_tree().change_scene_to_file(CUTSCENE_METRO_COCOON_PATH)
+
+
+func go_to_metro_settlement() -> void:
+	metro_story_stage = METRO_STORY_SETTLEMENT
+	save_progress()
+	get_tree().change_scene_to_file(METRO_SETTLEMENT_PATH)
+
+
+func pick_metro_settlement_room() -> int:
+	if metro_settlement_room < 0:
+		metro_settlement_room = randi() % 4
+		save_progress()
+	return clampi(metro_settlement_room, 0, 3)
+
+
+## Strip the single strongest owned weapon. UV Carbine Mk.I always stays so the hero can still shoot.
+## Strength order: Minigun, Festive RPG, Rail-Pulse Mk.III..I, Bio-Shotgun, UV Carbine Mk.III..II.
+## Santa skin and Horseman/Champion progress stay; only the gun itself is removed.
+## Returns a Loc key so the settlement can name the removed weapon in EN/DE/UK.
+func strip_strongest_campaign_weapon() -> String:
+	if minigun_unlocked:
+		minigun_unlocked = false
+		return "settle_wpn_minigun"
+	if festive_rpg_unlocked:
+		festive_rpg_unlocked = false
+		return "settle_wpn_rpg"
+	if rail_rifle_tier >= 3:
+		rail_rifle_tier = 2
+		return "settle_wpn_rail3"
+	if rail_rifle_tier == 2:
+		rail_rifle_tier = 1
+		return "settle_wpn_rail2"
+	if rail_rifle_tier == 1:
+		rail_rifle_tier = 0
+		return "settle_wpn_rail1"
+	if shotgun_unlocked:
+		shotgun_unlocked = false
+		return "settle_wpn_shotgun"
+	if carbine_tier >= 3:
+		carbine_tier = 2
+		return "settle_wpn_carbine3"
+	if carbine_tier == 2:
+		carbine_tier = 1
+		return "settle_wpn_carbine2"
+	carbine_tier = 1
+	return ""
+
+
+func apply_metro_settlement_help() -> void:
+	if metro_help_applied:
+		return
+	metro_weapon_removed_label = strip_strongest_campaign_weapon()
+	metro_settlement_hp = METRO_SETTLEMENT_HP
+	metro_help_applied = true
+	equipped_weapon_index = 0
+	save_progress()
+	upgrades_changed.emit()
+
+
+func finish_metro_settlement() -> void:
+	metro_story_stage = METRO_STORY_DONE
+	save_progress()
+	go_to_level(28)
+
+
 func go_to_secret_level() -> void:
 	get_tree().change_scene_to_file(SECRET_LEVEL_PATH)
 
@@ -925,11 +1038,17 @@ func save_progress() -> void:
 		"jetpack_mk2_unlocked": jetpack_mk2_unlocked,
 		"magnet_level": magnet_level,
 		"ally_companion_recruited": ally_companion_recruited,
+		"metro_story_stage": metro_story_stage,
+		"metro_settlement_hp": metro_settlement_hp,
+		"metro_help_applied": metro_help_applied,
+		"metro_settlement_room": metro_settlement_room,
+		"metro_weapon_removed_label": metro_weapon_removed_label,
 		"sguvno_mode": sguvno_mode,
 		"platon_code_active": platon_code_active,
 		"secret_friend_helped": secret_friend_helped,
 		"kolomoychyk_unlocked": kolomoychyk_unlocked,
 		"kolomoychyk_bought": kolomoychyk_bought,
+		"festive_rpg_unlocked": festive_rpg_unlocked,
 		"mama_companion_active": mama_companion_active,
 		"kirieshki_code_active": kirieshki_code_active,
 		"kirieshki_stage": kirieshki_stage,
@@ -1055,11 +1174,18 @@ func load_progress() -> void:
 	jetpack_mk2_unlocked = bool(d.get("jetpack_mk2_unlocked", false))
 	magnet_level = clampi(int(d.get("magnet_level", 0)), 0, MAGNET_UPGRADE_COSTS.size())
 	ally_companion_recruited = bool(d.get("ally_companion_recruited", false))
+	metro_story_stage = clampi(int(d.get("metro_story_stage", 0)), 0, METRO_STORY_DONE)
+	metro_settlement_hp = clampi(int(d.get("metro_settlement_hp", 0)), 0, METRO_SETTLEMENT_HP)
+	metro_help_applied = bool(d.get("metro_help_applied", false))
+	metro_settlement_room = int(d.get("metro_settlement_room", -1))
+	metro_weapon_removed_label = str(d.get("metro_weapon_removed_label", ""))
 	sguvno_mode = bool(d.get("sguvno_mode", false))
 	platon_code_active = bool(d.get("platon_code_active", false))
 	secret_friend_helped = bool(d.get("secret_friend_helped", false))
 	kolomoychyk_unlocked = bool(d.get("kolomoychyk_unlocked", false))
 	kolomoychyk_bought = bool(d.get("kolomoychyk_bought", false))
+	# Old saves tied the RPG to the Santa purchase; keep that gun unless a later strip cleared it.
+	festive_rpg_unlocked = bool(d.get("festive_rpg_unlocked", kolomoychyk_bought))
 	mama_companion_active = bool(d.get("mama_companion_active", false))
 	kirieshki_code_active = bool(d.get("kirieshki_code_active", false))
 	kirieshki_stage = clampi(int(d.get("kirieshki_stage", KirieshkiStage.LOCKED)), 0, KirieshkiStage.HORSEMAN_DEFEATED)
@@ -1136,11 +1262,17 @@ func reset_progress() -> void:
 	jetpack_mk2_unlocked = false
 	magnet_level = 0
 	ally_companion_recruited = false
+	metro_story_stage = 0
+	metro_settlement_hp = 0
+	metro_help_applied = false
+	metro_settlement_room = -1
+	metro_weapon_removed_label = ""
 	sguvno_mode = false
 	platon_code_active = false
 	secret_friend_helped = false
 	kolomoychyk_unlocked = false
 	kolomoychyk_bought = false
+	festive_rpg_unlocked = false
 	mama_companion_active = false
 	kirieshki_code_active = false
 	kirieshki_stage = KirieshkiStage.LOCKED

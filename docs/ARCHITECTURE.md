@@ -1,6 +1,6 @@
 # Technical Architecture (Godot 4.8)
 
-> **Статус документа:** Living Document (синхронізовано з `v1.6.2`)  
+> **Статус документа:** Living Document (синхронізовано з кампанійним Біомом 3 метро поверх `v1.6.2`)  
 > **Проєкт:** `B.O.D. (Bads Own Dimension)`  
 > **Рушій:** `Godot v4.8-stable` (`GL Compatibility`), запуск: [open_godot.bat](file:///c:/Users/PC/googleprojects/firstsimplegame/open_godot.bat) / [play_game.bat](file:///c:/Users/PC/googleprojects/firstsimplegame/play_game.bat), збірки ([export_presets.cfg](file:///c:/Users/PC/googleprojects/firstsimplegame/export_presets.cfg)): Windows `build/windows/B.O.D.exe` (`embed_pck=true`, GitHub Release `v1.6.2`) та HTML5 Web `build/web/index.html` (Single-Threaded WebAssembly, GitHub Pages `https://zhitya.github.io/bod-game/`)
 
@@ -11,7 +11,7 @@
 - **В'юпорт:** `640×360` (`16×16` тайли, `1280×720` вікно `2×`, `stretch/mode="viewport"`, `Nearest`, pixel snap).
 - **Стартова сцена (`run/main_scene`):** `res://scenes/main_menu.tscn` — Головне меню з відображенням збереженого профілю героя, кнопкою `Продовжити: Сектор N`, доступом до Бази/Магазину та 2-кліковим захищеним скиданням сейву.
 - **Autoload `GameState` (`scripts/game_state.gd`):**
-  - `LEVEL_SCENES`: 20 рівнів (`1..10` Біом 1 + `11..20` Біом 2 `scenes/levels/level_11..20_boss.tscn`).
+  - `LEVEL_SCENES`: 30 рівнів (`1..10` Біом 1 + `11..20` Біом 2 + `21..30` Біом 3 метро `scenes/levels/level_21..30_boss.tscn`).
   - `enum Difficulty { NORMAL, HARD, VETERAN }`: при старті `_ready()` завжди виставляється `NORMAL` (не перезаписується із сейву).
   - Масштабування: `get_enemy_hp_mult()`, `get_player_shot_damage_mult()`, `get_coin_mult()` (`0.5` на Normal/Hard/Veteran), `get_magnet_coin_mult()`, `scale_damage_to_player()`, `scale_coin_reward()` (повтор уже пройденого сектора ×`0.10`, прапорець знімається на старті забігу).
   - Окремий Endless-гаманець: `endless_banked_coins` / `endless_run_coins`. Смерть у Endless не додає коїни в кампанійний `banked_coins`.
@@ -29,7 +29,7 @@
 
 | Номер | Бітова маска | Назва | Використання |
 |---:|---:|---|---|
-| **1** | `1` | `World` | `TileMapLayer` (`tiles_infected_nature.tres` / `tiles_infected_city.tres`) |
+| **1** | `1` | `World` | `TileMapLayer` (`tiles_infected_nature.tres` / `tiles_infected_city.tres` / `tiles_metro.tres`) |
 | **2** | `2` | `Player` | `Player`, `Player/Hurtbox`, `DeliveryItem/Hurtbox` |
 | **3** | `4` | `Enemies` | Усі вороги Біому 1–2 (`Man 1/2/3`, включно з `Man 2/BatHitbox`) + `BossInterVirus` |
 | **4** | `8` | `PlayerBullets` | `Bullet` (`bullet.tscn`, підтримує `pierce_count`), `SlipperProjectile` |
@@ -118,3 +118,11 @@
   - `player.gd`, `game_state.gd`, `enemy_bullet.gd`, `enemy_infected_sbu.gd`, `hud.gd`, `endless_arena.gd`: сигнал `health_changed(current_hp: float, max_hp: int)` і `take_damage(amount: float, ...)` працюють із точністю до десятих (`snappedf(..., 0.01)`), забезпечуючи чесні `+30%` урону куль СБУ (`1.3` Normal / `2.6` Hard & Veteran) і часткове заповнення активної поділки `HPBar`.
   - `scenes/hazards/hazard_pit_fill.tscn` (`scripts/hazards/hazard_pit_fill.gd`) + `level.gd::trigger_pit_fall()`: закриті знизу ями з киплячою кислотою (`pit_style = 0`, 30 ям Біому 1) та уламками бетону з арматурою (`pit_style = 1`, 30 ям Біому 2) зі збереженням відкритої секретної ями #0 на `level_11.tscn` (`X: 608..656`, `platonluchuyfr`).
   - `export_presets.cfg` + `build/.gdignore`: захист від сканування скомпільованих Web/Windows артефактів редактором Godot під час пакування `.pck`.
+- **Біом 3 метро (кампанія 21–30):**
+  - Тайлсет `resources/tiles_metro.tres` + `assets/sprites/tiles_metro.png` (`64×48`, one-way ряд `y=2`). Паралакс `bg_metro_{sky,far,mid}.png`. Настрої `resources/moods/mood_21..30_metro.tres`.
+  - Актори: `scripts/metro/enemy_metro_spider.gd` (земля/стеля, **не літає**, `spider_web_shot.tscn`), `enemy_metro_crawler.gd` (тарган/жук), `enemy_metro_flyer.gd` (муха/оса/міль + `FlyerOneWay`), `enemy_metro_lurker.gd`, `enemy_metro_spitter.gd` + `spitter_glob.tscn`, `enemy_metro_spiderling.gd`, `boss_broodmother.gd`. Павутиння: `hazard_web_sheet.gd` (`collision_layer = 4`, `take_damage`, сповільнення через `enter_slime`).
+  - Перешкоди: `metro_ambush_hole.gd` (Сектор 22), `metro_generator.gd` + `dark_subroom.gd::set_light_radius` + `world_gate` `metro_dark_gate` (Сектор 23), `metro_flood_zone.gd` → `player.enter_water()` / `exit_water()` (Сектор 24, не слиз). Сектор 26: `web_exit_gate.gd` + 4× `web_anchor.gd`; завіса шар 1 висотою `192 px`; `ExitZone.monitoring = false` доки якорі й випущені павуки не зникнуть. `level.gd::register_spawned_enemy()` підключає runtime-спавн. Сектори 28–29 ставлять `checkpoint_beacon.tscn`.
+  - Довжини метро: `1792, 1984, 2176, 2368, 2560, 2752, 2944, 3136, 3584, 800`. Кількість розставлених ворогів: `5, 6, 7, 8, 9, 10, 11, 13, 22` + бос.
+  - Вагони: `world_metro_car.tscn` (цілий) і `world_metro_train.tscn` (розбитий). Базари — лише `Sprite2D`.
+  - Сюжет Сектора 27: `level.gd::_win_level` завжди викликає `GameState.begin_metro_cocoon_story()`. Стадії `metro_story_stage` `1` кокон / `2` поселення / `3` готово зберігаються в сейві; `go_to_level()` відновлює незавершену катсцену. Поселення дає `metro_settlement_hp = 2` і один раз знімає найсильнішу наявну зброю (`metro_help_applied`): Мініган → Festive RPG → Rail Mk.III..I → Bio-Shotgun → UV Carbine Mk.III..II. `UV Carbine Mk.I` завжди лишається. Festive RPG знімається через `festive_rpg_unlocked`, скін Санти лишається на `kolomoychyk_bought`.
+  - Аудіо: `bgm_biome3_metro`, `bgm_boss3_broodmother`, `amb_metro`, `spider_web`, `insect_die`, `web_cut`. Магазин: вкладка Біом 3 показує сітку апгрейдів Біому 2 і сектори `21–30`. `kirieshki` лишається на босах `10` і `20`.

@@ -1,0 +1,54 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/metro/boss_broodmother.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/metro/boss_broodmother.png" id="2_tex"]
+
+[sub_resource type="RectangleShape2D" id="Rect_Body"]
+size = Vector2(52, 28)
+
+[sub_resource type="RectangleShape2D" id="Rect_Armor"]
+size = Vector2(24, 22)
+
+[sub_resource type="RectangleShape2D" id="Rect_Weak"]
+size = Vector2(22, 24)
+
+[sub_resource type="RectangleShape2D" id="Rect_Contact"]
+size = Vector2(48, 24)
+
+[node name="BossBroodmother" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_script")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -24)
+texture = ExtResource("2_tex")
+hframes = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -14)
+shape = SubResource("Rect_Body")
+
+[node name="ArmorHurtbox" type="Area2D" parent="."]
+position = Vector2(14, -16)
+collision_layer = 4
+collision_mask = 8
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ArmorHurtbox"]
+shape = SubResource("Rect_Armor")
+
+[node name="AbdomenHurtbox" type="Area2D" parent="."]
+position = Vector2(-16, -16)
+collision_layer = 4
+collision_mask = 8
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AbdomenHurtbox"]
+shape = SubResource("Rect_Weak")
+
+[node name="ContactHitbox" type="Area2D" parent="."]
+position = Vector2(0, -12)
+collision_layer = 4
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactHitbox"]
+shape = SubResource("Rect_Contact")

@@ -111,6 +111,7 @@ var overlapping_ladders: Array[Area2D] = []
 var is_climbing: bool = false
 var ladder_jump_lockout: float = 0.0
 var slime_overlap_count: int = 0
+var water_overlap_count: int = 0
 var unsafe_ground_count: int = 0
 var slow_debuff_timer: float = 0.0
 var _space_jump_just_pressed: bool = false
@@ -152,7 +153,7 @@ func _ready() -> void:
 			weapon_mag_ammo[w.weapon_id] = w.mag_size
 
 	if not endless_fresh:
-		max_hp += GameState.bonus_max_hp + (2 if GameState.horseman_defeated else 0)
+		max_hp += GameState.bonus_max_hp + GameState.metro_settlement_hp + (2 if GameState.horseman_defeated else 0)
 	current_hp = float(max_hp)
 
 	# Initialize Energy Shield
@@ -545,6 +546,14 @@ func exit_slime() -> void:
 	slime_overlap_count = max(0, slime_overlap_count - 1)
 
 
+func enter_water() -> void:
+	water_overlap_count += 1
+
+
+func exit_water() -> void:
+	water_overlap_count = max(0, water_overlap_count - 1)
+
+
 func enter_unsafe_ground() -> void:
 	unsafe_ground_count += 1
 
@@ -666,9 +675,17 @@ func _physics_process(delta: float) -> void:
 	if slow_debuff_timer > 0.0:
 		slow_debuff_timer = max(0.0, slow_debuff_timer - delta)
 
-	var is_slowed: bool = slime_overlap_count > 0 or slow_debuff_timer > 0.0
-	var eff_move_speed: float = move_speed * run_speed_mult * (0.48 if slime_overlap_count > 0 else (0.62 if slow_debuff_timer > 0.0 else 1.0))
-	var eff_jump_vel: float = jump_velocity * (0.74 if slime_overlap_count > 0 else 1.0)
+	var is_slowed: bool = slime_overlap_count > 0 or water_overlap_count > 0 or slow_debuff_timer > 0.0
+	var move_scale: float = 1.0
+	if slime_overlap_count > 0:
+		move_scale = 0.48
+	elif water_overlap_count > 0:
+		move_scale = 0.72
+	elif slow_debuff_timer > 0.0:
+		move_scale = 0.62
+	var eff_move_speed: float = move_speed * run_speed_mult * move_scale
+	var jump_scale: float = 0.74 if slime_overlap_count > 0 else (0.88 if water_overlap_count > 0 else 1.0)
+	var eff_jump_vel: float = jump_velocity * jump_scale
 	var climb_axis: float = Input.get_axis("climb_up", "climb_down")
 	var space_pressed_now: bool = _space_jump_just_pressed
 	_space_jump_just_pressed = false
