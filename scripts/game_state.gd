@@ -152,6 +152,8 @@ var platon_code_active: bool = false
 var secret_friend_helped: bool = false
 var kolomoychyk_unlocked: bool = false
 var kolomoychyk_bought: bool = false
+## Festive RPG ownership. Kept separate from the Santa skin so the settlement can take the gun only.
+var festive_rpg_unlocked: bool = false
 var mama_companion_active: bool = false
 
 ## Kirieshki secret endgame questline (20/20 Veteran -> Hell 1-3 -> Halloween -> Goblin -> Minigun)
@@ -288,7 +290,7 @@ func get_hero_summary_text() -> String:
 		parts.append("Shotgun")
 	if rail_rifle_tier > 0:
 		parts.append("Rail Mk.%d" % rail_rifle_tier)
-	if kolomoychyk_bought:
+	if festive_rpg_unlocked:
 		parts.append(Loc.t("tag_xmas_rpg"))
 	if minigun_unlocked:
 		parts.append(Loc.t("tag_minigun"))
@@ -395,6 +397,7 @@ func buy_kolomoychyk() -> bool:
 	if not kolomoychyk_unlocked or kolomoychyk_bought or not spend_coins(KOLOMOYCHYK_COST):
 		return false
 	kolomoychyk_bought = true
+	festive_rpg_unlocked = true
 	save_progress()
 	upgrades_changed.emit()
 	return true
@@ -730,7 +733,7 @@ func get_owned_weapons() -> Array[WeaponData]:
 		var rail := load(rail_path) as WeaponData
 		if rail != null:
 			list.append(rail)
-	if kolomoychyk_bought:
+	if festive_rpg_unlocked:
 		var rpg := load("res://resources/weapons/festive_rpg.tres") as WeaponData
 		if rpg != null:
 			list.append(rpg)
@@ -896,9 +899,17 @@ func pick_metro_settlement_room() -> int:
 	return clampi(metro_settlement_room, 0, 3)
 
 
-## Strip the highest owned campaign weapon tier. Secret Minigun / Festive RPG stay.
+## Strip the single strongest owned weapon. UV Carbine Mk.I always stays so the hero can still shoot.
+## Strength order: Minigun, Festive RPG, Rail-Pulse Mk.III..I, Bio-Shotgun, UV Carbine Mk.III..II.
+## Santa skin and Horseman/Champion progress stay; only the gun itself is removed.
 ## Returns a Loc key so the settlement can name the removed weapon in EN/DE/UK.
 func strip_strongest_campaign_weapon() -> String:
+	if minigun_unlocked:
+		minigun_unlocked = false
+		return "settle_wpn_minigun"
+	if festive_rpg_unlocked:
+		festive_rpg_unlocked = false
+		return "settle_wpn_rpg"
 	if rail_rifle_tier >= 3:
 		rail_rifle_tier = 2
 		return "settle_wpn_rail3"
@@ -917,6 +928,7 @@ func strip_strongest_campaign_weapon() -> String:
 	if carbine_tier == 2:
 		carbine_tier = 1
 		return "settle_wpn_carbine2"
+	carbine_tier = 1
 	return ""
 
 
@@ -1036,6 +1048,7 @@ func save_progress() -> void:
 		"secret_friend_helped": secret_friend_helped,
 		"kolomoychyk_unlocked": kolomoychyk_unlocked,
 		"kolomoychyk_bought": kolomoychyk_bought,
+		"festive_rpg_unlocked": festive_rpg_unlocked,
 		"mama_companion_active": mama_companion_active,
 		"kirieshki_code_active": kirieshki_code_active,
 		"kirieshki_stage": kirieshki_stage,
@@ -1171,6 +1184,8 @@ func load_progress() -> void:
 	secret_friend_helped = bool(d.get("secret_friend_helped", false))
 	kolomoychyk_unlocked = bool(d.get("kolomoychyk_unlocked", false))
 	kolomoychyk_bought = bool(d.get("kolomoychyk_bought", false))
+	# Old saves tied the RPG to the Santa purchase; keep that gun unless a later strip cleared it.
+	festive_rpg_unlocked = bool(d.get("festive_rpg_unlocked", kolomoychyk_bought))
 	mama_companion_active = bool(d.get("mama_companion_active", false))
 	kirieshki_code_active = bool(d.get("kirieshki_code_active", false))
 	kirieshki_stage = clampi(int(d.get("kirieshki_stage", KirieshkiStage.LOCKED)), 0, KirieshkiStage.HORSEMAN_DEFEATED)
@@ -1257,6 +1272,7 @@ func reset_progress() -> void:
 	secret_friend_helped = false
 	kolomoychyk_unlocked = false
 	kolomoychyk_bought = false
+	festive_rpg_unlocked = false
 	mama_companion_active = false
 	kirieshki_code_active = false
 	kirieshki_stage = KirieshkiStage.LOCKED

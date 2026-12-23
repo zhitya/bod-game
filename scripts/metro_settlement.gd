@@ -1,8 +1,8 @@
 extends Node2D
 
 ## Survivor settlement sub-biome after the Sector 27 sting.
-## Hero wakes in one of several rooms, survivors help, strongest campaign weapon
-## tier is removed once, and +2 Max HP protection is granted once. Then Sector 28.
+## Hero wakes in one of several rooms, survivors help, the strongest owned weapon
+## is removed once (UV Carbine Mk.I stays), and +2 Max HP is granted once. Then Sector 28.
 
 const HERO_TEX: Texture2D = preload("res://assets/sprites/player.png")
 const SANTA_TEX: Texture2D = preload("res://assets/sprites/player_santa.png")

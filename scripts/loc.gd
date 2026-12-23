@@ -711,9 +711,9 @@ const STRINGS: Dictionary = {
 		"uk": "\"Ми тебе витягли. Відпочинь. Тунелі ще потребують тебе.\"",
 	},
 	"settle_details": {
-		"en": "Survivors took your strongest campaign weapon: %s. Extra protection: +%d Max HP.",
-		"de": "Überlebende nahmen deine stärkste Kampagnenwaffe: %s. Extra-Schutz: +%d Max. HP.",
-		"uk": "Вцілілі забрали найсильнішу кампанійну зброю: %s. Додатковий захист: +%d макс. HP.",
+		"en": "Survivors took your strongest weapon: %s. Extra protection: +%d Max HP.",
+		"de": "Überlebende nahmen deine stärkste Waffe: %s. Extra-Schutz: +%d Max. HP.",
+		"uk": "Вцілілі забрали найсильнішу зброю: %s. Додатковий захист: +%d макс. HP.",
 	},
 	"settle_weapon_none": {
 		"en": "none left above UV Carbine Mk.I",
@@ -731,6 +731,8 @@ const STRINGS: Dictionary = {
 	"settle_wpn_shotgun": {"en": "Bio-Shotgun", "de": "Bio-Schrotflinte", "uk": "Біо-дробовик"},
 	"settle_wpn_carbine3": {"en": "UV Carbine Mk.III", "de": "UV-Karabiner Mk.III", "uk": "UV-карабін Mk.III"},
 	"settle_wpn_carbine2": {"en": "UV Carbine Mk.II", "de": "UV-Karabiner Mk.II", "uk": "UV-карабін Mk.II"},
+	"settle_wpn_minigun": {"en": "Minigun", "de": "Minigun", "uk": "Мініган"},
+	"settle_wpn_rpg": {"en": "Festive RPG", "de": "Fest-RPG", "uk": "Новорічне РПГ"},
 	"boss2_warn_minigun": {
 		"en": "[!] MINIGUN! 50 ROUNDS — TAKE COVER!",
 		"de": "[!] MINIGUN! 50 SCHUSS — IN DECKUNG!",
