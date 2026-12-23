@@ -1,4 +1,4 @@
-[gd_scene load_steps=44 format=3]
+[gd_scene load_steps=46 format=3]
 
 [ext_resource type="Script" path="res://scripts/level.gd" id="1_r"]
 [ext_resource type="Resource" path="res://resources/moods/mood_15_crossroads.tres" id="2_r"]
@@ -41,6 +41,8 @@
 [ext_resource type="PackedScene" path="res://scenes/hazards/hazard_live_wire.tscn" id="39_hlw"]
 [ext_resource type="PackedScene" path="res://scenes/enemy_infected_soldier.tscn" id="40_dzg1"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/hazard_pit_fill.tscn" id="99_pitfill"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bg_lyceum_31.png" id="100_lyc"]
+[ext_resource type="Script" path="res://scripts/sector15_lyceum.gd" id="101_lycs"]
 
 [sub_resource type="RectangleShape2D" id="Rect_KillZone"]
 size = Vector2(2860, 48)
@@ -86,6 +88,27 @@ repeat_times = 6
 [node name="Sprite2D" type="Sprite2D" parent="ParallaxBackground/MidLayer"]
 texture = ExtResource("5_r")
 centered = false
+
+[node name="LyceumLandmark" type="Node2D" parent="."]
+z_index = -4
+script = ExtResource("101_lycs")
+position = Vector2(40, 152)
+
+[node name="Facade" type="Sprite2D" parent="LyceumLandmark"]
+texture = ExtResource("100_lyc")
+centered = false
+
+[node name="SignLabel" type="Label" parent="LyceumLandmark"]
+offset_left = 14.0
+offset_top = -16.0
+offset_right = 194.0
+offset_bottom = -2.0
+theme_override_colors/font_color = Color(0.92, 0.86, 0.66, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.07, 0.06, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 8
+horizontal_alignment = 1
+text = "Lyceum No. 31"
 
 [node name="World" type="Node2D" parent="."]
 

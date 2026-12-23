@@ -785,6 +785,12 @@ func _on_next_level_requested() -> void:
 	elif secret_stage_id == "goblin_lair" or secret_stage_id == "horseman_arena":
 		GameState.go_to_shop()
 		return
+	if GameState.current_level_index == 20 and not GameState.metro_comic_seen:
+		GameState.go_to_metro_transition()
+		return
+	if GameState.current_level_index == 30 and not GameState.lab_prototype_seen:
+		GameState.go_to_lab_story()
+		return
 	if GameState.has_next_level():
 		var next_idx: int = GameState.current_level_index + 1
 		if GameState.current_level_index == 10 and not GameState.biome2_comic_seen:
