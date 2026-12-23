@@ -212,8 +212,8 @@ flowchart TD
    - Додати музику `bgm_biome3_*.wav`, `bgm_boss3_*.wav`, ембієнт `amb_biome3.wav` і SFX ворогів/боса у `assets/audio/`; прописати маршрутизацію у `level.gd::_start_level_audio()`.
 4. **Побудова 10 секторів (`scenes/levels/level_21.tscn` .. `level_30_boss.tscn`):**
    - Скопіювати базову ієрархію вузлів (`ParallaxBackground`, `World/{TileMapLayer, PropsBG, AmbientActors, Mechanics, SpawnPoint, ExitZone, KillZone}`, `Entities/{Player, Enemies}`, `Projectiles`, `Pickups`, `AmbientSpores`, `HUD`).
-   - Витримати прогресію: `1F` інтро (Сектор 21) → `2F–4F` вертикальність (22–29) → Арена Боса `800×360` (Сектор 30).
-   - Додати анти-Джетпак стельові арки (`>= 64 px` просвіт), `DarkSubroom` із `2` `optional_ambush` + `DarkZonePickup`, закриті біомні ями (`PitFill`), `CheckpointBeacon` у довгих секторах та місії (`REACH_EXIT`, `ELIMINATE_ALL`, `DELIVERY`, `BOSS_FIGHT`).
+   - Витримати прогресію низького тунелю `1F` `360 px`: Сектор 21 `1792` → 22–28 ростуть на `192 px` → Сектор 29 `3584` (`2×` звичайного метро-рівня) → Арена Боса `800×360` (Сектор 30). Вертикаль `2F–4F` Біомів 1–2 тут не застосовується через стелю тунелю.
+   - Додати стельові пастки, закриті біомні ями (`PitFill`, `pit_style = 2`), `CheckpointBeacon` на секторах 28–29 та місії (`REACH_EXIT`, `ELIMINATE_ALL`, `DELIVERY`, `BOSS_FIGHT`). Вороги з'являються поступово: щур/тарган → жук → павук → плювак → муха/lurker → оса → міль/вовк.
 5. **Інтеграція в рушій, Магазин і тримовну локалізацію (`EN / DE / UK`):**
    - Додати 10 шляхів у `GameState.LEVEL_SCENES` ([game_state.gd](file:///c:/Users/PC/googleprojects/firstsimplegame/scripts/game_state.gd)).
    - Додати нову вкладку біому та апгрейди/зброю у [shop_screen.gd](file:///c:/Users/PC/googleprojects/firstsimplegame/scripts/shop_screen.gd).

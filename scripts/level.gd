@@ -99,20 +99,6 @@ func _ready() -> void:
 	for child in enemies_container.get_children():
 		_connect_enemy(child, false)
 
-
-## Register a runtime-spawned foe (ambush hole, web-gate spiderling) so kills and shots count.
-func register_spawned_enemy(enemy: Node) -> void:
-	if enemy == null:
-		return
-	if enemy.get_parent() != enemies_container:
-		if enemy.get_parent() != null:
-			enemy.reparent(enemies_container)
-		else:
-			enemies_container.add_child(enemy)
-	_connect_enemy(enemy, false)
-	if hud != null:
-		hud.update_enemy_counter(killed_enemies, total_enemies)
-
 	# Secret code "mamamimi": spawn Mama companion in every level!
 	if GameState.mama_companion_active:
 		var mama := MAMA_COMPANION_SCENE.instantiate()
@@ -151,6 +137,20 @@ func register_spawned_enemy(enemy: Node) -> void:
 		hud.set_delivery_visible(false)
 
 	_refresh_localized_texts()
+
+
+## Register a runtime-spawned foe (ambush hole, web-gate spiderling) so kills and shots count.
+func register_spawned_enemy(enemy: Node) -> void:
+	if enemy == null:
+		return
+	if enemy.get_parent() != enemies_container:
+		if enemy.get_parent() != null:
+			enemy.reparent(enemies_container)
+		else:
+			enemies_container.add_child(enemy)
+	_connect_enemy(enemy, false)
+	if hud != null:
+		hud.update_enemy_counter(killed_enemies, total_enemies)
 
 
 ## Refresh sector title, objective banner, and bottom control hint for the active language.

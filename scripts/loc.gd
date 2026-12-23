@@ -1204,6 +1204,11 @@ const HINTS: Dictionary = {
 		"de": "Ausgangsnetz: jeden Anker zerstören, dann die kleinen Spinnen töten!",
 		"uk": "Сіть на виході: знищ кожен якір, тоді вбий малих павуків, що вилізли!",
 	},
+	"s29": {
+		"en": "Long farm platform: clear every enemy, then buy back the lost weapon!",
+		"de": "Langer Farmbahnsteig: alle Gegner räumen, dann die verlorene Waffe kaufen!",
+		"uk": "Довга платформа фарму: зачисти всіх ворогів і відкупи втрачену зброю!",
+	},
 	"boss3": {
 		"en": "BOSS 3: Shoot the abdomen weakspot, dodge web volleys, clear spawned insects!",
 		"de": "BOSS 3: Triff den Hinterleib, weiche Netzsalven aus, räume Insekten!",
@@ -1286,6 +1291,8 @@ func get_level_hint(level_idx: int, objective_type: int) -> String:
 		key = "s24"
 	elif level_idx == 26:
 		key = "s26"
+	elif level_idx == 29:
+		key = "s29"
 	elif objective_type == 2:
 		key = "delivery"
 	elif level_idx >= 21:
