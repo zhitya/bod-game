@@ -305,6 +305,7 @@ const STRINGS: Dictionary = {
 		"de": "Geheimnis aktiv! Prüfe die 1. Grube in Sektor 9...",
 		"uk": "Секрет активовано! Перевір 1-шу яму на Секторі 9...",
 	},
+	"code_platon_off": {"en": "Code platonluchuyfr: OFF", "de": "Code platonluchuyfr: AUS", "uk": "Код platonluchuyfr: ВИМКНЕНО"},
 	"code_mama_on": {
 		"en": "Code mamamimi: MAMA JOINED! (Slipper every 10s)",
 		"de": "Code mamamimi: MAMA HILFT! (Pantoffel alle 10s)",
@@ -318,6 +319,7 @@ const STRINGS: Dictionary = {
 		"de": "Du musst ein Meister des Spiels sein, um das Beste zu verdienen.",
 		"uk": "Треба бути майстром гри, щоб найкраще отримати.",
 	},
+	"code_kirieshki_off": {"en": "Code kirieshki: OFF", "de": "Code kirieshki: AUS", "uk": "Код kirieshki: ВИМКНЕНО"},
 	"code_unknown": {"en": "Unknown code: '%s'", "de": "Unbekannter Code: '%s'", "uk": "Невідомий код: '%s'"},
 
 	# --- Kirieshki Secret Questline (Veteran 20/20 -> Hell 1-3 -> Boss Hell Lord) ---

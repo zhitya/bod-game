@@ -331,7 +331,7 @@ func _refresh_ui() -> void:
 			)
 	if _secret_portal_btn != null:
 		var stage: int = GameState.kirieshki_stage
-		_secret_portal_btn.visible = stage >= GameState.KirieshkiStage.HELL_UNLOCKED
+		_secret_portal_btn.visible = GameState.kirieshki_code_active and stage >= GameState.KirieshkiStage.HELL_UNLOCKED
 		if stage == GameState.KirieshkiStage.HELL_UNLOCKED:
 			_secret_portal_btn.text = Loc.tf("btn_portal_hell", [GameState.hell_highest_unlocked])
 			UiIcons.set_btn_icon(_secret_portal_btn, UiIcons.FIRE)
@@ -569,6 +569,9 @@ func _on_buy_minigun_upgrade() -> void:
 
 
 func _on_secret_portal_pressed() -> void:
+	# The portal is hidden while the kirieshki code is off; ignore a stale press.
+	if not GameState.kirieshki_code_active:
+		return
 	AudioManager.play_sfx("hell_portal", -2.0, 0.04)
 	match GameState.kirieshki_stage:
 		GameState.KirieshkiStage.HALLOWEEN_UNLOCKED:
