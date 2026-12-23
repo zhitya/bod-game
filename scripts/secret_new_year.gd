@@ -20,6 +20,8 @@ func _ready() -> void:
 	AudioManager.play_ambience("")
 	player.global_position = Vector2(128.0, 312.0)
 	player.set_level_bounds(Rect2(0.0, 0.0, 640.0, 360.0))
+	# Secret code "grid": optional world-space tile overlay for screenshots / orientation.
+	GridOverlay.attach_to(self, Rect2(0.0, 0.0, 640.0, 360.0))
 	prompt_label.visible = false
 	status_label.text = ""
 	return_zone.body_entered.connect(_on_return_entered)

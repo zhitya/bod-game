@@ -311,6 +311,8 @@ const STRINGS: Dictionary = {
 		"uk": "Код mamamimi: МАМА В КОМАНДІ! (Тапок раз на 10с)",
 	},
 	"code_mama_off": {"en": "Code mamamimi: OFF", "de": "Code mamamimi: AUS", "uk": "Код mamamimi: ВИМКНЕНО"},
+	"code_grid_on": {"en": "Code grid: ON!", "de": "Code grid: AN!", "uk": "Код grid: УВІМКНЕНО!"},
+	"code_grid_off": {"en": "Code grid: OFF", "de": "Code grid: AUS", "uk": "Код grid: ВИМКНЕНО"},
 	"code_kirieshki": {
 		"en": "You must be a master of the game to earn the best.",
 		"de": "Du musst ein Meister des Spiels sein, um das Beste zu verdienen.",

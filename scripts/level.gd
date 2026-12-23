@@ -99,6 +99,9 @@ func _ready() -> void:
 	for child in enemies_container.get_children():
 		_connect_enemy(child, false)
 
+	# Secret code "grid": optional world-space tile overlay for screenshots / orientation.
+	GridOverlay.attach_to(self, level_bounds)
+
 	# Secret code "mamamimi": spawn Mama companion in every level!
 	if GameState.mama_companion_active:
 		var mama := MAMA_COMPANION_SCENE.instantiate()
