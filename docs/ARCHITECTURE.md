@@ -1,8 +1,8 @@
 # Technical Architecture (Godot 4.8)
 
-> **Статус документа:** Living Document (синхронізовано з кампанійним Біомом 3 метро поверх `v1.6.2`)  
+> **Статус документа:** Living Document (синхронізовано з кампанійним Біомом 3 метро і релізом `v1.7.0`)  
 > **Проєкт:** `B.O.D. (Bads Own Dimension)`  
-> **Рушій:** `Godot v4.8-stable` (`GL Compatibility`), запуск: [open_godot.bat](file:///c:/Users/PC/googleprojects/firstsimplegame/open_godot.bat) / [play_game.bat](file:///c:/Users/PC/googleprojects/firstsimplegame/play_game.bat), збірки ([export_presets.cfg](file:///c:/Users/PC/googleprojects/firstsimplegame/export_presets.cfg)): Windows `build/windows/B.O.D.exe` (`embed_pck=true`, GitHub Release `v1.6.2`) та HTML5 Web `build/web/index.html` (Single-Threaded WebAssembly, GitHub Pages `https://zhitya.github.io/bod-game/`)
+> **Рушій:** `Godot v4.8-stable` (`GL Compatibility`), запуск: [open_godot.bat](file:///c:/Users/PC/googleprojects/firstsimplegame/open_godot.bat) / [play_game.bat](file:///c:/Users/PC/googleprojects/firstsimplegame/play_game.bat), збірки ([export_presets.cfg](file:///c:/Users/PC/googleprojects/firstsimplegame/export_presets.cfg)): Windows `build/windows/B.O.D.exe` (`embed_pck=true`, версія файлу `1.7.0.0`) та HTML5 Web `build/web/index.html` (Single-Threaded WebAssembly, GitHub Pages `https://zhitya.github.io/bod-game/`)
 
 ---
 
