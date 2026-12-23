@@ -365,9 +365,10 @@ func redeem_code(raw_code: String) -> String:
 			save_progress()
 			return Loc.t("code_sguvno_on" if sguvno_mode else "code_sguvno_off")
 		"platonluchuyfr":
-			platon_code_active = true
+			# Re-entering the code cancels the secret pit teleport. Earned rewards stay.
+			platon_code_active = not platon_code_active
 			save_progress()
-			return Loc.t("code_platon")
+			return Loc.t("code_platon" if platon_code_active else "code_platon_off")
 		"mamamimi":
 			mama_companion_active = not mama_companion_active
 			save_progress()
@@ -377,6 +378,12 @@ func redeem_code(raw_code: String) -> String:
 			save_progress()
 			return Loc.t("code_grid_on" if grid_overlay_active else "code_grid_off")
 		"kirieshki", "kirieshka":
+			# Re-entering either alias hides the questline UI. Stage, veteran stars, and the minigun stay saved.
+			if kirieshki_code_active:
+				kirieshki_code_active = false
+				pending_hell_teleport = false
+				save_progress()
+				return Loc.t("code_kirieshki_off")
 			kirieshki_code_active = true
 			if kirieshki_stage < KirieshkiStage.ACTIVE:
 				kirieshki_stage = KirieshkiStage.ACTIVE
