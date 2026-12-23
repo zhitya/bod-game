@@ -1068,6 +1068,115 @@ const STRINGS: Dictionary = {
 		"de": "Ein cyanfarbenes Fläschchen und eine versiegelte Labortür. Im Virus-Rätsel kann noch ein Gegenmittel liegen.",
 		"uk": "Бірюзова ампула й замкнені двері лабораторії. У таємниці вірусу ще може бути лік.",
 	},
+
+	# --- Sector 15 landmark ---
+	"sector15_lyceum": {
+		"en": "Lyceum No. 31",
+		"de": "Lyzeum Nr. 31",
+		"uk": "Ліцей № 31",
+	},
+
+	# --- City to metro comic after Sector 20 ---
+	"m3c_header": {"en": "CITY EXIT", "de": "STADTAUSGANG", "uk": "ВИХІД З МІСТА"},
+	"m3c_finish": {"en": "Enter the Metro", "de": "Metro betreten", "uk": "Увійти в метро"},
+	"m3c_p1_tag": {"en": "PAST THE RUINED BOSS", "de": "AM ZERSTÖRTEN BOSS VORBEI", "uk": "ПОВЗ ЗРУЙНОВАНОГО БОСА"},
+	"m3c_p1_text": {
+		"en": "The armored wreck still smokes in the street. The survivor walks past it and keeps looking.",
+		"de": "Das gepanzerte Wrack raucht noch auf der Straße. Der Überlebende geht daran vorbei und sucht weiter.",
+		"uk": "Броньований уламок ще димить на вулиці. Герой минає його і шукає далі.",
+	},
+	"m3c_p2_tag": {"en": "A METRO ENTRANCE", "de": "EIN METRO-EINGANG", "uk": "ВХІД У МЕТРО"},
+	"m3c_p2_text": {
+		"en": "Behind the wreck, stairs drop into a dark metro mouth that the fighting never sealed.",
+		"de": "Hinter dem Wrack führen Stufen in einen dunklen Metroeingang, den der Kampf nicht versiegelt hat.",
+		"uk": "За уламком сходи ведуть у темний вхід метро, який бій так і не запечатав.",
+	},
+	"m3c_p3_tag": {"en": "THE POSTER", "de": "DAS PLAKAT", "uk": "ПЛАКАТ"},
+	"m3c_p3_text": {
+		"en": "A torn poster by the stairs says every answer will be found down here.",
+		"de": "Ein zerrissenes Plakat an der Treppe sagt, dass hier unten alle Antworten liegen.",
+		"uk": "Подертий плакат біля сходів каже, що всі відповіді знайдуться тут, унизу.",
+	},
+	"m3c_p4_tag": {"en": "THE DESCENT", "de": "DER ABSTIEG", "uk": "СПУСК"},
+	"m3c_p4_text": {
+		"en": "The survivor goes down into the metro and continues the search.",
+		"de": "Der Überlebende steigt in die Metro hinab und sucht weiter.",
+		"uk": "Герой спускається в метро і продовжує пошук.",
+	},
+
+	# --- Lab arrival comic after Sector 30 ---
+	"l4c_header": {"en": "UNKNOWN MAP", "de": "UNBEKANNTE KARTE", "uk": "НЕВІДОМА МАПА"},
+	"l4c_finish": {"en": "Enter the Lab", "de": "Labor betreten", "uk": "Увійти в лабораторію"},
+	"l4c_p1_tag": {"en": "A MAP WITH NO NAME", "de": "KARTE OHNE NAMEN", "uk": "МАПА БЕЗ НАЗВИ"},
+	"l4c_p1_text": {
+		"en": "After the metro queen falls, the survivor finds an unknown map. Its route ends at a sealed lab.",
+		"de": "Nach dem Fall der Metro-Königin findet der Überlebende eine unbekannte Karte. Ihr Weg endet an einem versiegelten Labor.",
+		"uk": "Після падіння матки метро герой знаходить невідому мапу. Її шлях закінчується біля замкненої лабораторії.",
+	},
+	"l4c_p2_tag": {"en": "ROCKET-TORN DOORS", "de": "VON RAKETEN ZERRISSENE TÜREN", "uk": "ДВЕРІ, РОЗБИТІ РАКЕТОЮ"},
+	"l4c_p2_text": {
+		"en": "The lab doors are bent and scorched, as if a rocket hit them and still failed to open the way cleanly.",
+		"de": "Die Labortüren sind verbogen und versengt, als hätte eine Rakete sie getroffen und den Weg doch nicht sauber geöffnet.",
+		"uk": "Двері лабораторії погнуті й обпалені, ніби в них влучила ракета і все одно не відкрила шлях чисто.",
+	},
+	"l4c_p3_tag": {"en": "DARK CORRIDORS", "de": "DUNKLE GÄNGE", "uk": "ТЕМНІ КОРИДОРИ"},
+	"l4c_p3_text": {
+		"en": "Inside, the halls split into a maze. Many rooms stay dark. The search continues on foot.",
+		"de": "Drinnen teilen sich die Gänge zu einem Labyrinth. Viele Räume bleiben dunkel. Die Suche geht zu Fuß weiter.",
+		"uk": "Всередині коридори розходяться в лабіринт. Багато кімнат лишаються темними. Пошук триває пішки.",
+	},
+
+	# --- Lab prototype prompts and ending ---
+	"lab_hint": {
+		"en": "Lab maze. Push the moved cabinet with [E].",
+		"de": "Laborlabyrinth. Schrank mit [E] schieben.",
+		"uk": "Лабіринт. Посунь шафу клавішею [E].",
+	},
+	"lab_hint_tunnel": {
+		"en": "A disinfection tunnel is open. Walk in.",
+		"de": "Ein Desinfektionstunnel ist offen. Hineingehen.",
+		"uk": "Відкрито дезінфекційний тунель. Зайди всередину.",
+	},
+	"lab_push_cabinet": {
+		"en": "[E] Push cabinet",
+		"de": "[E] Schrank schieben",
+		"uk": "[E] Посунути шафу",
+	},
+	"lab_end_curiosity": {
+		"en": "Curiosity pulls the survivor through the disinfection tunnel.",
+		"de": "Neugier zieht den Überlebenden durch den Desinfektionstunnel.",
+		"uk": "Цікавість тягне героя крізь дезінфекційний тунель.",
+	},
+	"lab_end_wander": {
+		"en": "Time skip: about ten minutes of wandering through an unknown space.",
+		"de": "Zeitsprung: etwa zehn Minuten durch einen unbekannten Raum.",
+		"uk": "Стрибок у часі: близько десяти хвилин блукання невідомим простором.",
+	},
+	"lab_end_floor": {
+		"en": "Doors underfoot open without warning.",
+		"de": "Türen unter den Füßen öffnen sich ohne Warnung.",
+		"uk": "Двері під ногами відчиняються без попередження.",
+	},
+	"lab_end_fall": {
+		"en": "The survivor falls into a wide arena.",
+		"de": "Der Überlebende fällt in eine weite Arena.",
+		"uk": "Герой падає в широку арену.",
+	},
+	"lab_end_arena": {
+		"en": "Behind the glass: lab staff and mutated animals held by the virus. The strongest fight is still ahead.",
+		"de": "Hinter dem Glas: Laborpersonal und mutierte Tiere, vom Virus gehalten. Der schwerste Kampf steht noch bevor.",
+		"uk": "За склом: персонал лабораторії та мутовані тварини, яких тримає вірус. Найважчий бій ще попереду.",
+	},
+	"lab_end_hold": {
+		"en": "Lab prototype ends here. The boss fight comes next.",
+		"de": "Labor-Prototyp endet hier. Der Bosskampf folgt später.",
+		"uk": "Прототип лабораторії закінчується тут. Бій із босом буде далі.",
+	},
+	"lab_end_btn": {
+		"en": "Return to Base",
+		"de": "Zur Basis",
+		"uk": "Повернутися на базу",
+	},
 }
 
 ## Short sector button names for Shop (1..20) in all 3 languages
