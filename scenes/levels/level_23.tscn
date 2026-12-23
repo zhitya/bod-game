@@ -32,6 +32,9 @@
 [ext_resource type="PackedScene" path="res://scenes/metro/enemy_metro_moth.tscn" id="moth"]
 [ext_resource type="PackedScene" path="res://scenes/metro/boss_broodmother.tscn" id="boss"]
 [ext_resource type="PackedScene" path="res://scenes/delivery_item.tscn" id="cargo"]
+[ext_resource type="PackedScene" path="res://scenes/world/dark_subroom.tscn" id="dark"]
+[ext_resource type="PackedScene" path="res://scenes/world/world_gate.tscn" id="gate"]
+[ext_resource type="PackedScene" path="res://scenes/metro/metro_generator.tscn" id="gen"]
 
 
 [sub_resource type="RectangleShape2D" id="Rect_KillZone"]
@@ -148,6 +151,23 @@ position = Vector2(860, 320)
 
 [node name="Car1" parent="World/Mechanics" instance=ExtResource("car")]
 position = Vector2(1180, 320)
+
+[node name="DarkRoom" parent="World/Mechanics" instance=ExtResource("dark")]
+position = Vector2(1120, 224)
+room_size = Vector2(260, 192)
+light_radius_px = 56.0
+biome_style = 2
+
+[node name="Generator" parent="World/Mechanics" instance=ExtResource("gen")]
+position = Vector2(1060, 320)
+target_gate_id = "metro_dark_gate"
+dark_room_path = NodePath("../DarkRoom")
+
+[node name="DarkGate" parent="World/Mechanics" instance=ExtResource("gate")]
+position = Vector2(1260, 320)
+gate_id = "metro_dark_gate"
+height_tiles = 12
+biome_style = 2
 
 [node name="SpawnPoint" type="Marker2D" parent="World"]
 position = Vector2(64, 312)

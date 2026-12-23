@@ -32,6 +32,8 @@
 [ext_resource type="PackedScene" path="res://scenes/metro/enemy_metro_moth.tscn" id="moth"]
 [ext_resource type="PackedScene" path="res://scenes/metro/boss_broodmother.tscn" id="boss"]
 [ext_resource type="PackedScene" path="res://scenes/delivery_item.tscn" id="cargo"]
+[ext_resource type="PackedScene" path="res://scenes/metro/web_exit_gate.tscn" id="webgate"]
+[ext_resource type="PackedScene" path="res://scenes/metro/web_anchor.tscn" id="anchor"]
 
 
 [sub_resource type="RectangleShape2D" id="Rect_KillZone"]
@@ -148,6 +150,22 @@ position = Vector2(860, 320)
 
 [node name="Car1" parent="World/Mechanics" instance=ExtResource("car")]
 position = Vector2(1180, 320)
+
+[node name="WebExitGate" parent="World/Mechanics" instance=ExtResource("webgate")]
+position = Vector2(2588, 320)
+curtain_height_px = 192.0
+
+[node name="WebAnchor0" parent="World/Mechanics" instance=ExtResource("anchor")]
+position = Vector2(2524, 148)
+
+[node name="WebAnchor1" parent="World/Mechanics" instance=ExtResource("anchor")]
+position = Vector2(2588, 148)
+
+[node name="WebAnchor2" parent="World/Mechanics" instance=ExtResource("anchor")]
+position = Vector2(2524, 292)
+
+[node name="WebAnchor3" parent="World/Mechanics" instance=ExtResource("anchor")]
+position = Vector2(2560, 220)
 
 [node name="SpawnPoint" type="Marker2D" parent="World"]
 position = Vector2(64, 312)

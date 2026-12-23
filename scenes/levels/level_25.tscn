@@ -32,6 +32,7 @@
 [ext_resource type="PackedScene" path="res://scenes/metro/enemy_metro_moth.tscn" id="moth"]
 [ext_resource type="PackedScene" path="res://scenes/metro/boss_broodmother.tscn" id="boss"]
 [ext_resource type="PackedScene" path="res://scenes/delivery_item.tscn" id="cargo"]
+[ext_resource type="PackedScene" path="res://scenes/metro/enemy_metro_lurker.tscn" id="lurker"]
 
 
 [sub_resource type="RectangleShape2D" id="Rect_KillZone"]
@@ -197,6 +198,13 @@ position = Vector2(1400, 218)
 
 [node name="E_fly_5" parent="Entities/Enemies" instance=ExtResource("fly")]
 position = Vector2(1700, 232)
+
+
+[node name="E_lurker_6" parent="Entities/Enemies" instance=ExtResource("lurker")]
+position = Vector2(1980, 318)
+
+[node name="E_lurker_7" parent="Entities/Enemies" instance=ExtResource("lurker")]
+position = Vector2(2260, 318)
 
 
 [node name="Projectiles" type="Node2D" parent="."]

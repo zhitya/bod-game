@@ -620,6 +620,26 @@ const STRINGS: Dictionary = {
 		"de": "[E] Hebel ziehen",
 		"uk": "[E] Важіль",
 	},
+	"prompt_generator": {
+		"en": "[E] Start Generator",
+		"de": "[E] Generator starten",
+		"uk": "[E] Запустити генератор",
+	},
+	"toast_generator_on": {
+		"en": "GENERATOR ONLINE — GATE OPEN",
+		"de": "GENERATOR LÄUFT — TOR OFFEN",
+		"uk": "ГЕНЕРАТОР ПРАЦЮЄ — БРАМУ ВІДКРИТО",
+	},
+	"toast_web_anchor_broken": {
+		"en": "ANCHOR TORN — SPIDERS OUT!",
+		"de": "ANKER GERISSEN — SPINNEN RAUS!",
+		"uk": "ЯКІР ЗІРВАНО — ПАВУКИ ВИЛІЗЛИ!",
+	},
+	"toast_web_gate_opened": {
+		"en": "WEB GATE DOWN — EXIT OPEN",
+		"de": "NETZTOR GEFALLEN — AUSGANG OFFEN",
+		"uk": "ПАВУТИННУ БРАМУ ЗНЯТО — ВИХІД ВІДКРИТО",
+	},
 	"field_log_1": {
 		"en": "LOG #01: 'Bunker sealed 50 yrs ago. Zero bodies inside. Where did everyone go?' (+25 coins)",
 		"de": "LOG #01: 'Bunker vor 50 J. versiegelt. Keine Leichen drin. Wo sind alle?' (+25 Münzen)",
@@ -1055,24 +1075,24 @@ const SECTOR_SHORT_NAMES: Dictionary = {
 		"6: Cure II", "7: Rat II", "8: Wolf II", "9: Both", "10: BOSS",
 		"11: Ave", "12: Bat", "13: Cure III", "14: Guns", "15: Clear",
 		"16: House", "17: SBU", "18: Cure IV", "19: Cordon", "20: BOSS 2",
-		"21: Mouth", "22: Bazaar", "23: Webs", "24: Cure V", "25: Swarm",
-		"26: Cars", "27: Cocoon", "28: Convoy", "29: Last", "30: BOSS 3",
+		"21: Mouth", "22: Holes", "23: Dark", "24: Flood", "25: Swarm",
+		"26: Web Gate", "27: Cocoon", "28: Convoy", "29: Last", "30: BOSS 3",
 	],
 	"de": [
 		"1: Ausgang", "2: Ratte", "3: Heilung", "4: Virus2", "5: Wolf",
 		"6: Heil. II", "7: Ratte II", "8: Wolf II", "9: Beide", "10: BOSS",
 		"11: Straße", "12: Schläger", "13: Heil. III", "14: Schützen", "15: Kreuzung",
 		"16: Haus", "17: SBU", "18: Heil. IV", "19: Grenze", "20: BOSS 2",
-		"21: Mund", "22: Basar", "23: Netze", "24: Heil. V", "25: Schwarm",
-		"26: Wagen", "27: Kokon", "28: Konvoi", "29: Letzte", "30: BOSS 3",
+		"21: Mund", "22: Löcher", "23: Dunkel", "24: Flut", "25: Schwarm",
+		"26: Netztor", "27: Kokon", "28: Konvoi", "29: Letzte", "30: BOSS 3",
 	],
 	"uk": [
 		"1: Вихід", "2: Щур", "3: Ліки", "4: Virus2", "5: Вовк",
 		"6: Ліки II", "7: Щур II", "8: Вовк II", "9: Обидва", "10: БОС",
 		"11: Проспект", "12: Бита", "13: Ліки III", "14: Стрільці", "15: Зачистка",
 		"16: Будинок", "17: СБУ", "18: Ліки IV", "19: Кордон", "20: БОС 2",
-		"21: Вхід", "22: Базар", "23: Сіті", "24: Ліки V", "25: Рій",
-		"26: Вагони", "27: Кокон", "28: Конвой", "29: Остання", "30: БОС 3",
+		"21: Вхід", "22: Нори", "23: Темрява", "24: Повінь", "25: Рій",
+		"26: Брама", "27: Кокон", "28: Конвой", "29: Остання", "30: БОС 3",
 	],
 }
 
@@ -1087,8 +1107,8 @@ const SECTOR_TITLES: Dictionary = {
 		"Sector 14 — Firing Positions", "Sector 15 — Infected Crossroads", "Sector 16 — Residential Block",
 		"Sector 17 — Military Avenue (SBU)", "Sector 18 — Besieged Bridge", "Sector 19 — Last Cordon",
 		"Sector 20 — BOSS 2: Armored APC",
-		"Sector 21 — Metro: Tunnel Mouth", "Sector 22 — Bazaar Dust", "Sector 23 — Web Gallery",
-		"Sector 24 — Stall Delivery", "Sector 25 — Fly Swarm", "Sector 26 — Wrecked Cars",
+		"Sector 21 — Metro: Tunnel Mouth", "Sector 22 — Ambush Holes", "Sector 23 — Dark Generator",
+		"Sector 24 — Flooded Stretch", "Sector 25 — Fly Swarm", "Sector 26 — Web Gate",
 		"Sector 27 — Wolf Rails", "Sector 28 — Dump Convoy", "Sector 29 — Last Platform",
 		"Sector 30 — BOSS 3: Broodmother",
 	],
@@ -1101,8 +1121,8 @@ const SECTOR_TITLES: Dictionary = {
 		"Sektor 14 — Feuerstellungen", "Sektor 15 — Infizierte Kreuzung", "Sektor 16 — Wohnviertel",
 		"Sektor 17 — Militärallee (SBU)", "Sektor 18 — Belagerte Brücke", "Sektor 19 — Letzte Sperre",
 		"Sektor 20 — BOSS 2: Panzerwagen",
-		"Sektor 21 — Metro: Tunneleingang", "Sektor 22 — Basarstaub", "Sektor 23 — Netzgalerie",
-		"Sektor 24 — Stand-Lieferung", "Sektor 25 — Fliegenschwarm", "Sektor 26 — Wrackwagen",
+		"Sektor 21 — Metro: Tunneleingang", "Sektor 22 — Hinterhalt-Löcher", "Sektor 23 — Dunkler Generator",
+		"Sektor 24 — Überflutete Strecke", "Sektor 25 — Fliegenschwarm", "Sektor 26 — Netztor",
 		"Sektor 27 — Wolfsschienen", "Sektor 28 — Müllkonvoi", "Sektor 29 — Letzter Bahnsteig",
 		"Sektor 30 — BOSS 3: Brutmutter",
 	],
@@ -1115,8 +1135,8 @@ const SECTOR_TITLES: Dictionary = {
 		"Сектор 14 — Вогневі позиції", "Сектор 15 — Перехрестя заражених", "Сектор 16 — Житловий квартал",
 		"Сектор 17 — Військовий проспект (СБУ)", "Сектор 18 — Обложений міст", "Сектор 19 — Останній кордон",
 		"Сектор 20 — БОС 2: Військова бронемашина",
-		"Сектор 21 — Метро: Вхід у тунель", "Сектор 22 — Пил базару", "Сектор 23 — Галерея павутиння",
-		"Сектор 24 — Доставка до яток", "Сектор 25 — Рій мух", "Сектор 26 — Розбиті вагони",
+		"Сектор 21 — Метро: Вхід у тунель", "Сектор 22 — Нори засідки", "Сектор 23 — Темний генератор",
+		"Сектор 24 — Затоплена ділянка", "Сектор 25 — Рій мух", "Сектор 26 — Павутинна брама",
 		"Сектор 27 — Вовчі рейки", "Сектор 28 — Конвой звалища", "Сектор 29 — Остання платформа",
 		"Сектор 30 — БОС 3: Матка",
 	],
@@ -1163,6 +1183,26 @@ const HINTS: Dictionary = {
 		"en": "Low roof: jetpack still works | Shoot webs | Trains are cover | ESC",
 		"de": "Niedrige Decke: Jetpack bleibt | Netze schießen | Wagen = Deckung | ESC",
 		"uk": "Низька стеля: джетпак лишається | Стріляй у сіті | Вагони = укриття | ESC",
+	},
+	"s22": {
+		"en": "Watch the floor holes — dump fauna bursts out when you step over them!",
+		"de": "Achte auf Bodenlöcher — Ungeziefer bricht hervor, wenn du darüber läufst!",
+		"uk": "Дивись на нори в підлозі — звалищна живність вискакує, щойно наступиш!",
+	},
+	"s23": {
+		"en": "Dark room: find the generator, press [E], then pass the unlocked gate!",
+		"de": "Dunkler Raum: Generator finden, [E] drücken, dann durchs offene Tor!",
+		"uk": "Темна кімната: знайди генератор, натисни [E], тоді пройди відкриту браму!",
+	},
+	"s24": {
+		"en": "DELIVER THE CURE! Flood slows you | Wall spitters shoot from the masonry!",
+		"de": "LIEFERT DAS HEILMITTEL! Flut bremst | Wandspeier schießen aus dem Mauerwerk!",
+		"uk": "ДОСТАВ ЛІКИ! Повінь гальмує | Стінові плюваки б'ють із кладки!",
+	},
+	"s26": {
+		"en": "Exit web: destroy every anchor, then kill the small spiders that spill out!",
+		"de": "Ausgangsnetz: jeden Anker zerstören, dann die kleinen Spinnen töten!",
+		"uk": "Сіть на виході: знищ кожен якір, тоді вбий малих павуків, що вилізли!",
 	},
 	"boss3": {
 		"en": "BOSS 3: Shoot the abdomen weakspot, dodge web volleys, clear spawned insects!",
@@ -1238,6 +1278,14 @@ func get_level_hint(level_idx: int, objective_type: int) -> String:
 		key = "s16"
 	elif level_idx == 17:
 		key = "s17"
+	elif level_idx == 22:
+		key = "s22"
+	elif level_idx == 23:
+		key = "s23"
+	elif level_idx == 24:
+		key = "s24"
+	elif level_idx == 26:
+		key = "s26"
 	elif objective_type == 2:
 		key = "delivery"
 	elif level_idx >= 21:

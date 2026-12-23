@@ -134,6 +134,13 @@ func _resolve_is_city() -> bool:
 	return GameState.current_level_index >= 11
 
 
+## Widen or shrink the UV cutout. Used when a metro generator lights the room.
+func set_light_radius(px: float) -> void:
+	light_radius_px = px
+	if _shroud_mat != null:
+		_shroud_mat.set_shader_parameter("radius_px", light_radius_px)
+
+
 func _process(_delta: float) -> void:
 	if _shroud_mat == null:
 		return

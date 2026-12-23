@@ -32,6 +32,8 @@
 [ext_resource type="PackedScene" path="res://scenes/metro/enemy_metro_moth.tscn" id="moth"]
 [ext_resource type="PackedScene" path="res://scenes/metro/boss_broodmother.tscn" id="boss"]
 [ext_resource type="PackedScene" path="res://scenes/delivery_item.tscn" id="cargo"]
+[ext_resource type="PackedScene" path="res://scenes/metro/metro_flood_zone.tscn" id="flood"]
+[ext_resource type="PackedScene" path="res://scenes/metro/enemy_metro_spitter.tscn" id="spitter"]
 
 
 [sub_resource type="RectangleShape2D" id="Rect_KillZone"]
@@ -149,6 +151,11 @@ position = Vector2(860, 320)
 [node name="Car1" parent="World/Mechanics" instance=ExtResource("car")]
 position = Vector2(1180, 320)
 
+[node name="Flood0" parent="World/Mechanics" instance=ExtResource("flood")]
+position = Vector2(1090, 320)
+width_px = 320.0
+height_px = 28.0
+
 [node name="SpawnPoint" type="Marker2D" parent="World"]
 position = Vector2(64, 312)
 
@@ -202,6 +209,15 @@ position = Vector2(1200, 318)
 
 [node name="E_spider_4" parent="Entities/Enemies" instance=ExtResource("spider")]
 position = Vector2(1560, 318)
+
+
+[node name="E_spitter_5" parent="Entities/Enemies" instance=ExtResource("spitter")]
+position = Vector2(980, 210)
+facing = 1.0
+
+[node name="E_spitter_6" parent="Entities/Enemies" instance=ExtResource("spitter")]
+position = Vector2(1180, 196)
+facing = -1.0
 
 
 [node name="Projectiles" type="Node2D" parent="."]

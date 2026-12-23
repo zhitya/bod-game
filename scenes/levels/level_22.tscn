@@ -32,6 +32,7 @@
 [ext_resource type="PackedScene" path="res://scenes/metro/enemy_metro_moth.tscn" id="moth"]
 [ext_resource type="PackedScene" path="res://scenes/metro/boss_broodmother.tscn" id="boss"]
 [ext_resource type="PackedScene" path="res://scenes/delivery_item.tscn" id="cargo"]
+[ext_resource type="PackedScene" path="res://scenes/metro/metro_ambush_hole.tscn" id="hole"]
 
 
 [sub_resource type="RectangleShape2D" id="Rect_KillZone"]
@@ -148,6 +149,14 @@ position = Vector2(860, 320)
 
 [node name="Car1" parent="World/Mechanics" instance=ExtResource("car")]
 position = Vector2(1180, 320)
+
+[node name="AmbushHole0" parent="World/Mechanics" instance=ExtResource("hole")]
+position = Vector2(640, 320)
+spawn_kind = "roach"
+
+[node name="AmbushHole1" parent="World/Mechanics" instance=ExtResource("hole")]
+position = Vector2(1280, 320)
+spawn_kind = "beetle"
 
 [node name="SpawnPoint" type="Marker2D" parent="World"]
 position = Vector2(64, 312)
