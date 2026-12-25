@@ -37,9 +37,9 @@ const STRINGS: Dictionary = {
 		"uk": "ПОЧАТИ ГРУ (СЕКТОР 1)",
 	},
 	"menu_intro_btn": {
-		"en": "Intro Comic",
-		"de": "Intro-Comic",
-		"uk": "Комікс-історія",
+		"en": "Intro",
+		"de": "Intro",
+		"uk": "Вступ",
 	},
 	"menu_endless_btn": {
 		"en": "Endless Mode",
@@ -1558,17 +1558,7 @@ const STRINGS: Dictionary = {
 	},
 	"cs16_btn_next": {"en": "Sector 17", "de": "Sektor 17", "uk": "Сектор 17"},
 
-	# --- Intro Story Comic Cutscene (7 Panels, v1.5.1) ---
-	"intro_header": {
-		"en": "CLASSIFIED ARCHIVE // ORIGIN OF THE OUTBREAK",
-		"de": "GEHEIMARCHIV // URSPRUNG DES AUSBRUCHS",
-		"uk": "СЕКРЕТНИЙ АРХІВ // ПОЧАТОК ЕПІДЕМІЇ",
-	},
-	"intro_skip": {
-		"en": "Skip [ESC]",
-		"de": "Überspringen [ESC]",
-		"uk": "Пропустити [ESC]",
-	},
+	# --- Buttons shared by the comic scenes ---
 	"intro_next": {
 		"en": "Next [Space]",
 		"de": "Weiter [Space]",
@@ -1579,85 +1569,87 @@ const STRINGS: Dictionary = {
 		"de": "Zurück",
 		"uk": "Назад",
 	},
-	"intro_finish": {
-		"en": "Begin Mission",
-		"de": "Mission starten",
-		"uk": "Почати місію",
+	"intro_skip": {
+		"en": "Skip [ESC]",
+		"de": "Überspringen [ESC]",
+		"uk": "Пропустити [ESC]",
 	},
-	"intro_return": {
-		"en": "Back to Menu",
-		"de": "Zum Menü",
-		"uk": "До меню",
+
+	# --- Intro cutscene ---
+	"intro_outbreak": {
+		"en": "Fifty years ago. Lab BIO-04 grew a virus nobody was supposed to release.",
+		"de": "Vor fünfzig Jahren. Labor BIO-04 züchtete ein Virus, das niemand freisetzen durfte.",
+		"uk": "П'ятдесят років тому. Лабораторія БІО-04 вирощувала вірус, який ніхто не мав випустити.",
 	},
-	"intro_p1_tag": {
-		"en": "50 YEARS AGO — SECRET LABORATORY",
-		"de": "VOR 50 JAHREN — GEHEIMLABOR",
-		"uk": "50 РОКІВ ТОМУ — СЕКРЕТНА ЛАБОРАТОРІЯ",
+	"intro_sealed": {
+		"en": "The glass cracked. The doors shut before the people could get out.",
+		"de": "Das Glas brach. Die Türen schlossen, bevor die Menschen hinauskamen.",
+		"uk": "Скло тріснуло. Двері зачинилися раніше, ніж люди встигли вийти.",
 	},
-	"intro_p1_text": {
-		"en": "Fifty years ago, an accidental leak of an experimental virus inside a secret laboratory sparked a deadly outbreak. The facility was sealed off in time, and almost everyone inside perished.",
-		"de": "Vor fünfzig Jahren löste ein versehentliches Leck eines Testvirus in einem Geheimlabor eine Epidemie aus. Das Labor wurde rechtzeitig isoliert, und fast alle darin starben.",
-		"uk": "50 років тому в секретній лабораторії через випадковий витік тестового вірусу почалася епідемія. Лабораторію встигли ізолювати, і майже всі люди всередині загинули.",
+	"intro_vault": {
+		"en": "They sealed the laboratory and tried to forget it.",
+		"de": "Man versiegelte das Labor und versuchte, es zu vergessen.",
+		"uk": "Лабораторію опечатали й постаралися забути.",
 	},
-	"intro_p2_tag": {
-		"en": "DECADES LATER — THE SEALED BUNKER",
-		"de": "JAHRZEHNTE SPÄTER — DER VERSIEGELTE BUNKER",
-		"uk": "ЧЕРЕЗ РОКИ — ЗАКОНСЕРВОВАНИЙ БУНКЕР",
+	"intro_years": {
+		"en": "YEAR %d",
+		"de": "JAHR %d",
+		"uk": "РІК %d",
 	},
-	"intro_p2_text": {
-		"en": "For long years the laboratory stayed sealed and conserved. Eventually, a state secret service needed rare materials that could only have survived inside that forgotten vault.",
-		"de": "Jahrelang blieb das Labor versiegelt und konserviert. Doch eines Tages brauchte ein staatlicher Geheimdienst seltene Materialien, die nur dort überdauert hatten.",
-		"uk": "Довгі роки лабораторія була опечатана та законсервована. Та державній секретній службі знадобилися матеріали, які могли зберегтися лише в цьому бункері.",
+	"intro_need": {
+		"en": "Then the secret service needed what was left inside.",
+		"de": "Dann brauchte der Geheimdienst, was darin geblieben war.",
+		"uk": "Потім секретній службі знадобилося те, що лишилося всередині.",
 	},
-	"intro_p3_tag": {
-		"en": "OPERATION RETRIEVAL — HAZMAT SPEC-OPS",
-		"de": "OPERATION BERGUNG — SPEZIALEINHEIT",
-		"uk": "СПЕЦОПЕРАЦІЯ — ЗАГІН У ЗАХИСНИХ КОСТЮМАХ",
+	"intro_squad": {
+		"en": "A special squad went down. Their suits stopped every threat in the manual.",
+		"de": "Ein Spezialtrupp stieg hinab. Die Anzüge hielten jede Gefahr aus dem Handbuch ab.",
+		"uk": "Униз пішов спецзагін. Костюми захищали від усього, що було в інструкції.",
 	},
-	"intro_p3_text": {
-		"en": "A special forces squad was deployed in full protective suits with specialized gear against every known threat to enter the sealed complex and extract the classified materials.",
-		"de": "Eine Spezialeinheit in Vollschutzanzügen und Spezialausrüstung wurde entsandt, um trotz aller Gefahren in den Bunker einzudringen und die geheimen Materialien zu bergen.",
-		"uk": "Туди направили загін спецпризначенців у захисних костюмах і зі спеціальним спорядженням від усіх загроз, щоб дістати секретні матеріали.",
+	"intro_needle": {
+		"en": "They found the materials. One of the soldiers reached for the last vial.",
+		"de": "Sie fanden die Materialien. Eine Soldatin griff nach der letzten Ampulle.",
+		"uk": "Матеріали знайшли. Боєць-дівчина потягнулася по останню ампулу.",
 	},
-	"intro_p4_tag": {
-		"en": "THE UNNOTICED PRICK",
-		"de": "DER UNBEMERKTE STICH",
-		"uk": "НЕПОМІТНИЙ УКОЛ",
+	"intro_unnoticed": {
+		"en": "One prick. She did not even notice.",
+		"de": "Ein Stich. Sie bemerkte ihn nicht einmal.",
+		"uk": "Один укол. Вона його навіть не помітила.",
 	},
-	"intro_p4_text": {
-		"en": "The mission succeeded — they reached the bunker and secured everything. Yet a female operative brushed a strange needle: barely a pinhole on her suit, no visible mark on skin. In the heat of the mission, she never even noticed.",
-		"de": "Die Mission gelang — alle Materialien wurden gesichert. Doch eine Soldatin stach sich leicht an einer seltsamen Nadel: kaum sichtbar am Anzug oder der Haut. Im Eifer des Einsatzes bemerkte sie es nicht einmal.",
-		"uk": "Місія пройшла вдало — вони дісталися бункера й узяли все потрібне. Та боєць-дівчина ледь укололася якоюсь голкою — непомітно на костюмі й без сліду на шкірі. Через напругу місії вона навіть не зрозуміла, чи поранилася.",
+	"intro_empty": {
+		"en": "Coats. Cups. Shoes. And not a single body.",
+		"de": "Kittel. Tassen. Schuhe. Und keine einzige Leiche.",
+		"uk": "Халати. Чашки. Взуття. І жодного тіла.",
 	},
-	"intro_p5_tag": {
-		"en": "THE CHILLING ANOMALY",
-		"de": "DIE UNHEIMLICHE ENTDECKUNG",
-		"uk": "ЗАГАДКА ПОРОЖНЬОЇ ЛАБОРАТОРІЇ",
+	"intro_scan": {
+		"en": "PEOPLE: 0\nREMAINS: 0",
+		"de": "MENSCHEN: 0\nÜBERRESTE: 0",
+		"uk": "ЛЮДЕЙ: 0\nОСТАНКІВ: 0",
 	},
-	"intro_p5_text": {
-		"en": "Only afterward did an unsettling truth surface: inside the entire sealed laboratory, the squad had not found a single living person — nor a single human remain.",
-		"de": "Erst später kam die schockierende Wahrheit ans Licht: Im gesamten versiegelten Labor fanden sie weder einen einzigen Menschen noch irgendwelche menschlichen Überreste.",
-		"uk": "Згодом виявилося страшне: в усій опечатаній лабораторії загін не знайшов жодної людини — і жодних людських останків.",
+	"intro_flight": {
+		"en": "On the flight home she fell asleep.",
+		"de": "Auf dem Rückflug schlief sie ein.",
+		"uk": "Дорогою додому вона заснула.",
 	},
-	"intro_p6_tag": {
-		"en": "PATIENT ZERO — THE FALL",
-		"de": "PATIENT NULL — DER UNTERGANG",
-		"uk": "НУЛЬОВИЙ ПАЦІЄНТ — ПАНДЕМІЯ",
+	"intro_woke": {
+		"en": "What woke up was Patient Zero.",
+		"de": "Aufgewacht ist Patient Null.",
+		"uk": "Прокинувся вже нульовий пацієнт.",
 	},
-	"intro_p6_text": {
-		"en": "She became Patient Zero of a catastrophic epidemic that wiped out or mutated nearly all complex life on Earth. Only a handful of humans and a few animal species proved naturally immune.",
-		"de": "Sie wurde Patient Null einer katastrophalen Pandemie, die fast alles komplexe Leben auslöschte oder mutieren ließ. Nur wenige Menschen und einige Tierarten erwiesen sich als immun.",
-		"uk": "Боєць-дівчина стала нульовим пацієнтом страшної епідемії, що знищила або змусила мутувати майже всі складні організми планети. Імунітет зберегли лише одиниці людей і деяких тварин.",
+	"intro_fall": {
+		"en": "The cities went dark one after another.",
+		"de": "Die Städte erloschen, eine nach der anderen.",
+		"uk": "Міста гасли одне за одним.",
 	},
-	"intro_p7_tag": {
-		"en": "PRESENT DAY — YOUR MISSION",
-		"de": "HEUTE — DEINE MISSION",
-		"uk": "СЬОГОДНІ — ТВОЯ МІСІЯ",
+	"intro_immune": {
+		"en": "The virus spared only a few people and a few animals.",
+		"de": "Das Virus verschonte nur wenige Menschen und wenige Tiere.",
+		"uk": "Вірус оминув лише одиниці людей і кількох звірів.",
 	},
-	"intro_p7_text": {
-		"en": "The mystery of humanity's survival still lies buried inside that very same laboratory. Fight through the infected wilds and ruined city — and reach the truth.",
-		"de": "Das Rätsel um das Überleben der Menschheit liegt noch immer in jenem Labor verborgen. Kämpfe dich durch Wildnis und Ruinenstadt — bis zur Wahrheit.",
-		"uk": "Загадка виживання людства досі лежить у тій самій лабораторії. Пробийся крізь заражену природу й зруйноване місто — і дістанься істини.",
+	"intro_mission": {
+		"en": "The answer still lies in that same laboratory. Go and get it.",
+		"de": "Die Antwort liegt noch immer in jenem Labor. Hol sie dir.",
+		"uk": "Відповідь досі лежить у тій самій лабораторії. Дійди до неї.",
 	},
 
 	# --- Secret New Year Level ---
@@ -1814,7 +1806,7 @@ const STRINGS: Dictionary = {
 	},
 
 	# --- City to metro cutscene after Sector 20 ---
-	"cs21_skip": {
+	"cutscene_skip": {
 		"en": "[Space] next   [Esc] skip",
 		"de": "[Leertaste] weiter   [Esc] überspringen",
 		"uk": "[Пробіл] далі   [Esc] пропустити",

@@ -25,7 +25,7 @@ const SAVE_PATH: String = "user://save_bod.json"
 const SAVE_BACKUP_PATH: String = "user://save_bod.json.bak"
 const SAVE_TEMP_PATH: String = "user://save_bod.json.tmp"
 const MAIN_MENU_SCENE_PATH: String = "res://scenes/main_menu.tscn"
-const INTRO_COMIC_SCENE_PATH: String = "res://scenes/intro_comic.tscn"
+const INTRO_SCENE_PATH: String = "res://scenes/cutscene_intro.tscn"
 const BIOME2_COMIC_SCENE_PATH: String = "res://scenes/biome2_comic.tscn"
 const METRO_COMIC_SCENE_PATH: String = "res://scenes/cutscene_metro_descent.tscn"
 const LAB_COMIC_SCENE_PATH: String = "res://scenes/lab_comic.tscn"
@@ -1011,15 +1011,15 @@ func go_to_main_menu() -> void:
 	get_tree().change_scene_to_file(MAIN_MENU_SCENE_PATH)
 
 
-## Launch the 7-panel illustrated Intro Story Comic Cutscene (optionally returning to Main Menu on finish).
+## Play the animated intro cutscene (optionally returning to Main Menu on finish).
 var intro_return_to_menu: bool = false
 
 
-func go_to_intro_comic(return_to_menu: bool = false) -> void:
+func go_to_intro(return_to_menu: bool = false) -> void:
 	get_tree().paused = false
 	current_secret_stage = ""
 	intro_return_to_menu = return_to_menu
-	get_tree().change_scene_to_file(INTRO_COMIC_SCENE_PATH)
+	get_tree().change_scene_to_file(INTRO_SCENE_PATH)
 
 
 func go_to_endless_menu() -> void:

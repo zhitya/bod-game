@@ -102,8 +102,8 @@
 - **Вертикальний багатоповерховий рушій (`v1.5.1`):**
   - `project.godot`: додано дії `climb_up` (`W`/`↑`) та `climb_down` (`S`/`↓`); `player.gd` реалізує пріоритетну машину станів `is_dead > is_rooted_by_weapon > is_dashing > jetpack_flying > is_climbing`, приглушення стрибка `W`/`↑` на драбині (`Space` зістрибує), `slime_overlap_count`, `unsafe_ground_count` (захист `last_safe_position`), пріоритет `[E]` для `"interactable"` і `revive_at_checkpoint()`.
   - `level.gd` + `delivery_item.gd`: використання `level_bounds.end.y`, динамічне вирівнювання високих `540 px` `Parallax2D`-шарів (`_align_tall_parallax()`), 2D-компас доставки й останніх `≤ 3` ворогів (`_format_2d_arrow`), та чекпоінти (`activate_checkpoint()`).
-  - Модульні сцени: `scenes/hazards/` (`hazard_lichen`, `hazard_longleaf`, `hazard_thorny_vine`, `hazard_slime`, `hazard_city_drip`), `scenes/world/` (`world_ladder`, `world_gate`, `world_lever`, `world_lock_node`, `checkpoint_beacon`, `world_tram_wreck`, `world_explosive_prop`, `world_collapse_bridge`, `micro_weather`, `dark_subroom`, `field_log_terminal`), `scenes/ambient/` (`ambient_dark_eyes`, `ambient_fireflies`, `ambient_cat`, `ambient_insects`), `scenes/intro_comic.tscn`, `scenes/biome2_comic.tscn` (4 панелі перед Сектором 11, `biome2_comic_seen`), `scenes/metro_comic.tscn` (4 панелі перед Сектором 21, `metro_comic_seen`), `scenes/lab_comic.tscn` і `scenes/lab_prototype.tscn` (після Сектора 30, `lab_comic_seen` / `lab_prototype_seen`).
-  - Комікси: `_finish_intro` / `_finish_comic` мають `_transitioning`, завжди пишуть сейв і роблять `call_deferred` зміни сцени.
+  - Модульні сцени: `scenes/hazards/` (`hazard_lichen`, `hazard_longleaf`, `hazard_thorny_vine`, `hazard_slime`, `hazard_city_drip`), `scenes/world/` (`world_ladder`, `world_gate`, `world_lever`, `world_lock_node`, `checkpoint_beacon`, `world_tram_wreck`, `world_explosive_prop`, `world_collapse_bridge`, `micro_weather`, `dark_subroom`, `field_log_terminal`), `scenes/ambient/` (`ambient_dark_eyes`, `ambient_fireflies`, `ambient_cat`, `ambient_insects`), `scenes/cutscene_intro.tscn`, `scenes/biome2_comic.tscn` (4 панелі перед Сектором 11, `biome2_comic_seen`), `scenes/cutscene_metro_descent.tscn` (8 анімованих кадрів перед Сектором 21, `metro_comic_seen`), `scenes/lab_comic.tscn` і `scenes/lab_prototype.tscn` (після Сектора 30, `lab_comic_seen` / `lab_prototype_seen`).
+  - Комікси: `_finish_comic` має `_transitioning`, завжди пише сейв і робить `call_deferred` зміни сцени.
 - **Безкінечний режим та ребаланс (`v1.6`):**
   - `bullet.gd`: паузо-безпечний лічильник `_age` у `_physics_process`, плавне згасання/звуження в останні 22% дальності (`_dissipate_at_range`) та метод `apply_run_modifiers(...)` для roguelike-бафів.
   - `player.gd`: тимчасові модифікатори забігу (`run_damage_mult`, `run_fire_rate_mult`, `run_range_mult`, `run_extra_pellets`, `run_extra_pierce`, `run_explosive_radius`, `run_vampiric_step`, `run_shield_regen_override`).
@@ -148,7 +148,8 @@
 - **`scripts/lab/`:** `LabGasZone`, `LabDisinfection`, `LabFormula`, `LabCode`, `LabDoor`; збирає `lab_prototype.gd`.
 - Ефекти ворогів додаються поруч із контейнером `Entities/Enemies`, у ньому лежать тільки вороги.
 
-## 8. `cutscene_metro_descent.gd` `[Implemented]`
+## 8. Анімовані катсцени: `cutscene_stage.gd` `[Implemented]`
+- `CutsceneStage` — спільна основа для `cutscene_intro.gd` і `cutscene_metro_descent.gd`: кадри, титри, затемнення, рух, світло, частинки. Сцена перевизначає `_art_dir()`, `_shots()`, `_leave()` і за потреби `_glow_tex()`.
 - Кадри — окремі методи `_shot_*`, їх по черзі викликає `_run()`. `_clear()` зупиняє всі `Tween` кадру й очищує `Stage`.
 - Пропуск кадру: `_next = true`; `_wait()`, `_fade_to()` і `_sfx()` це перевіряють, тож звуки пропущеного кадру не грають.
-- Усі виходи йдуть через `_enter_metro()`: захист від повторного входу, запис `metro_comic_seen`, відкладена зміна сцени. Ім'я прапорця не змінено, щоб збереження гравців лишилися чинними.
+- Усі виходи йдуть через `_finish()`: захист від повторного входу, далі `_leave()` пише прапорець (`intro_seen` або `metro_comic_seen`) і відкладено міняє сцену. Імена прапорців не змінено, щоб збереження гравців лишилися чинними.

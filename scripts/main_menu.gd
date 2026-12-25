@@ -175,7 +175,7 @@ func _build_intro_button() -> void:
 	UiIcons.set_btn_icon(_intro_btn, UiIcons.BOOK)
 	_intro_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_click", -5.0)
-		GameState.go_to_intro_comic(true)
+		GameState.go_to_intro(true)
 	)
 	bottom_row.add_child(_intro_btn)
 	bottom_row.move_child(_intro_btn, 0)
@@ -326,9 +326,9 @@ func _refresh_ui() -> void:
 
 func _on_continue() -> void:
 	AudioManager.play_sfx("ui_click", -5.0)
-	# Play the 7-panel Intro Story Comic automatically on a fresh campaign start before Sector 1.
+	# Play the intro cutscene automatically on a fresh campaign start before Sector 1.
 	if not GameState.intro_seen and GameState.get_resume_level() == 1 and GameState.completed_levels.is_empty():
-		GameState.go_to_intro_comic(false)
+		GameState.go_to_intro(false)
 		return
 	GameState.go_to_level(GameState.get_resume_level())
 
