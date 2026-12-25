@@ -1,10 +1,10 @@
 extends CharacterBody2D
 
-## Biome 1 flying melee pathogen (Virus 1): patrols with vertical bobbing and chases the player on sight.
+## Biome 1 flying melee pathogen (Virus 1): patrols with vertical bobbing, weaves toward the player and dives along a locked line.
 ## Respects GameState.enemy_time_scale and difficulty HP/damage multipliers.
 signal died(enemy: Node2D)
 
-enum State { PATROL, CHASE, DEAD }
+enum State { PATROL, CHASE, WINDUP, DIVE, DEAD }
 
 @export var max_hp: int = 3
 @export var contact_damage: int = 1
@@ -15,6 +15,9 @@ enum State { PATROL, CHASE, DEAD }
 @export var bob_frequency: float = 2.5
 @export var detect_radius: float = 190.0
 @export var chase_speed: float = 58.0
+@export var dive_range: float = 104.0
+@export var dive_speed: float = 190.0
+@export var dive_cooldown: float = 2.1
 @export var knockback_strength: float = 65.0
 
 @onready var sprite: Sprite2D = $Sprite2D
@@ -31,7 +34,12 @@ var anim_timer: float = 0.0
 var anim_frame: int = 0
 var hit_flash_timer: float = 0.0
 var knockback_vel: Vector2 = Vector2.ZERO
+var state_timer: float = 0.0
+var dive_cd_timer: float = 0.8
+var _dive_dir: Vector2 = Vector2.LEFT
+var _stuck_time: float = 0.0
 var _player: Node2D = null
+var brain: FoeBrain = null
 
 
 func _ready() -> void:
@@ -39,6 +47,7 @@ func _ready() -> void:
 	spawn_pos = global_position
 	bob_time = randf() * TAU
 	contact_hitbox.set_meta("contact_damage", contact_damage)
+	brain = FoeBrain.new(self, sprite, "virus")
 	GameState.apply_sguvno_if_active(sprite, Vector2(0.85, 0.85))
 
 
@@ -47,6 +56,7 @@ func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> void:
 		return
 	var eff: float = float(amount) if amount >= 999 else float(amount) * GameState.get_player_shot_damage_mult()
 	hp -= eff
+	brain.on_hit()
 	hit_flash_timer = 0.08
 	sprite.modulate = Color(2.4, 2.4, 2.4, 1.0)
 
@@ -77,12 +87,14 @@ func _physics_process(delta: float) -> void:
 	if player_alive:
 		dist_to_player = global_position.distance_to(_player.global_position + Vector2(0.0, -7.0))
 
-	if state == State.PATROL and dist_to_player <= detect_radius:
+	if state == State.PATROL and dist_to_player <= detect_radius * brain.sight():
 		state = State.CHASE
-	elif state == State.CHASE and (not player_alive or dist_to_player > detect_radius * 1.45):
+	elif state == State.CHASE and (not player_alive or dist_to_player > detect_radius * 1.45 * brain.sight()):
 		state = State.PATROL
 
 	bob_time += dt * bob_frequency
+	brain.tick(dt)
+	dive_cd_timer = max(0.0, dive_cd_timer - dt)
 
 	match state:
 		State.PATROL:
@@ -95,7 +107,30 @@ func _physics_process(delta: float) -> void:
 		State.CHASE:
 			var target_pos: Vector2 = _player.global_position + Vector2(0.0, -8.0)
 			var to_player: Vector2 = (target_pos - global_position).normalized()
-			desired_vel = to_player * chase_speed + Vector2(0.0, sin(bob_time * 1.5) * 14.0)
+			# Weave across the line of fire and keep apart from the rest of the swarm.
+			desired_vel = to_player * chase_speed + to_player.orthogonal() * sin(bob_time * 1.9) * 40.0 + brain.spread() * 60.0
+			# Blocked by a wall or trunk: slide along it until the way is clear.
+			_stuck_time = _stuck_time + dt if is_on_wall() else max(0.0, _stuck_time - dt)
+			if _stuck_time > 0.15:
+				desired_vel.y = -chase_speed if int(_stuck_time / 1.6) % 2 == 0 else chase_speed
+			if dist_to_player <= dive_range and dive_cd_timer <= 0.0:
+				_dive_dir = to_player
+				state = State.WINDUP
+				state_timer = 0.36
+				brain.tell()
+		State.WINDUP:
+			desired_vel = -_dive_dir * 26.0
+			state_timer -= dt
+			if state_timer <= 0.0:
+				state = State.DIVE
+				state_timer = 0.46
+				AudioManager.play_sfx("virus2_spit", -9.0, 0.15, 60, true)
+		State.DIVE:
+			desired_vel = _dive_dir * dive_speed
+			state_timer -= dt
+			if state_timer <= 0.0 or is_on_wall():
+				state = State.CHASE
+				dive_cd_timer = dive_cooldown * randf_range(0.85, 1.35)
 
 	knockback_vel = knockback_vel.move_toward(Vector2.ZERO, 260.0 * dt)
 	velocity = (desired_vel + knockback_vel) * GameState.enemy_time_scale
@@ -105,17 +140,28 @@ func _physics_process(delta: float) -> void:
 	if is_on_wall() and state == State.PATROL:
 		patrol_dir = -patrol_dir
 
-	if abs(desired_vel.x) > 1.0:
-		sprite.flip_h = desired_vel.x < 0.0
+	if state == State.WINDUP:
+		brain.face(-1.0 if _dive_dir.x < 0.0 else 1.0)
+	elif abs(desired_vel.x) > 1.0:
+		brain.face(-1.0 if desired_vel.x < 0.0 else 1.0)
 
+	if not GameState.sguvno_mode:
+		match state:
+			State.WINDUP:
+				brain.pose_windup(1.0 - state_timer / 0.36)
+			State.DIVE:
+				brain.pose_attack(1.0 - state_timer / 0.46)
+			_:
+				if hit_flash_timer > 0.0:
+					brain.pose_hurt()
+				else:
+					brain.pose_move(dt, 0.09 if state == State.CHASE else 0.13)
+		return
 	var frame_time: float = 0.08 if state == State.CHASE else 0.13
 	anim_timer += dt
 	if anim_timer >= frame_time:
 		anim_timer = 0.0
-		if GameState.sguvno_mode:
-			anim_frame = (anim_frame + 1) % 2
-		else:
-			anim_frame = (anim_frame + 1) % 4
+		anim_frame = (anim_frame + 1) % 2
 		sprite.frame = anim_frame
 
 
@@ -132,12 +178,8 @@ func _die() -> void:
 	AudioManager.play_sfx("sguvno_splat" if GameState.sguvno_mode else "virus1_die", -5.0, 0.12, 45, true)
 
 	_spawn_death_particles()
-	if not GameState.sguvno_mode:
-		sprite.frame = 4
-	await get_tree().create_timer(0.10).timeout
-	if is_instance_valid(self) and not GameState.sguvno_mode:
-		sprite.frame = 5
-	await get_tree().create_timer(0.12).timeout
+	brain.play_death(0.24)
+	await get_tree().create_timer(0.24).timeout
 	if is_instance_valid(self):
 		queue_free()
 

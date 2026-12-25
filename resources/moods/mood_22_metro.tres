@@ -5,9 +5,9 @@
 [resource]
 script = ExtResource("1_script")
 mood_name = "Bazaar Dust"
-sky_tint = Color(0.9, 0.86, 0.78, 1)
-far_tint = Color(0.864, 0.826, 0.749, 1)
-mid_tint = Color(0.846, 0.808, 0.733, 1)
-world_tint = Color(1.0, 1.0, 1.0, 1)
-spore_amount = 32
-spore_color = Color(0.62, 0.58, 0.50, 0.34)
+sky_tint = Color(0.98, 0.92, 0.82, 1)
+far_tint = Color(0.96, 0.9, 0.8, 1)
+mid_tint = Color(0.95, 0.89, 0.8, 1)
+world_tint = Color(1, 0.97, 0.92, 1)
+spore_amount = 34
+spore_color = Color(0.7, 0.62, 0.48, 0.38)

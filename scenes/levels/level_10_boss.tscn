@@ -1,9 +1,9 @@
 [gd_scene load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://scripts/level.gd" id="1_level"]
-[ext_resource type="Texture2D" path="res://assets/sprites/bg_nature_sky.png" id="2_sky"]
-[ext_resource type="Texture2D" path="res://assets/sprites/bg_nature_far.png" id="3_far"]
-[ext_resource type="Texture2D" path="res://assets/sprites/bg_nature_mid.png" id="4_mid"]
+[ext_resource type="Texture2D" path="res://assets/sprites/zones/bg_canyon_sky.png" id="2_sky"]
+[ext_resource type="Texture2D" path="res://assets/sprites/zones/bg_canyon_far.png" id="3_far"]
+[ext_resource type="Texture2D" path="res://assets/sprites/zones/bg_canyon_mid.png" id="4_mid"]
 [ext_resource type="TileSet" path="res://resources/tiles_infected_nature.tres" id="5_tileset"]
 [ext_resource type="Texture2D" path="res://assets/sprites/prop_dead_tree.png" id="6_tree"]
 [ext_resource type="Texture2D" path="res://assets/sprites/prop_skull_mutated.png" id="7_skull"]

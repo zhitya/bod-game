@@ -24,6 +24,7 @@ var _music_lbl: Label = null
 var _sfx_lbl: Label = null
 var _lang_lbl: Label = null
 var _intro_btn: Button = null
+var _credits_btn: Button = null
 var _endless_btn: Button = null
 var _save_icon: TextureRect = null
 var _sub_icon_l: TextureRect = null
@@ -52,6 +53,7 @@ func _ready() -> void:
 	_setup_pixel_icons()
 	_build_endless_button()
 	_build_intro_button()
+	_build_credits_button()
 
 	if not Loc.language_changed.is_connected(_on_language_changed):
 		Loc.language_changed.connect(_on_language_changed)
@@ -179,6 +181,20 @@ func _build_intro_button() -> void:
 	bottom_row.move_child(_intro_btn, 0)
 
 
+## Small corner button, so the menu panel keeps its size.
+func _build_credits_button() -> void:
+	_credits_btn = Button.new()
+	_credits_btn.name = "CreditsBtn"
+	_credits_btn.add_theme_font_size_override("font_size", 9)
+	_credits_btn.position = Vector2(8.0, 332.0)
+	_credits_btn.custom_minimum_size = Vector2(70.0, 20.0)
+	_credits_btn.pressed.connect(func() -> void:
+		AudioManager.play_sfx("ui_click", -5.0)
+		add_child(CreditsPanel.new())
+	)
+	add_child(_credits_btn)
+
+
 ## Build compact Music and SFX volume sliders saved directly into GameState.
 func _build_volume_bar() -> void:
 	var vbox := get_node_or_null("Center/Panel/Margin/VBox")
@@ -266,6 +282,8 @@ func _refresh_ui() -> void:
 		_sub_icon_r.visible = ny_active
 	shop_btn.text = Loc.t("menu_shop")
 	quit_btn.text = Loc.t("menu_quit")
+	if _credits_btn != null:
+		_credits_btn.text = Loc.t("credits_btn")
 	if _intro_btn != null:
 		_intro_btn.text = Loc.t("menu_intro_btn")
 	if _endless_btn != null:

@@ -699,35 +699,770 @@ const STRINGS: Dictionary = {
 		"de": "[!] BRUTMUTTER SPEIT NETZE — IN BEWEGUNG BLEIBEN!",
 		"uk": "[!] МАТКА ПЛЮЄ ПАВУТИННЯМ — РУХАЙСЯ!",
 	},
+	"boss3_warn_bite": {
+		"en": "[!] SHE LUNGES — JUMP OR DASH BACK!",
+		"de": "[!] SIE SPRINGT ZU — SPRING ODER WEICH AUS!",
+		"uk": "[!] МАТКА КИДАЄТЬСЯ — СТРИБАЙ АБО ВІДСКОЧ!",
+	},
+	"boss3_warn_climb": {
+		"en": "[!] SHE CLIMBS TO THE CEILING",
+		"de": "[!] SIE KLETTERT AN DIE DECKE",
+		"uk": "[!] МАТКА ЛІЗЕ НА СТЕЛЮ",
+	},
+	"boss3_warn_drop": {
+		"en": "[!] SHE DROPS — LEAVE THE MARK!",
+		"de": "[!] SIE LÄSST SICH FALLEN — RAUS AUS DER ZONE!",
+		"uk": "[!] МАТКА ПАДАЄ — ТІКАЙ З МІТКИ!",
+	},
+	"prompt_use": {
+		"en": "[E] Use",
+		"de": "[E] Benutzen",
+		"uk": "[E] Використати",
+	},
+	"prompt_take_fuse": {
+		"en": "[E] Take fuse",
+		"de": "[E] Sicherung nehmen",
+		"uk": "[E] Взяти запобіжник",
+	},
+	"prompt_fuse_box": {
+		"en": "[E] Insert fuse",
+		"de": "[E] Sicherung einsetzen",
+		"uk": "[E] Вставити запобіжник",
+	},
+	"prompt_breaker": {
+		"en": "[E] Close breaker",
+		"de": "[E] Schalter schließen",
+		"uk": "[E] Увімкнути автомат",
+	},
+	"prompt_valve": {
+		"en": "[E] Turn valve",
+		"de": "[E] Ventil drehen",
+		"uk": "[E] Повернути вентиль",
+	},
+	"toast_fuse_taken": {
+		"en": "FUSE TAKEN — FIND THE EMPTY BOX",
+		"de": "SICHERUNG GENOMMEN — SUCH DEN LEEREN KASTEN",
+		"uk": "ЗАПОБІЖНИК УЗЯТО — ЗНАЙДИ ПОРОЖНІЙ ЩИТОК",
+	},
+	"toast_need_fuse": {
+		"en": "THE HOLDER IS EMPTY. A FUSE IS NEEDED",
+		"de": "DER HALTER IST LEER. SICHERUNG NÖTIG",
+		"uk": "ТРИМАЧ ПОРОЖНІЙ. ПОТРІБЕН ЗАПОБІЖНИК",
+	},
+	"toast_power_on": {
+		"en": "POWER IS BACK",
+		"de": "STROM IST WIEDER DA",
+		"uk": "ЖИВЛЕННЯ ВІДНОВЛЕНО",
+	},
+	"toast_breakers_ok": {
+		"en": "CORRECT ORDER — LINE SWITCHED",
+		"de": "RICHTIGE FOLGE — LEITUNG GESCHALTET",
+		"uk": "ПОРЯДОК ПРАВИЛЬНИЙ — ЛІНІЮ ПЕРЕМКНУТО",
+	},
+	"toast_breakers_trip": {
+		"en": "WRONG ORDER — PANEL TRIPPED. CHECK THE DIAGRAM",
+		"de": "FALSCHE FOLGE — AUSGELÖST. SIEH AUF DEN PLAN",
+		"uk": "НЕ ТОЙ ПОРЯДОК — ЗАХИСТ СПРАЦЮВАВ. ГЛЯНЬ СХЕМУ",
+	},
+	"cs27_rescue": {
+		"en": "\"Fire! Burn it off him! He is still breathing!\"",
+		"de": "\"Feuer! Brennt es weg! Er atmet noch!\"",
+		"uk": "«Вогонь! Паліть її! Він ще дихає!»",
+	},
+	"cs27_ride": {
+		"en": "\"Hold on, friend. Four hundred metres to the gate.\"",
+		"de": "\"Halt durch, Freund. Vierhundert Meter bis zum Tor.\"",
+		"uk": "«Тримайся, друже. Чотириста метрів до шлюзу.»",
+	},
+	"cs27_skip": {
+		"en": "[ESC] Skip",
+		"de": "[ESC] Überspringen",
+		"uk": "[ESC] Пропустити",
+	},
+	"prompt_talk": {
+		"en": "[E] Talk",
+		"de": "[E] Reden",
+		"uk": "[E] Поговорити",
+	},
+	"prompt_read": {
+		"en": "[E] Read the map",
+		"de": "[E] Karte lesen",
+		"uk": "[E] Прочитати карту",
+	},
+	"settle_obj_medic": {
+		"en": "GOAL: Talk to the medic",
+		"de": "ZIEL: Sprich mit der Ärztin",
+		"uk": "ЦІЛЬ: Поговори з лікаркою",
+	},
+	"settle_obj_commander": {
+		"en": "GOAL: Find the commander at the market, ground level",
+		"de": "ZIEL: Finde den Kommandanten auf dem Markt, unterste Ebene",
+		"uk": "ЦІЛЬ: Знайди командира на ринку, нижній ярус",
+	},
+	"settle_obj_map": {
+		"en": "GOAL: Read the route map on the top level",
+		"de": "ZIEL: Lies die Karte auf der obersten Ebene",
+		"uk": "ЦІЛЬ: Прочитай карту маршруту на верхньому ярусі",
+	},
+	"settle_obj_airlock": {
+		"en": "GOAL: The airlock is open — ground level, far right",
+		"de": "ZIEL: Die Schleuse ist offen — unten ganz rechts",
+		"uk": "ЦІЛЬ: Шлюз відкрито — нижній ярус, праворуч",
+	},
+	"settle_done": {
+		"en": "SECTOR 27 CLEARED",
+		"de": "SEKTOR 27 GESCHAFFT",
+		"uk": "СЕКТОР 27 ПРОЙДЕНО",
+	},
+	"settle_next": {
+		"en": "[E] Next",
+		"de": "[E] Weiter",
+		"uk": "[E] Далі",
+	},
+	"settle_map_head": {
+		"en": "THE LINE AHEAD",
+		"de": "DIE STRECKE VOR DIR",
+		"uk": "ЛІНІЯ ПОПЕРЕДУ",
+	},
+	"settle_map_28": {
+		"en": "28 — Convoy\ncarry the cure",
+		"de": "28 — Konvoi\nHeilmittel tragen",
+		"uk": "28 — Конвой\nдонеси ліки",
+	},
+	"settle_map_29": {
+		"en": "29 — Last platform\nbuy your gun back",
+		"de": "29 — Letzter Bahnsteig\nWaffe zurückkaufen",
+		"uk": "29 — Остання платформа\nвідкупи зброю",
+	},
+	"settle_map_30": {
+		"en": "30 — THE NEST\nBroodmother",
+		"de": "30 — DAS NEST\nBrutmutter",
+		"uk": "30 — ГНІЗДО\nМатка",
+	},
+	"settle_map_body": {
+		"en": "She walks on walls and on the ceiling. When a thread hangs over you, leave the mark on the floor. After the fall she is stunned: aim at the egg sac. Beyond the nest is the laboratory.",
+		"de": "Sie läuft über Wände und Decke. Hängt ein Faden über dir, verlass die Markierung. Nach dem Sturz ist sie benommen: Ziel auf den Eiersack. Hinter dem Nest liegt das Labor.",
+		"uk": "Вона ходить по стінах і стелі. Якщо над тобою нитка — тікай з мітки на підлозі. Після падіння вона оглушена: цілься в мішок із яйцями. За гніздом — лабораторія.",
+	},
+	"npc_medic_name": {
+		"en": "Oksana, medic",
+		"de": "Oksana, Ärztin",
+		"uk": "Оксана, лікарка",
+	},
+	"npc_medic_1": {
+		"en": "Slowly. You were in silk for two days. The antidote works, your hands will stop shaking.",
+		"de": "Langsam. Du warst zwei Tage in der Seide. Das Gegengift wirkt, das Zittern hört auf.",
+		"uk": "Повільно. Ти два дні пролежав у шовку. Протиотрута діє, руки скоро перестануть тремтіти.",
+	},
+	"npc_medic_2": {
+		"en": "We are two hundred people on four levels. Water below, then power, food, and air on top. If one level stops, all of us stop.",
+		"de": "Wir sind zweihundert Menschen auf vier Ebenen. Unten Wasser, dann Strom, Essen, oben Luft. Steht eine Ebene still, stehen alle.",
+		"uk": "Нас двісті людей на чотирьох ярусах. Внизу вода, далі струм, їжа, а нагорі повітря. Стане один ярус — станемо всі.",
+	},
+	"npc_medic_3": {
+		"en": "It was Commander Taras who cut you out. He is down at the market. Thank him.",
+		"de": "Kommandant Taras hat dich herausgeschnitten. Er ist unten auf dem Markt. Dank ihm.",
+		"uk": "Витягнув тебе командир Тарас. Він унизу, на ринку. Подякуй йому.",
+	},
+	"npc_commander_name": {
+		"en": "Taras, commander",
+		"de": "Taras, Kommandant",
+		"uk": "Тарас, командир",
+	},
+	"npc_commander_1": {
+		"en": "On your feet already? Good. We burned six metres of web to get you.",
+		"de": "Schon auf den Beinen? Gut. Wir haben sechs Meter Netz verbrannt, um dich zu holen.",
+		"uk": "Уже на ногах? Добре. Ми спалили шість метрів павутини, щоб тебе дістати.",
+	},
+	"npc_commander_2": {
+		"en": "The guard on the east gate has nothing left to shoot with. I will not lie: we need your best weapon more than you do.",
+		"de": "Die Wache am Osttor hat nichts mehr zum Schießen. Ich lüge nicht: Wir brauchen deine beste Waffe dringender als du.",
+		"uk": "Варті на східній брамі нічим стріляти. Не брехатиму: твоя найкраща зброя нам потрібніша, ніж тобі.",
+	},
+	"npc_commander_3": {
+		"en": "We keep: %s. In return you get our plate vest: +%d Max HP for good. Fair trade.",
+		"de": "Wir behalten: %s. Dafür bekommst du unsere Plattenweste: +%d Max. HP für immer. Fairer Tausch.",
+		"uk": "Забираємо: %s. Натомість ось наш бронежилет: +%d макс. HP назавжди. Чесний обмін.",
+	},
+	"npc_commander_4": {
+		"en": "The route map hangs on the top level, by the radio post. Read it, and the guard will open the airlock.",
+		"de": "Die Streckenkarte hängt ganz oben beim Funkposten. Lies sie, dann öffnet die Wache die Schleuse.",
+		"uk": "Карта маршруту висить на верхньому ярусі, біля радіорубки. Прочитай її — і вартовий відкриє шлюз.",
+	},
+	"npc_water_name": {
+		"en": "Grandpa Mykhailo",
+		"de": "Opa Mychajlo",
+		"uk": "Дід Михайло",
+	},
+	"npc_water_1": {
+		"en": "Four tanks: gravel, sand, charcoal, UV lamp. In that order. Mix them up and you spend a week at the medic.",
+		"de": "Vier Tanks: Kies, Sand, Kohle, UV-Lampe. In dieser Reihenfolge. Sonst liegst du eine Woche bei der Ärztin.",
+		"uk": "Чотири баки: гравій, пісок, вугілля, УФ-лампа. Саме в такому порядку. Переплутаєш — тиждень у лікарки.",
+	},
+	"npc_water_2": {
+		"en": "Three litres a day each. Before the spiders we pumped five.",
+		"de": "Drei Liter pro Tag und Kopf. Vor den Spinnen waren es fünf.",
+		"uk": "По три літри на людину щодня. До павуків качали по п'ять.",
+	},
+	"npc_cook_name": {
+		"en": "Halyna, cook",
+		"de": "Halyna, Köchin",
+		"uk": "Галина, кухарка",
+	},
+	"npc_cook_1": {
+		"en": "Mushroom soup. Do not ask which mushrooms.",
+		"de": "Pilzsuppe. Frag nicht, welche Pilze.",
+		"uk": "Грибний суп. Не питай, які саме гриби.",
+	},
+	"npc_cook_2": {
+		"en": "Eat. Heroes with an empty stomach fall first.",
+		"de": "Iss. Helden mit leerem Magen fallen zuerst.",
+		"uk": "Їж. Голодні герої падають першими.",
+	},
+	"npc_trader_name": {
+		"en": "Zoya, trader",
+		"de": "Soja, Händlerin",
+		"uk": "Зоя, торговка",
+	},
+	"npc_trader_1": {
+		"en": "Fuses, filters, bearings. Everything from the stuck trains. You came through there, right?",
+		"de": "Sicherungen, Filter, Lager. Alles aus den festgefahrenen Zügen. Da kamst du doch durch?",
+		"uk": "Запобіжники, фільтри, підшипники. Усе із застряглих потягів. Ти ж звідти прийшов?",
+	},
+	"npc_trader_2": {
+		"en": "No charge for you today. Bring back stories.",
+		"de": "Heute nehme ich nichts von dir. Bring Geschichten mit.",
+		"uk": "З тебе сьогодні грошей не беру. Принеси історій.",
+	},
+	"npc_kid_name": {
+		"en": "Danko",
+		"de": "Danko",
+		"uk": "Данко",
+	},
+	"npc_kid_1": {
+		"en": "Is it true you fought her with your bare hands?",
+		"de": "Stimmt es, dass du mit bloßen Händen gegen sie gekämpft hast?",
+		"uk": "А правда, що ти бився з нею голіруч?",
+	},
+	"npc_kid_2": {
+		"en": "When I grow up I will shoot spiders off the ceiling too!",
+		"de": "Wenn ich groß bin, schieße ich auch Spinnen von der Decke!",
+		"uk": "Виросту — теж збиватиму павуків зі стелі!",
+	},
+	"npc_tea_name": {
+		"en": "Tea stall",
+		"de": "Teestand",
+		"uk": "Чайна",
+	},
+	"npc_tea_1": {
+		"en": "Thyme from the third level. One cup and the metro smells like summer.",
+		"de": "Thymian von der dritten Ebene. Eine Tasse, und die Metro riecht nach Sommer.",
+		"uk": "Чебрець із третього ярусу. Одна чашка — і в метро пахне літом.",
+	},
+	"npc_guard_name": {
+		"en": "Airlock guard",
+		"de": "Schleusenwache",
+		"uk": "Вартовий шлюзу",
+	},
+	"npc_guard_1": {
+		"en": "Nobody leaves without the route. Read the map on the top level first.",
+		"de": "Niemand geht ohne Route raus. Lies zuerst die Karte ganz oben.",
+		"uk": "Без маршруту нікого не випускаю. Спершу прочитай карту нагорі.",
+	},
+	"npc_guard_2": {
+		"en": "Last week three went out by memory. We are still waiting.",
+		"de": "Letzte Woche gingen drei aus dem Gedächtnis los. Wir warten noch.",
+		"uk": "Минулого тижня троє пішли з пам'яті. Досі чекаємо.",
+	},
+	"npc_power_name": {
+		"en": "Artem, electrician",
+		"de": "Artem, Elektriker",
+		"uk": "Артем, електрик",
+	},
+	"npc_power_1": {
+		"en": "Traction batteries from the wagons, forty-eight volts a string. The bicycles top them up, twenty minutes per person.",
+		"de": "Fahrbatterien aus den Waggons, achtundvierzig Volt je Strang. Die Räder laden nach, zwanzig Minuten pro Person.",
+		"uk": "Тягові акумулятори з вагонів, сорок вісім вольтів на гілку. Велосипеди підзаряджають: по двадцять хвилин на людину.",
+	},
+	"npc_power_2": {
+		"en": "Lamps and fans go first. Heaters only after ten at night, or the breaker trips.",
+		"de": "Zuerst Lampen und Lüfter. Heizung erst nach zehn, sonst fliegt der Schalter raus.",
+		"uk": "Спершу лампи й вентилятори. Обігрівачі лише після десятої, бо вибиває автомат.",
+	},
+	"npc_farmer_name": {
+		"en": "Petro, farmer",
+		"de": "Petro, Bauer",
+		"uk": "Петро, фермер",
+	},
+	"npc_farmer_1": {
+		"en": "Tomatoes, beans, lettuce. Roots in water, violet light sixteen hours a day.",
+		"de": "Tomaten, Bohnen, Salat. Wurzeln im Wasser, violettes Licht sechzehn Stunden am Tag.",
+		"uk": "Помідори, квасоля, салат. Коріння у воді, фіолетове світло шістнадцять годин на добу.",
+	},
+	"npc_farmer_2": {
+		"en": "The plants also give back some of our air. Do not step on the hoses!",
+		"de": "Die Pflanzen geben uns auch etwas Luft zurück. Tritt nicht auf die Schläuche!",
+		"uk": "Рослини ще й повітря трохи повертають. Тільки не наступи на шланги!",
+	},
+	"npc_farmer2_name": {
+		"en": "Old gardener",
+		"de": "Alter Gärtner",
+		"uk": "Старий садівник",
+	},
+	"npc_farmer2_1": {
+		"en": "These seeds are from the surface. One day we will plant them there again.",
+		"de": "Diese Samen sind von oben. Eines Tages pflanzen wir sie dort wieder.",
+		"uk": "Це насіння ще з поверхні. Колись посадимо його там знову.",
+	},
+	"npc_air_name": {
+		"en": "Ruslan, air shift",
+		"de": "Ruslan, Luftschicht",
+		"uk": "Руслан, повітряна зміна",
+	},
+	"npc_air_1": {
+		"en": "Five fans pull air through three filters: dust, charcoal, spores. I change the spore filter every morning.",
+		"de": "Fünf Lüfter ziehen die Luft durch drei Filter: Staub, Kohle, Sporen. Den Sporenfilter wechsle ich jeden Morgen.",
+		"uk": "П'ять вентиляторів тягнуть повітря крізь три фільтри: пил, вугілля, спори. Споровий міняю щоранку.",
+	},
+	"npc_air_2": {
+		"en": "If you hear silence up here, run.",
+		"de": "Wenn es hier oben still wird, lauf.",
+		"uk": "Якщо тут раптом стане тихо — тікай.",
+	},
+	"npc_radio_name": {
+		"en": "Lina, radio post",
+		"de": "Lina, Funkposten",
+		"uk": "Ліна, радіорубка",
+	},
+	"npc_radio_1": {
+		"en": "I listen to the laboratory line. Someone still switches the light on there every night.",
+		"de": "Ich höre die Laborleitung ab. Dort macht jede Nacht noch jemand Licht an.",
+		"uk": "Слухаю лінію лабораторії. Там досі щоночі хтось вмикає світло.",
+	},
+	"npc_radio_2": {
+		"en": "The map is to the right. The red cross is the nest.",
+		"de": "Die Karte hängt rechts. Das rote Zeichen ist das Nest.",
+		"uk": "Карта праворуч. Червона позначка — це гніздо.",
+	},
+	"npc_commander_wait": {
+		"en": "Oksana first. If she says you can walk, we talk.",
+		"de": "Erst Oksana. Wenn sie sagt, du kannst laufen, reden wir.",
+		"uk": "Спершу Оксана. Скаже, що можеш ходити, — поговоримо.",
+	},
+	"npc_guard_open": {
+		"en": "Route read? Then go. The airlock is open. Come back alive.",
+		"de": "Route gelesen? Dann geh. Die Schleuse ist offen. Komm lebend zurück.",
+		"uk": "Маршрут прочитав? Тоді йди. Шлюз відкрито. Повертайся живим.",
+	},
+	"pz_lift": {
+		"en": "[E] Lift",
+		"de": "[E] Heben",
+		"uk": "[E] Підняти",
+	},
+	"pz_start_round": {
+		"en": "[E] Start target round",
+		"de": "[E] Zielrunde starten",
+		"uk": "[E] Почати стрільбу",
+	},
+	"pz_light_on": {
+		"en": "[E] Turn on the light",
+		"de": "[E] Licht einschalten",
+		"uk": "[E] Увімкнути світло",
+	},
+	"pz_light_done": {
+		"en": "The light is back. The darkness is gone.",
+		"de": "Das Licht ist wieder da.",
+		"uk": "Світло увімкнено. Темряви більше немає.",
+	},
+	"pz_no_cell": {
+		"en": "No power. Find the glowing cell nearby.",
+		"de": "Kein Strom. Suche die leuchtende Zelle.",
+		"uk": "Немає живлення. Знайди сяйливий елемент поруч.",
+	},
+	"pz_no_relays": {
+		"en": "The board is dead. Shoot both relays.",
+		"de": "Schalttafel tot. Schieß auf beide Relais.",
+		"uk": "Щиток мертвий. Прострели обидва реле.",
+	},
+	"pz_solved": {
+		"en": "Riddle solved",
+		"de": "Rätsel gelöst",
+		"uk": "Загадку розгадано",
+	},
+	"pz_lock_done": {
+		"en": "One lock open. Find the next one.",
+		"de": "Ein Schloss offen. Suche das nächste.",
+		"uk": "Один замок відкрито. Шукай наступний.",
+	},
+	"pz_ambush": {
+		"en": "The noise woke them!",
+		"de": "Der Lärm hat sie geweckt!",
+		"uk": "Шум їх розбудив!",
+	},
+	"rz_light": {
+		"en": "What grows without sun, yet fears the light? Shoot every glowing capsule.",
+		"de": "Was wächst ohne Sonne und fürchtet doch das Licht? Schieß auf jede leuchtende Kapsel.",
+		"uk": "Що росте без сонця, але боїться світла? Прострели кожну сяйливу капсулу.",
+	},
+	"rz_weight1": {
+		"en": "The root obeys only weight. Carry the load onto the moss plate.",
+		"de": "Die Wurzel gehorcht nur dem Gewicht. Trag die Last auf die Moosplatte.",
+		"uk": "Корінь слухається лише ваги. Занеси вантаж на мохову плиту.",
+	},
+	"rz_root": {
+		"en": "The root holds the gate until its pulse goes out. Shoot the bulbs, then find the lever.",
+		"de": "Die Wurzel hält das Tor, bis ihr Puls erlischt. Schieß auf die Knollen, dann such den Hebel.",
+		"uk": "Корінь тримає браму, доки не згасне пульс. Прострели бульби, тоді шукай важіль.",
+	},
+	"rz_echo": {
+		"en": "The forest hums a tune. Shoot the capsules in the order they flash.",
+		"de": "Der Wald summt ein Lied. Schieß in der Reihenfolge des Blinkens.",
+		"uk": "Ліс наспівує мелодію. Стріляй у тому порядку, в якому спалахують капсули.",
+	},
+	"rz_echo2": {
+		"en": "The city blinks in code. Repeat the order of the lamps.",
+		"de": "Die Stadt blinkt im Code. Wiederhole die Reihenfolge der Lampen.",
+		"uk": "Місто блимає шифром. Повтори порядок ламп.",
+	},
+	"rz_echo3": {
+		"en": "Signals never lie about the route. Repeat their order.",
+		"de": "Signale lügen nie über den Weg. Wiederhole ihre Folge.",
+		"uk": "Світлофори не брешуть про маршрут. Повтори їхній порядок.",
+	},
+	"rz_queen": {
+		"en": "The queen spore dances for 15 seconds. Score 50 and the stash is yours. Aim at the core.",
+		"de": "Die Sporenkönigin tanzt 15 Sekunden. Bei 50 Punkten gehört das Versteck dir. Ziel auf den Kern.",
+		"uk": "Спора-королева танцює 15 секунд. Набери 50 очок, і схованка твоя. Цілься в ядро.",
+	},
+	"rz_dark": {
+		"en": "Two walk into the dark, only one returns with coins. Listen for the quiet one.",
+		"de": "Zwei gehen ins Dunkel, nur einer kehrt mit Münzen zurück. Wähle den stillen.",
+		"uk": "Двоє йдуть у темряву, але лише один повертається з монетами. Обирай тихішого.",
+	},
+	"rz_double": {
+		"en": "One holds the left, one the right. The sack has only one pair of hands to help: yours.",
+		"de": "Einer hält links, einer rechts. Dem Sack helfen nur deine Hände.",
+		"uk": "Один тримає ліворуч, другий праворуч. Мішок і ти, більше нікого.",
+	},
+	"rz_boss1": {
+		"en": "Hit the shell and hear it ring; hit the heart and break its rhythm. Shoot the open pink cores.",
+		"de": "Triff den Panzer, und er klingt; triff das Herz, und der Takt bricht. Schieß auf die rosa Kerne.",
+		"uk": "Б'єш у панцир, чуєш дзвін; цілиш у серце, ламаєш ритм. Стріляй у відкриті рожеві ядра.",
+	},
+	"rz_window": {
+		"en": "Which window never opens, yet lets a bullet through? Shoot the relay behind it.",
+		"de": "Welches Fenster öffnet nie und lässt doch die Kugel durch? Schieß auf das Relais dahinter.",
+		"uk": "Яке вікно не відчиняється, але пропускає кулю? Влуч у реле за ним.",
+	},
+	"rz_battery": {
+		"en": "The shutter is hungry for current. Bring the battery to the red contact.",
+		"de": "Das Tor hungert nach Strom. Bring die Batterie zum roten Kontakt.",
+		"uk": "Ролет голодний до струму. Принеси акумулятор на червоний контакт.",
+	},
+	"rz_cipher": {
+		"en": "Three voices on the air, only one tells the truth. Trust the sign that burns longest.",
+		"de": "Drei Stimmen im Äther, nur eine sagt die Wahrheit. Trau dem Zeichen, das am längsten leuchtet.",
+		"uk": "Три голоси в ефірі, лише один каже правду. Вір знаку, що горить найдовше.",
+	},
+	"rz_drone": {
+		"en": "An old training drone: 75 points. The red eye pays most, the white plate costs you.",
+		"de": "Alte Übungsdrohne: 75 Punkte. Das rote Auge zählt am meisten, das weiße Schild kostet.",
+		"uk": "Старий навчальний дрон: 75 очок. Червоне око найцінніше, біла табличка забирає очки.",
+	},
+	"rz_lamps": {
+		"en": "Three lamps on one short breath. Hit them all before the first goes out.",
+		"de": "Drei Lampen in einem Atemzug. Triff alle, bevor die erste erlischt.",
+		"uk": "Три лампи на один подих. Влуч в усі, доки не згасла перша.",
+	},
+	"rz_drop": {
+		"en": "What hangs by a thread opens the way when it falls. Shoot the hook.",
+		"de": "Was am Faden hängt, öffnet im Fall den Weg. Schieß auf den Haken.",
+		"uk": "Що висить на нитці, падінням відкриває шлях. Прострели гак.",
+	},
+	"rz_shield": {
+		"en": "The shield holds the front, but the back never sees the shot. Jump over it, then fire.",
+		"de": "Der Schild hält die Front, der Rücken sieht den Schuss nicht. Spring drüber, dann feuere.",
+		"uk": "Щит тримає фронт, але спина не знає про постріл. Перестрибни й стріляй.",
+	},
+	"rz_boss2": {
+		"en": "Thunder warns twice: first metal, then fire. When the barrels spin, get behind steel.",
+		"de": "Donner warnt zweimal: erst Metall, dann Feuer. Drehen die Läufe, geh hinter Stahl.",
+		"uk": "Грім попереджає двічі: спочатку метал, потім вогонь. Стволи крутяться, ховайся за сталь.",
+	},
+	"rz_signals": {
+		"en": "The line is closed while the lamps burn amber. Put out every signal.",
+		"de": "Die Strecke ist gesperrt, solange die Lampen gelb brennen. Lösch jedes Signal.",
+		"uk": "Лінію закрито, доки лампи горять жовтим. Загаси кожен сигнал.",
+	},
+	"rz_wheel": {
+		"en": "The switch waits for the weight of a train. A wheel will do.",
+		"de": "Die Weiche wartet auf das Gewicht eines Zuges. Ein Rad genügt.",
+		"uk": "Стрілка чекає на вагу потяга. Вистачить і колеса.",
+	},
+	"rz_train": {
+		"en": "Square, triangle, circle, but free the rails first.",
+		"de": "Quadrat, Dreieck, Kreis, doch erst die Gleise frei.",
+		"uk": "Квадрат, трикутник, коло, але спочатку звільни рейки.",
+	},
+	"rz_pump": {
+		"en": "Water lifts the one who cut the current.",
+		"de": "Das Wasser hebt den, der den Strom abschaltet.",
+		"uk": "Вода піднімає того, хто вимкнув струм.",
+	},
+	"rz_cart": {
+		"en": "The cart makes two passes. Score 100: barrels pay 10, the small lamp pays 25.",
+		"de": "Der Wagen fährt zweimal. 100 Punkte: Fässer 10, die kleine Lampe 25.",
+		"uk": "Візок проїде двічі. Набери 100: бочка дає 10, маленька лампа 25.",
+	},
+	"rz_live": {
+		"en": "Who spins a rope where there is no ceiling? Lift the crate and look up.",
+		"de": "Wer spinnt ein Seil, wo keine Decke ist? Heb die Kiste und schau nach oben.",
+		"uk": "Хто плете мотузку там, де немає стелі? Підніми ящик і дивись угору.",
+	},
+	"rz_boss3": {
+		"en": "The armor is strongest where silence is least. Lure her into a drop, then shoot the egg sac.",
+		"de": "Der Panzer ist dort am stärksten, wo es am lautesten ist. Lock sie zum Sturz, dann schieß auf den Eiersack.",
+		"uk": "Найміцніша броня там, де найменше тиші. Змусь її впасти, тоді стріляй у яйцевий мішок.",
+	},
+	"lab_hint_suit": {
+		"en": "Hazmat suit on. The filter lasts 16 seconds in the gas.",
+		"de": "Schutzanzug an. Der Filter hält 16 Sekunden im Gas.",
+		"uk": "Захисний костюм на тобі. Фільтра вистачить на 16 секунд у газі.",
+	},
+	"lab_take_suit": {
+		"en": "[E] Put on the hazmat suit",
+		"de": "[E] Schutzanzug anziehen",
+		"uk": "[E] Одягнути захисний костюм",
+	},
+	"lab_no_suit": {
+		"en": "TOXIC GAS! NO SUIT",
+		"de": "GIFTGAS! KEIN ANZUG",
+		"uk": "ОТРУЙНИЙ ГАЗ! НЕМАЄ КОСТЮМА",
+	},
+	"lab_filter": {
+		"en": "Filter %d s",
+		"de": "Filter %d s",
+		"uk": "Фільтр %d с",
+	},
+	"lab_valve": {
+		"en": "[E] Open the vent valve",
+		"de": "[E] Lüftungsventil öffnen",
+		"uk": "[E] Відкрити вентиляцію",
+	},
+	"lab_start_cycle": {
+		"en": "[E] Start disinfection",
+		"de": "[E] Desinfektion starten",
+		"uk": "[E] Почати дезінфекцію",
+	},
+	"lab_read": {
+		"en": "[E] Read the log",
+		"de": "[E] Protokoll lesen",
+		"uk": "[E] Прочитати запис",
+	},
+	"lab_code_was": {
+		"en": "Staff on shift: %d",
+		"de": "Personal im Dienst: %d",
+		"uk": "Було на зміні: %d",
+	},
+	"lab_code_alive": {
+		"en": "Survived: %d",
+		"de": "Überlebt: %d",
+		"uk": "Вижило: %d",
+	},
+	"lab_died": {
+		"en": "The lab won this round. Back to the last door.",
+		"de": "Diese Runde ging an das Labor. Zurück zur letzten Tür.",
+		"uk": "Цього разу перемогла лабораторія. Назад до останніх дверей.",
+	},
+	"rz_lab_laser": {
+		"en": "The door is ajar, but the corridor remembers your steps. Cover the laser sensor with something heavy.",
+		"de": "Die Tür steht offen, doch der Gang merkt sich deine Schritte. Verdecke den Lasersensor.",
+		"uk": "Двері відчинені, але коридор пам'ятає твої кроки. Затули чимось лазерний датчик.",
+	},
+	"rz_lab_cryo": {
+		"en": "Cold sleeps lightly. Carry the container to the sensor and set it down standing still: a throw will shatter it.",
+		"de": "Kälte schläft leicht. Trag den Behälter zum Sensor und setz ihn im Stehen ab: Ein Wurf zerbricht ihn.",
+		"uk": "Холод спить чутко. Донеси контейнер до сенсора й постав його стоячи на місці: від кидка він лусне.",
+	},
+	"rz_lab_suit": {
+		"en": "Beyond this room the air kills. Dress before you go.",
+		"de": "Hinter diesem Raum tötet die Luft. Zieh dich vorher um.",
+		"uk": "За цією кімнатою вбиває саме повітря. Спершу одягнися.",
+	},
+	"rz_lab_gas": {
+		"en": "Two valves breathe for the corridor. Your filter breathes for 16 seconds.",
+		"de": "Zwei Ventile atmen für den Gang. Dein Filter atmet 16 Sekunden.",
+		"uk": "Два вентилі дихають за коридор. Твій фільтр дихає 16 секунд.",
+	},
+	"rz_lab_clean": {
+		"en": "Disinfection heals glass but kills haste. Wait in the niche, then run.",
+		"de": "Desinfektion heilt Glas, doch Eile tötet sie. Warte in der Nische, dann lauf.",
+		"uk": "Дезінфекція лікує скло, але вбиває поспіх. Перечекай у ніші, тоді біжи.",
+	},
+	"rz_lab_energy": {
+		"en": "Water is blue, rust is red. Read the formula and bring the right block before the clock runs out.",
+		"de": "Wasser ist blau, Rost ist rot. Lies die Formel und bring den richtigen Block rechtzeitig.",
+		"uk": "Вода синя, іржа червона. Прочитай формулу й принеси правильний блок, доки йде відлік.",
+	},
+	"rz_lab_pendulum": {
+		"en": "Holo pendulums: 125 points. Gold pays 25, the rim pays 10. The front disc hides the rear one.",
+		"de": "Holo-Pendel: 125 Punkte. Gold 25, Rand 10. Die vordere Scheibe verdeckt die hintere.",
+		"uk": "Голографічні маятники: 125 очок. Золото дає 25, край 10. Передній диск ховає задній.",
+	},
+	"rz_lab_code": {
+		"en": "The code is not a number on the wall but the difference between what was and what survived.",
+		"de": "Der Code ist keine Zahl an der Wand, sondern der Unterschied zwischen dem, was war, und dem, was überlebte.",
+		"uk": "Код не цифра на стіні, а різниця між тим, що було, і тим, що вижило.",
+	},
+	"credits_btn": {
+		"en": "Credits",
+		"de": "Credits",
+		"uk": "Автори",
+	},
+	"credits_role1": {
+		"en": "Game Designer, Gameplay Programmer, Sound Designer",
+		"de": "Game Designer, Gameplay Programmer, Sound Designer",
+		"uk": "Геймдизайн, програмування, звук",
+	},
+	"credits_name1": {
+		"en": "Sergii and Danylo Zhytnytskyi",
+		"de": "Sergii und Danylo Zhytnytskyi",
+		"uk": "Сергій та Данило Житницькі",
+	},
+	"credits_role2": {
+		"en": "Mentalist",
+		"de": "Mentalistin",
+		"uk": "Менталістка",
+	},
+	"credits_name2": {
+		"en": "Hanna Zhytnytska",
+		"de": "Hanna Zhytnytska",
+		"uk": "Ганна Житницька",
+	},
+	"credits_close": {
+		"en": "Back",
+		"de": "Zurück",
+		"uk": "Назад",
+	},
+	"labz_corridor": {
+		"en": "Abandoned corridor",
+		"de": "Verlassener Korridor",
+		"uk": "Закинутий коридор",
+	},
+	"labz_corridor_line": {
+		"en": "Nobody has walked here for years.",
+		"de": "Seit Jahren ging hier niemand.",
+		"uk": "Тут роками ніхто не ходив.",
+	},
+	"labz_wetlab": {
+		"en": "Old laboratory",
+		"de": "Altes Labor",
+		"uk": "Стара лабораторія",
+	},
+	"labz_wetlab_line": {
+		"en": "The flasks dried up. The capsules did not.",
+		"de": "Die Kolben sind trocken. Die Kapseln nicht.",
+		"uk": "Колби висохли. Капсули ні.",
+	},
+	"labz_tech": {
+		"en": "Boiler room",
+		"de": "Kesselraum",
+		"uk": "Котельня",
+	},
+	"labz_tech_line": {
+		"en": "The pressure is normal. Someone still checks it.",
+		"de": "Der Druck ist normal. Jemand prüft ihn noch.",
+		"uk": "Тиск у нормі. Його досі хтось перевіряє.",
+	},
+	"labz_greenhouse": {
+		"en": "Greenhouse No. 3",
+		"de": "Gewächshaus Nr. 3",
+		"uk": "Теплиця № 3",
+	},
+	"labz_greenhouse_line": {
+		"en": "The plants learned to breathe for themselves.",
+		"de": "Die Pflanzen lernten, für sich zu atmen.",
+		"uk": "Рослини навчилися дихати самі для себе.",
+	},
+	"labz_lock": {
+		"en": "Disinfection lock",
+		"de": "Desinfektionsschleuse",
+		"uk": "Дезінфекційний шлюз",
+	},
+	"labz_lock_line": {
+		"en": "Old tiles end here. So does the dust.",
+		"de": "Hier enden die alten Fliesen. Und der Staub.",
+		"uk": "Тут закінчується стара плитка. І пил теж.",
+	},
+	"labz_modern": {
+		"en": "Genetics laboratory",
+		"de": "Genetiklabor",
+		"uk": "Генетична лабораторія",
+	},
+	"labz_modern_line": {
+		"en": "Fresh gloves. A warm cup. Nobody in sight.",
+		"de": "Frische Handschuhe. Eine warme Tasse. Niemand da.",
+		"uk": "Свіжі рукавички. Тепла чашка. Нікого.",
+	},
+	"labz_atrium": {
+		"en": "Hologram atrium",
+		"de": "Holo-Atrium",
+		"uk": "Голографічний атріум",
+	},
+	"labz_atrium_line": {
+		"en": "The map of the infection is updated every night.",
+		"de": "Die Karte der Seuche wird jede Nacht erneuert.",
+		"uk": "Карту зараження оновлюють щоночі.",
+	},
+	"labz_library": {
+		"en": "Archive library",
+		"de": "Archivbibliothek",
+		"uk": "Бібліотека-архів",
+	},
+	"labz_library_line": {
+		"en": "Not a speck of dust on the names of the dead.",
+		"de": "Kein Staubkorn auf den Namen der Toten.",
+		"uk": "На іменах загиблих жодної порошинки.",
+	},
+	"labz_core": {
+		"en": "Sterile core",
+		"de": "Steriler Kern",
+		"uk": "Стерильне ядро",
+	},
+	"labz_core_line": {
+		"en": "It was expecting you. The floor is still wet.",
+		"de": "Man hat dich erwartet. Der Boden ist noch nass.",
+		"uk": "На тебе чекали. Підлога ще мокра.",
+	},
 	"cs27_title": {
 		"en": "SECTOR 27 — THE WEB TAKES YOU",
 		"de": "SEKTOR 27 — DAS NETZ NIMMT DICH",
 		"uk": "СЕКТОР 27 — ПАВУТИННЯ БЕРЕ ТЕБЕ",
 	},
 	"cs27_cocoon": {
-		"en": "Silk wraps the hero. There is no way out.",
-		"de": "Seide umhüllt den Helden. Es gibt keinen Ausweg.",
-		"uk": "Шовк обгортає героя. Виходу немає.",
+		"en": "Something was waiting for him in front of the beacon.",
+		"de": "Etwas hat vor dem Leuchtfeuer auf ihn gewartet.",
+		"uk": "Щось чекало на нього перед самим маяком.",
 	},
 	"cs27_approach": {
-		"en": "A spider crawls closer to feed.",
-		"de": "Eine Spinne kriecht näher, um zu fressen.",
-		"uk": "Павук повзе ближче, щоб з'їсти.",
+		"en": "Layer by layer, the silk takes away his arms, his voice, the light.",
+		"de": "Schicht um Schicht nimmt ihm die Seide die Arme, die Stimme, das Licht.",
+		"uk": "Шар за шаром шовк забирає руки, голос, світло.",
 	},
 	"cs27_sting": {
-		"en": "The fangs strike. The tunnel goes dark.",
-		"de": "Die Fangzähne treffen. Der Tunnel wird dunkel.",
-		"uk": "Ікла б'ють. Тунель темніє.",
+		"en": "The visor cracks. The venom is cold.",
+		"de": "Das Visier splittert. Das Gift ist kalt.",
+		"uk": "Візор тріскає. Отрута холодна.",
 	},
 	"cs27_blackout": {
-		"en": "The hero loses consciousness.",
-		"de": "Der Held verliert das Bewusstsein.",
-		"uk": "Герой втрачає свідомість.",
+		"en": "Do not sleep... do not...",
+		"de": "Nicht einschlafen... nicht...",
+		"uk": "Не спати... тільки не...",
 	},
 	"settle_title": {
-		"en": "METRO SETTLEMENT — SURVIVORS",
-		"de": "METRO-SIEDLUNG — ÜBERLEBENDE",
-		"uk": "ПОСЕЛЕННЯ МЕТРО — ВЦІЛІЛІ",
+		"en": "SECTOR 27 — FOUR LEVELS SETTLEMENT",
+		"de": "SEKTOR 27 — SIEDLUNG VIER EBENEN",
+		"uk": "СЕКТОР 27 — ПОСЕЛЕННЯ «ЧОТИРИ ЯРУСИ»",
 	},
 	"settle_speech": {
 		"en": "\"We cut you free. Rest. The tunnels still need you.\"",
@@ -1130,9 +1865,9 @@ const STRINGS: Dictionary = {
 
 	# --- Lab prototype prompts and ending ---
 	"lab_hint": {
-		"en": "Lab maze. Push the moved cabinet with [E].",
-		"de": "Laborlabyrinth. Schrank mit [E] schieben.",
-		"uk": "Лабіринт. Посунь шафу клавішею [E].",
+		"en": "Ground Zero lab. Read the boards, [E] uses things.",
+		"de": "Labor Null. Lies die Tafeln, [E] benutzt Dinge.",
+		"uk": "Лабораторія «Нуль». Читай таблички, [E] взаємодія.",
 	},
 	"lab_hint_tunnel": {
 		"en": "A disinfection tunnel is open. Walk in.",
@@ -1188,7 +1923,7 @@ const SECTOR_SHORT_NAMES: Dictionary = {
 		"6: Cure II", "7: Rat II", "8: Wolf II", "9: Both", "10: BOSS",
 		"11: Ave", "12: Bat", "13: Cure III", "14: Guns", "15: Clear",
 		"16: House", "17: SBU", "18: Cure IV", "19: Cordon", "20: BOSS 2",
-		"21: Mouth", "22: Holes", "23: Dark", "24: Flood", "25: Swarm",
+		"21: Mouth", "22: Holes", "23: Train", "24: Flood", "25: Pumps",
 		"26: Web Gate", "27: Cocoon", "28: Convoy", "29: Last", "30: BOSS 3",
 	],
 	"de": [
@@ -1196,7 +1931,7 @@ const SECTOR_SHORT_NAMES: Dictionary = {
 		"6: Heil. II", "7: Ratte II", "8: Wolf II", "9: Beide", "10: BOSS",
 		"11: Straße", "12: Schläger", "13: Heil. III", "14: Schützen", "15: Kreuzung",
 		"16: Haus", "17: SBU", "18: Heil. IV", "19: Grenze", "20: BOSS 2",
-		"21: Mund", "22: Löcher", "23: Dunkel", "24: Flut", "25: Schwarm",
+		"21: Mund", "22: Löcher", "23: Zug", "24: Flut", "25: Pumpen",
 		"26: Netztor", "27: Kokon", "28: Konvoi", "29: Letzte", "30: BOSS 3",
 	],
 	"uk": [
@@ -1204,7 +1939,7 @@ const SECTOR_SHORT_NAMES: Dictionary = {
 		"6: Ліки II", "7: Щур II", "8: Вовк II", "9: Обидва", "10: БОС",
 		"11: Проспект", "12: Бита", "13: Ліки III", "14: Стрільці", "15: Зачистка",
 		"16: Будинок", "17: СБУ", "18: Ліки IV", "19: Кордон", "20: БОС 2",
-		"21: Вхід", "22: Нори", "23: Темрява", "24: Повінь", "25: Рій",
+		"21: Вхід", "22: Нори", "23: Потяг", "24: Повінь", "25: Насосна",
 		"26: Брама", "27: Кокон", "28: Конвой", "29: Остання", "30: БОС 3",
 	],
 }
@@ -1220,8 +1955,8 @@ const SECTOR_TITLES: Dictionary = {
 		"Sector 14 — Firing Positions", "Sector 15 — Infected Crossroads", "Sector 16 — Residential Block",
 		"Sector 17 — Military Avenue (SBU)", "Sector 18 — Besieged Bridge", "Sector 19 — Last Cordon",
 		"Sector 20 — BOSS 2: Armored APC",
-		"Sector 21 — Metro: Tunnel Mouth", "Sector 22 — Ambush Holes", "Sector 23 — Dark Generator",
-		"Sector 24 — Flooded Stretch", "Sector 25 — Fly Swarm", "Sector 26 — Web Gate",
+		"Sector 21 — Metro: Tunnel Mouth", "Sector 22 — Ambush Holes", "Sector 23 — Stuck Train",
+		"Sector 24 — Flooded Stretch", "Sector 25 — Flooded Pump Station", "Sector 26 — Web Gate",
 		"Sector 27 — Wolf Rails", "Sector 28 — Dump Convoy", "Sector 29 — Last Platform",
 		"Sector 30 — BOSS 3: Broodmother",
 	],
@@ -1234,8 +1969,8 @@ const SECTOR_TITLES: Dictionary = {
 		"Sektor 14 — Feuerstellungen", "Sektor 15 — Infizierte Kreuzung", "Sektor 16 — Wohnviertel",
 		"Sektor 17 — Militärallee (SBU)", "Sektor 18 — Belagerte Brücke", "Sektor 19 — Letzte Sperre",
 		"Sektor 20 — BOSS 2: Panzerwagen",
-		"Sektor 21 — Metro: Tunneleingang", "Sektor 22 — Hinterhalt-Löcher", "Sektor 23 — Dunkler Generator",
-		"Sektor 24 — Überflutete Strecke", "Sektor 25 — Fliegenschwarm", "Sektor 26 — Netztor",
+		"Sektor 21 — Metro: Tunneleingang", "Sektor 22 — Hinterhalt-Löcher", "Sektor 23 — Festgefahrener Zug",
+		"Sektor 24 — Überflutete Strecke", "Sektor 25 — Geflutetes Pumpwerk", "Sektor 26 — Netztor",
 		"Sektor 27 — Wolfsschienen", "Sektor 28 — Müllkonvoi", "Sektor 29 — Letzter Bahnsteig",
 		"Sektor 30 — BOSS 3: Brutmutter",
 	],
@@ -1248,8 +1983,8 @@ const SECTOR_TITLES: Dictionary = {
 		"Сектор 14 — Вогневі позиції", "Сектор 15 — Перехрестя заражених", "Сектор 16 — Житловий квартал",
 		"Сектор 17 — Військовий проспект (СБУ)", "Сектор 18 — Обложений міст", "Сектор 19 — Останній кордон",
 		"Сектор 20 — БОС 2: Військова бронемашина",
-		"Сектор 21 — Метро: Вхід у тунель", "Сектор 22 — Нори засідки", "Сектор 23 — Темний генератор",
-		"Сектор 24 — Затоплена ділянка", "Сектор 25 — Рій мух", "Сектор 26 — Павутинна брама",
+		"Сектор 21 — Метро: Вхід у тунель", "Сектор 22 — Нори засідки", "Сектор 23 — Застряглий потяг",
+		"Сектор 24 — Затоплена ділянка", "Сектор 25 — Затоплена насосна", "Сектор 26 — Павутинна брама",
 		"Сектор 27 — Вовчі рейки", "Сектор 28 — Конвой звалища", "Сектор 29 — Остання платформа",
 		"Сектор 30 — БОС 3: Матка",
 	],
@@ -1278,9 +2013,9 @@ const HINTS: Dictionary = {
 		"uk": "МЕТА: ПРОРВАТИСЬ ДО БУДИНКУ ЗІ СВІТЛОМ! Увага: заражені військові з АК-47!",
 	},
 	"s17": {
-		"en": "TIP: Infected SBU has a front ballistic shield (0.35x) — flank with [C] Dash or shoot from above!",
-		"de": "TIPP: Infizierte SBU haben Frontschild (0.35x) — mit [C] Dash flankieren oder von oben schießen!",
-		"uk": "ПОРАДА: У СБУ спереду щит (0.35×) — обходь Ривком [C] або стріляй згори!",
+		"en": "TIP: Infected SBU has a front ballistic shield (0.5x) — flank with [C] Dash or shoot from above!",
+		"de": "TIPP: Infizierte SBU haben Frontschild (0.5x) — mit [C] Dash flankieren oder von oben schießen!",
+		"uk": "ПОРАДА: У СБУ спереду щит (0.5×) — обходь Ривком [C] або стріляй згори!",
 	},
 	"boss1": {
 		"en": "BOSS 1: Aim at the 2 pink cores inside the maw (100% dmg) — avoid armored back (35%)!",
@@ -1303,9 +2038,14 @@ const HINTS: Dictionary = {
 		"uk": "Дивись на нори в підлозі — звалищна живність вискакує, щойно наступиш!",
 	},
 	"s23": {
-		"en": "Dark room: find the generator, press [E], then pass the unlocked gate!",
-		"de": "Dunkler Raum: Generator finden, [E] drücken, dann durchs offene Tor!",
-		"uk": "Темна кімната: знайди генератор, натисни [E], тоді пройди відкриту браму!",
+		"en": "Trains block the tunnel: find a fuse, power the winch, read the breaker diagram!",
+		"de": "Züge blockieren den Tunnel: Sicherung finden, Winde speisen, Schaltplan lesen!",
+		"uk": "Потяги заклинили тунель: знайди запобіжник, запусти лебідку, читай схему автоматів!",
+	},
+	"s25": {
+		"en": "Ride the water up, cut the live cable by the diagram, then drain the lock!",
+		"de": "Fahr mit dem Wasser hoch, schalte das Kabel nach Plan ab, leere die Schleuse!",
+		"uk": "Піднімись на воді, знеструм кабель за схемою, тоді осуши шлюз!",
 	},
 	"s24": {
 		"en": "DELIVER THE CURE! Flood slows you | Wall spitters shoot from the masonry!",
@@ -1402,6 +2142,8 @@ func get_level_hint(level_idx: int, objective_type: int) -> String:
 		key = "s23"
 	elif level_idx == 24:
 		key = "s24"
+	elif level_idx == 25:
+		key = "s25"
 	elif level_idx == 26:
 		key = "s26"
 	elif level_idx == 29:

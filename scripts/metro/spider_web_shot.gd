@@ -77,8 +77,9 @@ func _stick_and_free() -> void:
 	var parent_node := get_parent()
 	if parent_node != null:
 		var sheet := WEB_SHEET_SCENE.instantiate()
-		sheet.global_position = global_position
+		sheet.position = (parent_node as Node2D).to_local(global_position) if parent_node is Node2D else global_position
 		if "lifetime_sec" in sheet:
 			sheet.lifetime_sec = 4.5
-		parent_node.add_child(sheet)
+		# Impacts arrive inside a physics callback, so the new Area2D must join later.
+		parent_node.call_deferred("add_child", sheet)
 	queue_free()

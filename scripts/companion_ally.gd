@@ -2,16 +2,15 @@ extends Node2D
 
 ## Story Ally Companion (recruited in the Sector 16 Safehouse cutscene via [E]).
 ## Immortal survivor ally who smoothly follows the player, avoids overlapping Mama (mamamimi),
-## and fires aimed handgun support shots (2 dmg every 1.5s, respects walls & boss armor).
+## and fights with the same weapon the hero holds, at exactly half of its damage output.
 signal shot_fired(projectile: Node2D)
 
-@export var fire_cooldown: float = 1.5
-@export var shot_damage: int = 2
-@export var shot_speed: float = 310.0
+## Share of the hero weapon damage per second.
+@export var power_share: float = 0.5
 @export var detect_radius: float = 230.0
 @export var follow_offset_x: float = 24.0
 
-const ALLY_BULLET_SCENE: PackedScene = preload("res://scenes/ally_bullet.tscn")
+const BULLET_SCENE: PackedScene = preload("res://scenes/bullet.tscn")
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var sight_ray: RayCast2D = $SightRay
@@ -22,6 +21,8 @@ var cooldown_timer: float = 0.65
 var shoot_anim_timer: float = 0.0
 var anim_timer: float = 0.0
 var facing: float = 1.0
+var mag_left: int = -1
+var _mag_weapon_id: String = ""
 
 
 func setup(p_player: Node2D, p_enemies: Node2D, p_offset_x: float = 24.0) -> void:
@@ -64,8 +65,7 @@ func _physics_process(delta: float) -> void:
 	if cooldown_timer <= 0.0 and not player.get("is_dead"):
 		var target_enemy: Node2D = _find_visible_enemy()
 		if target_enemy != null:
-			_fire_pistol(target_enemy)
-			cooldown_timer = fire_cooldown
+			_fire_hero_weapon(target_enemy)
 
 	sprite.flip_h = facing < 0.0
 	_update_anim(delta, dist)
@@ -89,7 +89,15 @@ func _find_visible_enemy() -> Node2D:
 	return best
 
 
-func _fire_pistol(target: Node2D) -> void:
+func _hero_weapon() -> WeaponData:
+	return player.get("weapon") as WeaponData if player != null and "weapon" in player else null
+
+
+func _fire_hero_weapon(target: Node2D) -> void:
+	var weapon: WeaponData = _hero_weapon()
+	if weapon == null:
+		cooldown_timer = 0.5
+		return
 	var origin: Vector2 = global_position + Vector2(8.0 * facing, -11.0)
 	var target_pt: Vector2 = target.global_position + Vector2(0.0, -12.0)
 	var dir: Vector2 = (target_pt - origin).normalized()
@@ -98,14 +106,46 @@ func _fire_pistol(target: Node2D) -> void:
 		origin = global_position + Vector2(8.0 * facing, -11.0)
 		dir = (target_pt - origin).normalized()
 
-	var bullet := ALLY_BULLET_SCENE.instantiate()
-	bullet.global_position = origin
-	bullet.direction = dir
-	bullet.speed = shot_speed
-	bullet.damage = shot_damage
-	shot_fired.emit(bullet)
-	AudioManager.play_sfx("ally_pistol", -5.5, 0.08)
+	# Damage is whole numbers, so round it and stretch the cooldown to keep the exact power share.
+	var shot_damage: int = max(1, int(floor(float(weapon.damage) * power_share)))
+	var stretch: float = float(shot_damage) / maxf(0.01, float(weapon.damage) * power_share)
+	var count: int = max(1, weapon.pellets)
+	var spread_rad: float = deg_to_rad(weapon.spread_deg)
+	for i in range(count):
+		var t: float = 0.0 if count == 1 else float(i) / float(count - 1) - 0.5
+		var offset: float = randf_range(-0.5, 0.5) * spread_rad if count == 1 else t * spread_rad
+		var scene: PackedScene = weapon.bullet_scene if weapon.bullet_scene != null else BULLET_SCENE
+		var bullet := scene.instantiate()
+		bullet.global_position = origin
+		bullet.setup(dir.rotated(offset), weapon)
+		bullet.damage = shot_damage
+		bullet.explosion_damage = int(ceil(float(weapon.explosion_damage) * power_share))
+		shot_fired.emit(bullet)
+	cooldown_timer = maxf(0.05, weapon.fire_cooldown * stretch)
+
+	# Magazine weapons reload like the hero's, so the half-power share holds over time.
+	if weapon.mag_size > 0:
+		if _mag_weapon_id != weapon.weapon_id or mag_left <= 0:
+			_mag_weapon_id = weapon.weapon_id
+			mag_left = weapon.mag_size
+		mag_left -= 1
+		if mag_left <= 0:
+			cooldown_timer = maxf(cooldown_timer, weapon.reload_duration)
+	_play_shot_sfx(weapon.weapon_id)
 	shoot_anim_timer = 0.24
+
+
+func _play_shot_sfx(wid: String) -> void:
+	if wid.begins_with("bio_shotgun"):
+		AudioManager.play_sfx("bio_shotgun", -9.0, 0.10, 60)
+	elif wid.begins_with("rail_rifle"):
+		AudioManager.play_sfx("rail_pulse_fire", -9.0, 0.10, 60)
+	elif wid.begins_with("festive_rpg"):
+		AudioManager.play_sfx("xmas_rpg_fire", -8.0, 0.10, 60)
+	elif wid == "minigun":
+		AudioManager.play_sfx("minigun_player_shot", -10.0, 0.12, 60)
+	else:
+		AudioManager.play_sfx("ally_pistol", -8.0, 0.10, 60)
 
 
 func _update_anim(delta: float, move_dist: float) -> void:

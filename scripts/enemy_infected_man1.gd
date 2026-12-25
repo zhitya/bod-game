@@ -1,6 +1,7 @@
 extends CharacterBody2D
 
 ## Infected Man 1 — Bare-hands melee city brawler (9 HP, 1 dmg, 15 coins).
+## Rakes with a mutated arm up close and pounces in an arc from mid range.
 signal died(enemy: Node2D)
 
 enum State { PATROL, CHASE, WINDUP, LUNGE, RECOVER, DEAD }
@@ -34,16 +35,19 @@ var state: State = State.PATROL
 var facing: float = -1.0
 var state_timer: float = 0.0
 var lunge_cd_timer: float = 0.3
+var pounce_cd_timer: float = 1.0
 var anim_timer: float = 0.0
 var hit_flash_timer: float = 0.0
 var hurt_frame_timer: float = 0.0
 var knockback_x: float = 0.0
 var _player: Node2D = null
+var brain: FoeBrain = null
 
 
 func _ready() -> void:
 	hp = float(max_hp) * GameState.get_enemy_hp_mult()
 	contact_hitbox.set_meta("contact_damage", contact_damage)
+	brain = FoeBrain.new(self, sprite, "infected_man1")
 	GameState.apply_sguvno_if_active(sprite, Vector2(0.85, 0.85))
 
 
@@ -52,6 +56,7 @@ func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> void:
 		return
 	var eff: float = float(amount) if amount >= 999 else float(amount) * GameState.get_player_shot_damage_mult()
 	hp -= eff
+	brain.on_hit()
 	hit_flash_timer = 0.08
 	hurt_frame_timer = 0.11
 	sprite.modulate = Color(2.2, 2.2, 2.2, 1.0)
@@ -86,6 +91,7 @@ func _physics_process(delta: float) -> void:
 	if hurt_frame_timer > 0.0:
 		hurt_frame_timer -= dt
 	lunge_cd_timer = max(0.0, lunge_cd_timer - dt)
+	pounce_cd_timer = max(0.0, pounce_cd_timer - dt)
 
 	if not is_on_floor():
 		velocity.y += gravity * dt
@@ -97,9 +103,13 @@ func _physics_process(delta: float) -> void:
 	var to_player: Vector2 = (_player.global_position - global_position) if player_alive else Vector2(INF, INF)
 	var dist: float = to_player.length() if player_alive else INF
 
+	if brain.drive(dt, _player if player_alive else null, state == State.CHASE, chase_speed):
+		facing = brain.facing
+		return
+
 	match state:
 		State.PATROL:
-			if player_alive and dist <= detect_radius and abs(to_player.y) < 72.0:
+			if player_alive and dist <= detect_radius * brain.sight() and (abs(to_player.y) < 72.0 or brain.alerted()):
 				state = State.CHASE
 			else:
 				if is_on_floor() and (not _has_floor_ahead(facing) or _has_wall_ahead(facing, 10.0)):
@@ -107,7 +117,7 @@ func _physics_process(delta: float) -> void:
 				var move_x: float = 0.0 if _has_wall_ahead(facing, 10.0) else facing * patrol_speed
 				velocity.x = (move_x + knockback_x) * GameState.enemy_time_scale
 		State.CHASE:
-			if not player_alive or dist > detect_radius * 1.45:
+			if not player_alive or dist > detect_radius * 1.45 * brain.sight():
 				state = State.PATROL
 			else:
 				if abs(to_player.x) > 4.0:
@@ -116,6 +126,12 @@ func _physics_process(delta: float) -> void:
 					state = State.WINDUP
 					state_timer = windup_duration
 					velocity.x = 0.0
+					brain.tell()
+				elif pounce_cd_timer <= 0.0 and is_on_floor() and abs(to_player.x) > 58.0 and abs(to_player.x) < 118.0 and abs(to_player.y) < 30.0:
+					# The pounce aims at where the hero stands now, so a dash or a short stop beats it.
+					pounce_cd_timer = randf_range(2.6, 4.2)
+					brain.tell()
+					brain.leap_at(_player.global_position, 0.34, 215.0)
 				elif (is_on_floor() and not _has_floor_ahead(facing)) or _has_wall_ahead(facing, 10.0):
 					velocity.x = knockback_x * GameState.enemy_time_scale
 				else:
@@ -127,6 +143,7 @@ func _physics_process(delta: float) -> void:
 				state = State.LUNGE
 				state_timer = lunge_duration
 				lunge_cd_timer = lunge_cooldown
+				brain.fx("claw", global_position + Vector2(13.0 * facing, -13.0), facing)
 				AudioManager.play_sfx("man1_lunge", -4.5, 0.10, 100, true)
 		State.LUNGE:
 			if (is_on_floor() and not _has_floor_ahead(facing)) or _has_wall_ahead(facing, 10.0):
@@ -156,7 +173,7 @@ func _physics_process(delta: float) -> void:
 	if is_on_wall() and state == State.PATROL:
 		facing = -facing
 
-	sprite.flip_h = facing < 0.0
+	brain.face(facing)
 	_update_anim(dt)
 
 
@@ -168,21 +185,18 @@ func _update_anim(dt: float) -> void:
 			sprite.frame = 1 if sprite.frame == 0 else 0
 		return
 	if hurt_frame_timer > 0.0:
-		sprite.frame = 4
+		brain.pose_hurt()
 		return
 	match state:
 		State.WINDUP:
-			sprite.frame = 2
+			brain.pose_windup(1.0 - state_timer / windup_duration)
 		State.LUNGE:
-			sprite.frame = 3
+			brain.pose_attack(1.0 - state_timer / lunge_duration)
 		State.RECOVER:
-			sprite.frame = 0
+			brain.pose_recover()
 		State.PATROL, State.CHASE:
-			var step_time: float = 0.11 if state == State.CHASE else 0.18
-			anim_timer += dt
-			if anim_timer >= step_time:
-				anim_timer = 0.0
-				sprite.frame = 1 if sprite.frame == 0 else 0
+			if abs(velocity.x) > 4.0:
+				brain.pose_move(dt, 0.075 if state == State.CHASE else 0.12)
 
 
 func _die() -> void:
@@ -198,8 +212,7 @@ func _die() -> void:
 	AudioManager.play_sfx("sguvno_splat" if GameState.sguvno_mode else "man1_die", -4.5, 0.10, 50, true)
 
 	_spawn_death_particles()
-	if not GameState.sguvno_mode:
-		sprite.frame = 5
+	brain.play_death(0.32)
 	await get_tree().create_timer(0.32).timeout
 	if is_instance_valid(self):
 		queue_free()

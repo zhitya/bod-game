@@ -52,11 +52,13 @@ var hurt_frame_timer: float = 0.0
 var knockback_x: float = 0.0
 var _aim_dir: Vector2 = Vector2.LEFT
 var _player: Node2D = null
+var brain: FoeBrain = null
 
 
 func _ready() -> void:
 	hp = float(max_hp) * GameState.get_enemy_hp_mult()
 	contact_hitbox.set_meta("contact_damage", contact_damage)
+	brain = FoeBrain.new(self, sprite, "infected_man3")
 	GameState.apply_sguvno_if_active(sprite, Vector2(0.95, 0.95))
 
 
@@ -69,6 +71,7 @@ func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> void:
 		return
 	var eff: float = float(amount) if amount >= 999 else float(amount) * GameState.get_player_shot_damage_mult()
 	hp -= eff
+	brain.on_hit()
 	hit_flash_timer = 0.08
 	hurt_frame_timer = 0.11
 	sprite.modulate = Color(2.2, 2.2, 2.2, 1.0)
@@ -123,9 +126,14 @@ func _physics_process(delta: float) -> void:
 	var to_player: Vector2 = (target_pos - muzzle.global_position) if player_alive else Vector2(INF, INF)
 	var dist: float = to_player.length() if player_alive else INF
 
+	var blocked: bool = player_alive and (dist > shoot_range - 26.0 or not _has_line_of_sight(target_pos))
+	if brain.drive(dt, _player if player_alive else null, state == State.POSITION and (blocked or shoot_cd_timer > 0.3), position_speed):
+		facing = brain.facing
+		return
+
 	match state:
 		State.PATROL:
-			if player_alive and dist <= detect_radius:
+			if player_alive and dist <= detect_radius * brain.sight():
 				state = State.POSITION
 			else:
 				if is_on_floor() and (not _has_floor_ahead(facing) or _has_wall_ahead(facing, 10.0)):
@@ -133,7 +141,7 @@ func _physics_process(delta: float) -> void:
 				var move_x: float = 0.0 if _has_wall_ahead(facing, 10.0) else facing * patrol_speed
 				velocity.x = (move_x + knockback_x) * GameState.enemy_time_scale
 		State.POSITION:
-			if not player_alive or dist > detect_radius * 1.45:
+			if not player_alive or dist > detect_radius * 1.45 * brain.sight():
 				state = State.PATROL
 			else:
 				if abs(to_player.x) > 4.0:
@@ -144,12 +152,13 @@ func _physics_process(delta: float) -> void:
 					velocity.x = 0.0
 					knockback_x = 0.0
 					_aim_dir = to_player.normalized()
+					brain.tell()
 					state = State.AIM_STAND
 					state_timer = aim_duration
 				else:
 					# Walk slowly into firing distance (never off ledges or into walls)
 					var move_dir: float = 0.0
-					if dist > shoot_range - 20.0:
+					if dist > shoot_range - 20.0 or not clear_los:
 						move_dir = sign(to_player.x)
 					elif dist < min_stand_dist and abs(to_player.y) < 42.0:
 						move_dir = -sign(to_player.x)
@@ -164,7 +173,7 @@ func _physics_process(delta: float) -> void:
 			if player_alive:
 				if abs(to_player.x) > 4.0:
 					facing = sign(to_player.x)
-				_aim_dir = (target_pos - muzzle.global_position).normalized()
+				_aim_dir = brain.lead(muzzle.global_position, target_pos, _player, projectile_speed)
 			state_timer -= dt
 			if state_timer <= 0.0:
 				state = State.FIRE_BURST
@@ -179,7 +188,7 @@ func _physics_process(delta: float) -> void:
 				if player_alive:
 					if abs(to_player.x) > 4.0:
 						facing = sign(to_player.x)
-					_aim_dir = (target_pos - muzzle.global_position).normalized()
+					_aim_dir = brain.lead(muzzle.global_position, target_pos, _player, projectile_speed)
 				_fire_pistol_shot()
 				flash_frame_timer = 0.11
 				shots_left_in_burst -= 1
@@ -208,7 +217,7 @@ func _physics_process(delta: float) -> void:
 	if is_on_wall() and state == State.PATROL:
 		facing = -facing
 
-	sprite.flip_h = facing < 0.0
+	brain.face(facing)
 	muzzle.position.x = 12.0 * facing
 	_update_anim(dt)
 
@@ -229,21 +238,20 @@ func _update_anim(dt: float) -> void:
 			sprite.frame = 1 if sprite.frame == 0 else 0
 		return
 	if hurt_frame_timer > 0.0 and not is_shooting_stance():
-		sprite.frame = 4
+		brain.pose_hurt()
 		return
 	match state:
-		State.AIM_STAND, State.RECOVER:
-			sprite.frame = 2
+		State.AIM_STAND:
+			brain.pose_windup(1.0 - state_timer / aim_duration)
 		State.FIRE_BURST:
-			sprite.frame = 3 if flash_frame_timer > 0.0 else 2
+			brain.pose_attack(0.0 if flash_frame_timer > 0.05 else (0.4 if flash_frame_timer > 0.0 else 0.8))
+		State.RECOVER:
+			brain.pose_recover()
 		State.PATROL, State.POSITION:
 			if abs(velocity.x) > 4.0:
-				anim_timer += dt
-				if anim_timer >= 0.14:
-					anim_timer = 0.0
-					sprite.frame = 1 if sprite.frame == 0 else 0
+				brain.pose_move(dt, 0.105)
 			else:
-				sprite.frame = 2
+				brain.pose_windup(0.0)
 
 
 func _die() -> void:
@@ -259,8 +267,7 @@ func _die() -> void:
 	AudioManager.play_sfx("sguvno_splat" if GameState.sguvno_mode else "man1_die", -4.0, 0.09, 50, true)
 
 	_spawn_death_particles()
-	if not GameState.sguvno_mode:
-		sprite.frame = 5
+	brain.play_death(0.35)
 	await get_tree().create_timer(0.35).timeout
 	if is_instance_valid(self):
 		queue_free()

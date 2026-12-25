@@ -35,11 +35,13 @@ var hit_flash_timer: float = 0.0
 var hurt_frame_timer: float = 0.0
 var knockback_x: float = 0.0
 var _player: Node2D = null
+var brain: FoeBrain = null
 
 
 func _ready() -> void:
 	hp = float(max_hp) * GameState.get_enemy_hp_mult()
 	contact_hitbox.set_meta("contact_damage", contact_damage)
+	brain = FoeBrain.new(self, sprite, "proto_rat")
 	GameState.apply_sguvno_if_active(sprite, Vector2(1.05, 1.05))
 
 
@@ -48,6 +50,7 @@ func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> void:
 		return
 	var eff: float = float(amount) if amount >= 999 else float(amount) * GameState.get_player_shot_damage_mult()
 	hp -= eff
+	brain.on_hit()
 	hit_flash_timer = 0.08
 	hurt_frame_timer = 0.10
 	sprite.modulate = Color(2.2, 2.2, 2.2, 1.0)
@@ -87,6 +90,10 @@ func _physics_process(delta: float) -> void:
 
 	var desired_vx: float = 0.0
 
+	if brain.drive(dt, _player if player_alive else null, false, charge_speed):
+		facing = brain.facing
+		return
+
 	match state:
 		State.PATROL:
 			contact_hitbox.set_meta("contact_damage", contact_damage)
@@ -94,8 +101,9 @@ func _physics_process(delta: float) -> void:
 				if (facing < 0.0 and not floor_left.is_colliding()) or (facing > 0.0 and not floor_right.is_colliding()) or _has_wall_ahead(facing, 10.0):
 					facing = -facing
 			desired_vx = 0.0 if _has_wall_ahead(facing, 10.0) else facing * patrol_speed
-			if player_alive and abs(to_player.x) <= detect_radius and abs(to_player.y) <= 44.0:
+			if player_alive and abs(to_player.x) <= detect_radius * brain.sight() and abs(to_player.y) <= 44.0:
 				facing = sign(to_player.x) if abs(to_player.x) > 1.0 else facing
+				brain.tell()
 				state = State.TELEGRAPH
 				state_timer = telegraph_duration
 		State.TELEGRAPH:
@@ -111,7 +119,14 @@ func _physics_process(delta: float) -> void:
 			state_timer -= dt
 			var ledge_ahead: bool = is_on_floor() and ((facing < 0.0 and not floor_left.is_colliding()) or (facing > 0.0 and not floor_right.is_colliding()))
 			var wall_ahead: bool = _has_wall_ahead(facing, 10.0)
-			if state_timer <= 0.0 or is_on_wall() or ledge_ahead or wall_ahead:
+			# Finishes the run with a jump at the hero, and jumps pits it can clear.
+			if player_alive and is_on_floor() and abs(to_player.x) < 62.0 and abs(to_player.x) > 26.0 and sign(to_player.x) == facing and abs(to_player.y) < 40.0:
+				brain.leap_at(_player.global_position, 0.10, 170.0)
+				state = State.RECOVER
+				state_timer = recover_duration
+			elif (ledge_ahead or wall_ahead) and brain.try_hop(facing):
+				state_timer = max(state_timer, 0.4)
+			elif state_timer <= 0.0 or is_on_wall() or ledge_ahead or wall_ahead:
 				if ledge_ahead or wall_ahead:
 					desired_vx = 0.0
 					velocity.x = 0.0
@@ -136,7 +151,7 @@ func _physics_process(delta: float) -> void:
 	if is_on_wall() and state == State.PATROL:
 		facing = -facing
 
-	sprite.flip_h = facing < 0.0
+	brain.face(facing)
 	_update_anim(dt)
 
 
@@ -148,20 +163,17 @@ func _update_anim(dt: float) -> void:
 			sprite.frame = 1 if sprite.frame == 0 else 0
 		return
 	if hurt_frame_timer > 0.0:
-		sprite.frame = 4
+		brain.pose_hurt()
 		return
 	match state:
 		State.TELEGRAPH:
-			sprite.frame = 2
+			brain.pose_windup(1.0 - state_timer / telegraph_duration)
 		State.CHARGE:
-			sprite.frame = 3
+			brain.pose_move(dt, 0.045)
 		State.RECOVER:
-			sprite.frame = 0
+			brain.pose_recover()
 		State.PATROL:
-			anim_timer += dt
-			if anim_timer >= 0.18:
-				anim_timer = 0.0
-				sprite.frame = 1 if sprite.frame == 0 else 0
+			brain.pose_move(dt, 0.11)
 
 
 func _die() -> void:
@@ -177,8 +189,7 @@ func _die() -> void:
 	AudioManager.play_sfx("sguvno_splat" if GameState.sguvno_mode else "rat_die", -4.0, 0.08, 60, true)
 
 	_spawn_death_particles()
-	if not GameState.sguvno_mode:
-		sprite.frame = 5
+	brain.play_death(0.35)
 	await get_tree().create_timer(0.35).timeout
 	if is_instance_valid(self):
 		queue_free()

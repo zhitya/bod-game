@@ -1,10 +1,11 @@
 extends CharacterBody2D
 
 ## Fast infected predator (Wulf Infected, Biomes 1 & 2): patrols ledges, chases, crouches, and leaps toward the player.
+## Howls once on contact to wake the pack, jumps a whole storey and hops back when the hero stands too close.
 ## Respects GameState.enemy_time_scale and difficulty HP/damage multipliers.
 signal died(enemy: Node2D)
 
-enum State { PATROL, CHASE, CROUCH, LEAP, DEAD }
+enum State { PATROL, HOWL, CHASE, CROUCH, LEAP, DEAD }
 
 @export var max_hp: int = 12
 @export var contact_damage: int = 1
@@ -30,17 +31,20 @@ var hp: float = 12.0
 var state: State = State.PATROL
 var facing: float = -1.0
 var crouch_timer: float = 0.0
+var _howled: bool = false
 var leap_cd_timer: float = 0.4
 var anim_timer: float = 0.0
 var hit_flash_timer: float = 0.0
 var hurt_frame_timer: float = 0.0
 var knockback_x: float = 0.0
 var _player: Node2D = null
+var brain: FoeBrain = null
 
 
 func _ready() -> void:
 	hp = float(max_hp) * GameState.get_enemy_hp_mult()
 	contact_hitbox.set_meta("contact_damage", contact_damage)
+	brain = FoeBrain.new(self, sprite, "wulf_infected")
 	GameState.apply_sguvno_if_active(sprite, Vector2(1.15, 1.15))
 
 
@@ -49,6 +53,7 @@ func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> void:
 		return
 	var eff: float = float(amount) if amount >= 999 else float(amount) * GameState.get_player_shot_damage_mult()
 	hp -= eff
+	brain.on_hit()
 	hit_flash_timer = 0.08
 	hurt_frame_timer = 0.10
 	sprite.modulate = Color(2.2, 2.2, 2.2, 1.0)
@@ -88,18 +93,35 @@ func _physics_process(delta: float) -> void:
 	var to_player: Vector2 = (_player.global_position - global_position) if player_alive else Vector2(INF, INF)
 	var dist: float = to_player.length() if player_alive else INF
 
+	if brain.drive(dt, _player if player_alive else null, state == State.CHASE, chase_speed):
+		facing = brain.facing
+		return
+
 	match state:
 		State.PATROL:
-			if player_alive and dist <= detect_radius and abs(to_player.y) <= 78.0:
-				state = State.CHASE
+			if player_alive and dist <= detect_radius * brain.sight() and (abs(to_player.y) <= 78.0 or brain.alerted()):
+				state = State.CHASE if _howled else State.HOWL
+				crouch_timer = 0.45
+				velocity.x = 0.0
+				if not _howled:
+					_howled = true
+					brain.tell()
+					brain.call_pack(260.0)
+					AudioManager.play_sfx("wulf_growl", -1.0, 0.05, 140, true)
 			else:
 				if is_on_floor():
 					if (facing < 0.0 and not floor_left.is_colliding()) or (facing > 0.0 and not floor_right.is_colliding()) or _has_wall_ahead(facing, 10.0):
 						facing = -facing
 				var move_x: float = 0.0 if _has_wall_ahead(facing, 10.0) else facing * patrol_speed
 				velocity.x = (move_x + knockback_x) * GameState.enemy_time_scale
+		State.HOWL:
+			if player_alive and abs(to_player.x) > 4.0:
+				facing = sign(to_player.x)
+			crouch_timer -= dt
+			if crouch_timer <= 0.0:
+				state = State.CHASE
 		State.CHASE:
-			if not player_alive or dist > detect_radius * 1.45 or abs(to_player.y) > 120.0:
+			if not player_alive or dist > detect_radius * 1.45 * brain.sight() or abs(to_player.y) > 210.0:
 				state = State.PATROL
 			else:
 				if abs(to_player.x) > 4.0:
@@ -107,10 +129,15 @@ func _physics_process(delta: float) -> void:
 				var gap_ahead: bool = is_on_floor() and ((facing < 0.0 and not floor_left.is_colliding()) or (facing > 0.0 and not floor_right.is_colliding()))
 				var player_above: bool = to_player.y < -22.0 and abs(to_player.x) < 150.0
 				var in_pounce_range: bool = abs(to_player.x) >= 48.0 and abs(to_player.x) <= 155.0
-				if is_on_floor() and leap_cd_timer <= 0.0 and (gap_ahead or player_above or in_pounce_range):
+				if is_on_floor() and leap_cd_timer > 0.25 and leap_cd_timer < leap_cooldown - 0.5 and abs(to_player.x) < 26.0 and abs(to_player.y) < 24.0:
+					# Never stand toe to toe: spring back, then leap again.
+					leap_cd_timer = 0.2
+					brain.leap_at(global_position - Vector2(64.0 * facing, 0.0), 0.0, 150.0)
+				elif is_on_floor() and leap_cd_timer <= 0.0 and (gap_ahead or player_above or in_pounce_range):
 					state = State.CROUCH
 					crouch_timer = crouch_duration
 					velocity.x = 0.0
+					brain.tell()
 					AudioManager.play_sfx("wulf_growl", -4.0, 0.08, 140, true)
 				elif _has_wall_ahead(facing, 10.0):
 					velocity.x = knockback_x * GameState.enemy_time_scale
@@ -143,7 +170,7 @@ func _physics_process(delta: float) -> void:
 	if is_on_wall() and state == State.PATROL:
 		facing = -facing
 
-	sprite.flip_h = facing < 0.0
+	brain.face(facing)
 	_update_anim(dt)
 
 
@@ -155,19 +182,21 @@ func _update_anim(dt: float) -> void:
 			sprite.frame = 1 if sprite.frame == 0 else 0
 		return
 	if hurt_frame_timer > 0.0:
-		sprite.frame = 4
+		brain.pose_hurt()
 		return
 	match state:
+		State.HOWL:
+			if crouch_timer < 0.32:
+				brain.pose_air()
+			else:
+				brain.pose_crouch()
 		State.CROUCH:
-			sprite.frame = 2
+			brain.pose_windup(1.0 - crouch_timer / crouch_duration)
 		State.LEAP:
-			sprite.frame = 3
+			brain.pose_attack(0.0 if velocity.y < -60.0 else (0.5 if velocity.y < 90.0 else 0.9))
 		State.PATROL, State.CHASE:
-			var step_time: float = 0.10 if state == State.CHASE else 0.16
-			anim_timer += dt
-			if anim_timer >= step_time:
-				anim_timer = 0.0
-				sprite.frame = 1 if sprite.frame == 0 else 0
+			if abs(velocity.x) > 4.0:
+				brain.pose_move(dt, 0.06 if state == State.CHASE else 0.10)
 
 
 func _die() -> void:
@@ -183,8 +212,7 @@ func _die() -> void:
 	AudioManager.play_sfx("sguvno_splat" if GameState.sguvno_mode else "wulf_die", -3.5, 0.08, 60, true)
 
 	_spawn_death_particles()
-	if not GameState.sguvno_mode:
-		sprite.frame = 5
+	brain.play_death(0.35)
 	await get_tree().create_timer(0.35).timeout
 	if is_instance_valid(self):
 		queue_free()

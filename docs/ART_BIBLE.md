@@ -1,6 +1,6 @@
 # Art Bible & Pixel-Art Standards
 
-> **Статус документа:** Living Document (синхронізовано з релізом `v1.7.0`)  
+> **Статус документа:** Living Document (синхронізовано з релізом `v1.8.0`)  
 > **Проєкт:** `B.O.D. (Bads Own Dimension)`  
 > **Стиль:** Стилізований **dark-arcade (~12+)**, в'юпорт **`640×360`**, тайли **`16×16`**, формат **`32bpp RGBA`**.  
 > **Сітка координат (`grid`):** світові лінії кожні `16 px`, підписи світових пікселів кожні `64 px`, origin `(0,0)`, `+X` вправо, `+Y` вниз.
@@ -62,10 +62,27 @@
 | `assets/sprites/bg_nature_{sky,far,mid}.png` | `640×360` / `640×540` `32bpp RGBA` | 1 | `[Overhauled v1.6.1]` | Деталізовані лісові паралакси: нічне небо з кратерним місяцем і туманом, багатопланові хребти ялин із карантинною вежею, покручені стовбури з кореневищами, фактурною корою, органічним мохом, грибами-трутовиками й багатошаровим листям крон |
 | `assets/sprites/{hazards,world,props,ambient}/*` | `8×10`..`96×44` `32bpp RGBA` | 1–4 | `[M6.2–v1.6.1]` | Органічна 3-сегментна шипаста ліана (`hazard_thorny_vine.png` `48×16` + цибулина `16×16`), іскристий високовольтний дріт (`hazard_live_wire.png` `48×16`), приземлені ніші з очима (`ambient_hollow.png` `64×20`, нора / цегляна решітка), приземлені скелети/рештки (`prop_city_window_skel.png` `64×28`, `prop_skull_mutated.png` `24×18`, `prop_ribcage.png` `32×20`), тактичні бонуси темних зон (`pickup_dark_bonus.png` `48×16`: Серце, Броня, Схованка), трамвай Tatra T3, драбини, ворота, краплі, рудий кіт |
 | `assets/sprites/endless/*` & `ui_icons/icon_{infinity,trophy,leaf,flask,skull,gear,dice}.png` | `10×10`..`640×360` `32bpp RGBA` | 1–4 | `[v1.6 Endless]` | 7 нових UI-іконок, 4 фони й 3 тайлсети (Джунглі/Лабораторія/Данжеон/Завод), 3 вороги (`Hell Hound`, `Lab Drone`, `Skeleton`), 2 нові боси (`Patient Zero`, `Bone Warden`) та `Bio-Medkit` |
-| `tiles_metro.png`, `bg_metro_{sky,far,mid}.png` | `64×48`, `640×360` / `640×540` | 1 | `[Biome 3 Metro]` | Тайлсет тунелю (підлога/стіна-стеля/one-way) і 3 паралакс-шари низької насиченості |
-| `assets/sprites/metro/enemy_metro_{spider,roach,beetle,fly,wasp,moth}.png` | `144×20`, `96×12`, `120×14`, `96×12`, `108×14`, `120×14` | 6 | `[Biome 3 Metro]` | Бойовий павук і набір комах у наявному піксель-стилі. Референси `extra spider.jpg` / `mega bug.jpg` не надавались |
-| `enemy_metro_{lurker,spitter,spiderling}.png`, `spitter_glob.png` | `144×22`, `120×18`, `84×12`, `10×6` | 6/6/6/1 | `[Biome 3 Metro]` | Тунельний мутант, стіновий плювак, малий павук без броні, вологий плювок |
+| `tiles_metro.png`, `bg_metro_{sky,far,mid}.png` | `64×48`, `640×360` / `640×540` | 1 | `[Legacy, unused since 2026-12-25]` | Тайлсет тунелю (підлога/стіна-стеля/one-way) і 3 паралакс-шари низької насиченості |
+| `metro/bg_metro_station_{sky,far,mid}.png` | `640×360` / `640×540` / `640×540` | 1 | `[Biome 3 Station, Sector 21]` | Безшовні шари станції: склепіння в серпанку → дальня платформа з мертвим потягом → мармурові пілони з арками (крок `160 px`), лампи з дизерним світлом (альфа `24/32/44`), мапа, плакат, годинник |
+| `metro/bg_metro_tunnel_wall.png`, `metro/prop_metro_portal.png` | `192×192`, `24×192` | 1 | `[Biome 3 Station, Sector 21]` | Непрозора стіна низького тунелю у світових координатах (`World/TunnelBack`, `z = -2`, повтор по X) і портал зі смугами |
+| `tiles_metro_station.png` | `64×48` | — | `[Biome 3 Station, Sector 21]` | Атлас `4×3`: граніт із жовтою смугою (`2:0`/`3:0` — краї ями), труби під стелею (`0:1`, `3:1` з хомутом), чверть-панель `1:1` (через `flip` дає кесон `32×32`), цегла `2:1`, one-way ряд `y=2` |
+| `metro/bg_metro_flood_{sky,far,mid}.png`, `tiles_metro_flood.png` | `640×360` / `640×540`, `64×48` | 1 | `[Biome 3 Flooded, 24–26]` | Кільця тунелю в серпанку → вода, семафори й затоплена дрезина → бетонні опори з лінією води й тьмяним мохом. Холодне аварійне світло |
+| `metro/bg_metro_nest_{sky,far,mid}.png`, `metro/bg_metro_nest_arena_mid.png`, `tiles_metro_nest.png` | `640×360` / `640×540`, `64×48` | 1 | `[Biome 3 Nest, 27–30]` | Станція в іржаво-червоному тоні: павутиння, кокони, кладки яєць без неонового фіолетового. `nest_arena` має нижчі арки під стелю `128 px` Сектора 30 |
+| `metro/bg_metro_nest_wall.png`, `metro/prop_metro_portal_nest.png` | `192×192`, `24×192` | 1 | `[Biome 3 Nest, 27–29]` | Стіна низького тунелю й портал для гнізда |
+| `metro/enemy_metro_{roach,beetle,fly,wasp,moth,lurker,spitter}.png` | `26×16`, `30×20`, `24×20`, `26×24`, `28×24`, `30×29`, `26×22`/к | 6 | `[Overhauled v1.8]` | Комахи, тунельний мутант і стіновий плювак, обличчям праворуч; фізичні форми не змінювались |
+| `spitter_glob.png` (плювак, мутант і павучок описані окремо) | `10×6` | /1 | `[Biome 3 Metro]` | Тунельний мутант, стіновий плювак, малий павук без броні, вологий плювок |
 | `prop_metro_{generator,ambush_hole,flood}.png`, `prop_web_{anchor,curtain}.png` | `48×28`, `32×14`, `64×18`, `16×16`, `20×96` | 2/1/1/1/1 | `[Biome 3 Metro]` | Генератор (вимк/увімк), нора засідки, вода затоплення, якір сіті, завіса виходу |
-| `boss_broodmother.png`, `spider_web_shot.png`, `hazard_web_sheet.png`, `hazard_pit_dump.png` | `256×48`, `32×8`, `48×32`, `48×28` | 4/2/1/3 | `[Biome 3 Metro]` | Бос Матка, шовковий снаряд, статична сіть, яма звалища |
+| `boss_broodmother.png`, `spider_web_shot.png`, `hazard_web_sheet.png`, `hazard_pit_dump.png` | `3870×115` (`215×115`/к), `32×8`, `48×32`, `48×28` | 18/2/1/3 | `[Biome 3 Metro]` | Бос Матка, шовковий снаряд, статична сіть, яма звалища |
+| `metro/enemy_metro_spider.png`, `metro/enemy_metro_spiderling.png` | `1152×34`, `702×20` | 18 | `[Overhauled 2026-12-25]` | За референсом `temp/extra spider.jpg`. Кадри спільні з Маткою: `0–7` хода, `8–9` замах, `10` плювок, `11–13` укус, `14` біль, `15–17` смерть |
+| `metro/cs27/*`, `metro/settlement/*` | до `1536×496` | 1–5 | `[Sector 27 finale]` | Кадри катсцени; зала поселення, 10 мешканців (`22×28`/к, 4 кадри), 5 кіосків, баки, гідропоніка, акумулятори, велогенератор, вентилятор, шлюз |
+| `metro/world_wagon_{big,cut}.png`, `metro/prop_{fuse,fuse_box,breaker,valve,float_trolley,order_hint,water_surface,metro_rubble,hanging_beam,hanging_beam_end}.png` | `176×62` та менші | 1–6 | `[Biome 3 puzzles]` | Застряглі вагони (зовні / розріз) і прилади загадок |
+| `shop/*.png` | `92×50` | 1 | `[Shop cards]` | 13 ілюстрацій апгрейдів для `ShopCard` |
 | `world_metro_{car,train}.png`, `prop_{bazaar_stall,dump_pile,tunnel_lamp,hero_cocoon}.png` | `128×48`, `48×36`..`32×40` | 1 | `[Biome 3 Metro]` | Цілий вагон, розбитий потяг, декоративний базар, купа сміття, ліхтар, кокон героя |
 | `bg_metro_cocoon.png`, `bg_settlement_{clinic,bunk,mess,workshop}.png` | `640×360` | 1 | `[Biome 3 Metro]` | Фон катсцени кокона і 4 кімнати поселення вцілілих |
+| `foes/{virus,virus2,proto_rat,wulf_infected,infected_man1..3,infected_soldier,infected_sbu}_{0,1,2}.png` | `30×30`…`48×32`/к | 18 | `[Overhauled v1.8]` | По 3 зовнішності. Кадри: рух 0–5, замах 6–7, атака 8–10, відновлення 11, біль 12, смерть 13–15, присід 16, політ 17. Старі `enemy_*.png` лишились як текстура сцени й розмітка редактора |
+| `foes/foe_fx.png` | `24×24`/к | 13 | `[v1.8]` | Знак оклику, пил, кігті, хвиля удару |
+| `zones/bg_{forest,swamp,canyon}_{sky,far,mid}.png` | `640×360` / `640×540` | 1 | `[v1.8]` | Біом 1: Сектори 1–3, 4–6, 7–10 |
+| `zones/bg_{blocks,avenue,front}_{sky,far,mid}.png` | `640×360` / `640×540` | 1 | `[v1.8]` | Біом 2: Сектори 11–13, 14–16, 17–20. `bg_nature_*`/`bg_city_*` лишились у меню й тестовій арені |
+| `puzzle/*.png`, `player_hazmat.png` | `14×16`…`640×264` | 1–9 | `[v1.8]` | Реквізит загадок і лабораторії; герой у захисному костюмі |
+| `lab/{wall,floor}_{corridor,wetlab,tech,greenhouse,lock,modern,atrium,library,core}.png` | `250…710×264`, `×60` | 1 | `[v1.8 Lab]` | Дев'ять кімнат лабораторії в натуральну ширину. Світлі кімнати приглушені до `~0.74`, щоб герой і кулі читалися |
+| `lab/caretaker_bot.png` | `26×18`/к | 4 | `[v1.8 Lab]` | Робот-доглядач |

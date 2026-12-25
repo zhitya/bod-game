@@ -15,6 +15,7 @@ func _ready() -> void:
 
 	var roof := StaticBody2D.new()
 	roof.collision_layer = 1
+	roof.add_to_group("crawl_roof")
 	roof.collision_mask = 0
 	var cs := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
@@ -28,6 +29,7 @@ func _ready() -> void:
 	# Cabin floor so the hero can walk through the wreck as cover.
 	var floor_body := StaticBody2D.new()
 	floor_body.collision_layer = 1
+	floor_body.add_to_group("crawl_ignore")
 	floor_body.collision_mask = 0
 	var fcs := CollisionShape2D.new()
 	var frect := RectangleShape2D.new()

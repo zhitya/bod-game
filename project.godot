@@ -11,6 +11,7 @@ config_version=5
 [application]
 
 config/name="B.O.D. (Bads Own Dimension)"
+config/version="1.8.0"
 config/description="2D піксельний поствірусний платформ-шутер на Godot 4"
 run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
@@ -321,6 +322,7 @@ climb_down={
 2d_physics/layer_4="PlayerBullets"
 2d_physics/layer_5="EnemyBullets"
 2d_physics/layer_6="Pickups"
+2d_physics/layer_7="Grates"
 
 [rendering]
 

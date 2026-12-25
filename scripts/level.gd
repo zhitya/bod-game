@@ -99,6 +99,9 @@ func _ready() -> void:
 	for child in enemies_container.get_children():
 		_connect_enemy(child, false)
 
+	if secret_stage_id.is_empty():
+		PuzzleDirector.install(self)
+
 	# Secret code "grid": optional world-space tile overlay for screenshots / orientation.
 	GridOverlay.attach_to(self, level_bounds)
 
@@ -367,6 +370,11 @@ func _align_tall_parallax() -> void:
 					layer.scroll_scale.y = 0.22 if lname == "FarLayer" else 0.44
 
 
+## Campaign metro sectors sit under a tunnel roof, so sky weather never reaches them.
+func _is_underground() -> bool:
+	return level_index >= 21 and secret_stage_id.is_empty()
+
+
 func _apply_new_year_season() -> void:
 	# 1. Frosty wintry blend on backgrounds & terrain (never dims active entities/bullets!)
 	var sky := get_node_or_null("ParallaxBackground/SkyLayer/Sprite2D") as CanvasItem
@@ -382,25 +390,26 @@ func _apply_new_year_season() -> void:
 	if world != null:
 		world.modulate = world.modulate.lerp(Color(0.84, 0.94, 1.10, 1.0), 0.45)
 
-	# 2. Gentle snowfall across the entire level!
-	var snow := CPUParticles2D.new()
-	snow.name = "NewYearSnow"
-	snow.z_index = 6
-	snow.position = Vector2(level_bounds.position.x + level_bounds.size.x * 0.5, level_bounds.position.y - 8.0)
-	snow.amount = clampi(int(level_bounds.size.x / 18.0), 45, 130)
-	snow.lifetime = 7.5
-	snow.preprocess = 5.0
-	snow.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	snow.emission_rect_extents = Vector2(level_bounds.size.x * 0.52, 8.0)
-	snow.direction = Vector2(-0.18, 1.0)
-	snow.spread = 16.0
-	snow.gravity = Vector2(0.0, 12.0)
-	snow.initial_velocity_min = 18.0
-	snow.initial_velocity_max = 42.0
-	snow.color = Color(0.94, 0.98, 1.0, 0.86)
-	snow.scale_amount_min = 1.0
-	snow.scale_amount_max = 2.0
-	add_child(snow)
+	# 2. Gentle snowfall across open-air levels only: the metro (Sectors 21-30) is underground.
+	if not _is_underground():
+		var snow := CPUParticles2D.new()
+		snow.name = "NewYearSnow"
+		snow.z_index = 6
+		snow.position = Vector2(level_bounds.position.x + level_bounds.size.x * 0.5, level_bounds.position.y - 8.0)
+		snow.amount = clampi(int(level_bounds.size.x / 18.0), 45, 130)
+		snow.lifetime = 7.5
+		snow.preprocess = 5.0
+		snow.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+		snow.emission_rect_extents = Vector2(level_bounds.size.x * 0.52, 8.0)
+		snow.direction = Vector2(-0.18, 1.0)
+		snow.spread = 16.0
+		snow.gravity = Vector2(0.0, 12.0)
+		snow.initial_velocity_min = 18.0
+		snow.initial_velocity_max = 42.0
+		snow.color = Color(0.94, 0.98, 1.0, 0.86)
+		snow.scale_amount_min = 1.0
+		snow.scale_amount_max = 2.0
+		add_child(snow)
 
 	# 3. Decorated mini Christmas trees near start & exit beacon!
 	var props_bg := get_node_or_null("World/PropsBG")
@@ -640,7 +649,7 @@ func _on_exit_reached() -> void:
 			return
 		_win_level()
 	elif objective_type == ObjectiveType.DELIVERY:
-		if player.carried_cargo != null and is_instance_valid(player.carried_cargo):
+		if player.carried_cargo != null and is_instance_valid(player.carried_cargo) and player.carried_cargo == active_cargo:
 			player.carried_cargo.mark_delivered()
 			active_cargo = null
 			_win_level()
@@ -708,7 +717,8 @@ func _win_level(custom_title: String = "") -> void:
 	level_finished = true
 	player.set_physics_process(false)
 	AudioManager.set_jetpack_active(false)
-	AudioManager.play_sfx("victory_jingle", -2.0, 0.0)
+	if level_index != 27 or not secret_stage_id.is_empty():
+		AudioManager.play_sfx("victory_jingle", -2.0, 0.0)
 	var bonus: int = GameState.scale_coin_reward(completion_coin_bonus)
 	var banked_now: int = GameState.commit_run_coins(bonus)
 
@@ -749,6 +759,12 @@ func _win_level(custom_title: String = "") -> void:
 
 	var title_str: String = custom_title if not custom_title.is_empty() else Loc.t("win_sector")
 	hud.show_victory(killed_enemies, total_enemies, banked_now, GameState.banked_coins, has_next, title_str)
+
+
+## Called by the scripted spider attack just before the Sector 27 beacon.
+func finish_sector27_by_ambush() -> void:
+	if not level_finished:
+		_win_level()
 
 
 func _trigger_hell_teleport() -> void:

@@ -14,6 +14,7 @@ const TEX_CAGE: Texture2D = preload("res://assets/sprites/world/world_ladder_cag
 
 
 func _ready() -> void:
+	add_to_group("ladders")
 	collision_layer = 0
 	collision_mask = 2  # Detect Player body
 	z_index = -1

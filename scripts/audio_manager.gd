@@ -179,6 +179,21 @@ func _load_stream(full_path: String) -> AudioStream:
 	return st
 
 
+## Force seamless forward looping for music, ambience, and the jetpack hum.
+## Done in code so a track keeps looping whatever its .import loop setting says.
+func _load_looping_stream(full_path: String) -> AudioStream:
+	var st: AudioStream = _load_stream(full_path)
+	if st is AudioStreamWAV:
+		var wav := st as AudioStreamWAV
+		if wav.loop_mode == AudioStreamWAV.LOOP_DISABLED:
+			wav.loop_begin = 0
+			wav.loop_end = int(round(wav.get_length() * float(wav.mix_rate)))
+			wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	elif st is AudioStreamOggVorbis:
+		(st as AudioStreamOggVorbis).loop = true
+	return st
+
+
 func play_sfx(sfx_id: String, volume_db: float = -3.0, pitch_jitter: float = 0.07, min_interval_ms: int = 38, enemy_scaled: bool = false) -> void:
 	if sfx_id.is_empty():
 		return
@@ -226,7 +241,7 @@ func set_jetpack_active(active: bool, is_mk2: bool = false) -> void:
 			_jetpack_player.stop()
 		return
 	if _jetpack_player.stream == null:
-		_jetpack_player.stream = _load_stream(SFX_BASE_PATH + "jetpack_loop.wav")
+		_jetpack_player.stream = _load_looping_stream(SFX_BASE_PATH + "jetpack_loop.wav")
 	_jetpack_player.pitch_scale = 0.88 if is_mk2 else 1.05
 	if _jetpack_player.stream != null and not _jetpack_player.playing:
 		_jetpack_player.play()
@@ -237,10 +252,10 @@ func play_music(track_id: String, pitch: float = 1.0, fade_sec: float = 0.85) ->
 		_base_music_pitch = pitch
 		_update_music_fx()
 		return
-	var stream: AudioStream = _load_stream(MUSIC_BASE_PATH + track_id + ".wav")
+	var stream: AudioStream = _load_looping_stream(MUSIC_BASE_PATH + track_id + ".wav")
 	if stream == null:
 		# Allow optional user-supplied .ogg override!
-		stream = _load_stream(MUSIC_BASE_PATH + track_id + ".ogg")
+		stream = _load_looping_stream(MUSIC_BASE_PATH + track_id + ".ogg")
 	if stream == null:
 		return
 	_current_music_id = track_id
@@ -287,7 +302,7 @@ func play_ambience(amb_id: String) -> void:
 		return
 	if amb_id == _current_amb_id and _ambience_player.playing:
 		return
-	var stream: AudioStream = _load_stream(AMB_BASE_PATH + amb_id + ".wav")
+	var stream: AudioStream = _load_looping_stream(AMB_BASE_PATH + amb_id + ".wav")
 	if stream == null:
 		return
 	_current_amb_id = amb_id

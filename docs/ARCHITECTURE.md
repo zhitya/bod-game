@@ -1,8 +1,8 @@
 # Technical Architecture (Godot 4.8)
 
-> **Статус документа:** Living Document (синхронізовано з релізом `v1.7.0`)  
+> **Статус документа:** Living Document (синхронізовано з релізом `v1.8.0`)  
 > **Проєкт:** `B.O.D. (Bads Own Dimension)`  
-> **Рушій:** `Godot v4.8-stable` (`GL Compatibility`), запуск: [open_godot.bat](file:///c:/Users/PC/googleprojects/firstsimplegame/open_godot.bat) / [play_game.bat](file:///c:/Users/PC/googleprojects/firstsimplegame/play_game.bat), збірки ([export_presets.cfg](file:///c:/Users/PC/googleprojects/firstsimplegame/export_presets.cfg)): Windows `build/windows/B.O.D.exe` (`embed_pck=true`, версія файлу `1.7.0.0`, GitHub Release `v1.7.0`) та HTML5 Web `build/web/index.html` (Single-Threaded WebAssembly, GitHub Pages `https://zhitya.github.io/bod-game/`)
+> **Рушій:** `Godot v4.8-stable` (`GL Compatibility`), запуск: [open_godot.bat](file:///c:/Users/PC/googleprojects/firstsimplegame/open_godot.bat) / [play_game.bat](file:///c:/Users/PC/googleprojects/firstsimplegame/play_game.bat), збірки ([export_presets.cfg](file:///c:/Users/PC/googleprojects/firstsimplegame/export_presets.cfg)): Windows `build/windows/B.O.D.exe` (`embed_pck=true`, версія файлу `1.7.0.0`, GitHub Release `v1.8.0`) та HTML5 Web `build/web/index.html` (Single-Threaded WebAssembly, GitHub Pages `https://zhitya.github.io/bod-game/`)
 
 ---
 
@@ -35,6 +35,7 @@
 | **4** | `8` | `PlayerBullets` | `Bullet` (`bullet.tscn`, підтримує `pierce_count`), `SlipperProjectile` |
 | **5** | `16` | `EnemyBullets` | `EnemyBullet`, `EnemyCityBullet`, `Boss1Bullet`, `Boss1TentacleSlash` |
 | **6** | `32` | `Pickups` | `Coin/PickupArea`, `DeliveryItem/PickupArea` |
+| **7** | `64` | `Grates` | `world_grate_catwalk`: тримає лише героя (`player.collision_mask = 65`), кулі пролітають |
 
 - **`World/KillZone` (`Area2D`):** `collision_layer = 0`, `collision_mask = 6` (`Player + Enemies`). Вбиває ворогів у прірвах із прямим зарахуванням коїнів у `run_coins`.
 
@@ -76,7 +77,7 @@
 5. **Контракти Milestone 4.2 (Катсцена, Напарник, СБУ-щит, Бос 2 БТР):**
    - `cutscene_sector16_house.tscn/.gd`: ізольована інтерактивна сцена-інтер'єр без бойового вводу (нульовий конфлікт `[Q]` з Bullet-Time), запис `GameState.ally_companion_recruited`.
    - `companion_ally.tscn/.gd`: автоматично спавниться в `level.gd` за умови `ally_companion_recruited`, використовує `follow_offset_x = 38.0` при активному `mamamimi` (інакше `24.0`), перевіряє `SightRay` (`mask=1`) і стріляє `ally_bullet.tscn`.
-   - `enemy_infected_sbu.gd`: двозональна модель влучання (`FrontShieldHurtbox` `0.35×` / `is_armor=true` vs `BodyWeakHurtbox` `1.0×` / `is_armor=false`), динамічне віддзеркалення зон за `facing`.
+   - `enemy_infected_sbu.gd`: двозональна модель влучання (`FrontShieldHurtbox` `0.50×` / `is_armor=true`, тіло `collision_layer = 0`, тож кулі влучають у зони, vs `BodyWeakHurtbox` `1.0×` / `is_armor=false`), динамічне віддзеркалення зон за `facing`.
    - `boss_military_apc.gd` + `boss2_grenade.gd` + параметризований `level.gd` (`boss_minion_scene`, `max_boss_minions = 4`, `max_boss_minion_coin_drops = 10`, сигнал `boss_warning`): зональна броня (`0.35×` корпус / `1.0×` башта / `1.25×` перегрів), цикл мінігану 50 куль / 12 с, десант `enemy_infected_soldier.tscn` (`is_boss_minion = true`) та параболічний гранатомет (`setup_parabolic()`, `arc_gravity = 560.0`, `0.30 с` запал на землі, `34 px` AoE, заборонений під час `SPINUP`/`MINIGUN_FIRE`).
 
 ---
@@ -120,11 +121,16 @@
   - `export_presets.cfg` + `build/.gdignore`: захист від сканування скомпільованих Web/Windows артефактів редактором Godot під час пакування `.pck`.
 - **Біом 3 метро (кампанія 21–30):**
   - Тайлсет `resources/tiles_metro.tres` + `assets/sprites/tiles_metro.png` (`64×48`, one-way ряд `y=2`). Паралакс `bg_metro_{sky,far,mid}.png`. Настрої `resources/moods/mood_21..30_metro.tres`.
-  - Актори: `scripts/metro/enemy_metro_spider.gd` (земля/стеля, **не літає**, `spider_web_shot.tscn`), `enemy_metro_crawler.gd` (тарган/жук), `enemy_metro_flyer.gd` (муха/оса/міль + `FlyerOneWay`), `enemy_metro_lurker.gd`, `enemy_metro_spitter.gd` + `spitter_glob.tscn`, `enemy_metro_spiderling.gd`, `boss_broodmother.gd`. Павутиння: `hazard_web_sheet.gd` (`collision_layer = 4`, `take_damage`, сповільнення через `enter_slime`).
+  - Актори: `scripts/metro/enemy_metro_spider.gd` (будь-яка поверхня через `SurfaceCrawler`, **не літає**, `spider_web_shot.tscn`), `enemy_metro_crawler.gd` (тарган/жук), `enemy_metro_flyer.gd` (муха/оса/міль + `FlyerOneWay`), `enemy_metro_lurker.gd`, `enemy_metro_spitter.gd` + `spitter_glob.tscn`, `enemy_metro_spiderling.gd`, `boss_broodmother.gd`. Павутиння: `hazard_web_sheet.gd` (`collision_layer = 4`, `take_damage`, сповільнення через `enter_slime`).
   - Перешкоди: `metro_ambush_hole.gd` (Сектор 22), `metro_generator.gd` + `dark_subroom.gd::set_light_radius` + `world_gate` `metro_dark_gate` (Сектор 23), `metro_flood_zone.gd` → `player.enter_water()` / `exit_water()` (Сектор 24, не слиз). Сектор 26: `web_exit_gate.gd` + 4× `web_anchor.gd`; завіса шар 1 висотою `192 px`; `ExitZone.monitoring = false` доки якорі й випущені павуки не зникнуть. `level.gd::register_spawned_enemy()` підключає runtime-спавн. Сектори 28–29 ставлять `checkpoint_beacon.tscn`.
+  - **Зони:** `tiles_metro_{station,flood,nest}.tres` і паралакс `metro/bg_metro_{station,flood,nest}_*.png` для Секторів 21–23 / 24–26 / 27–30 (мідшар Сектора 30 — `nest_arena`). У 21–23 і 27–29 вузол `World/TunnelBack` (`WallN` + портали, `z_index = -2`) закриває паралакс у межах низького тунелю.
+  - **`boss_broodmother`:** позиція задана відстанню `path_s` уздовж прямокутника `arena` із заокругленими кутами. Тіло шар `0`, `ContactHitbox` шар `16`, `BiteHitbox` вмикає шар `16` лише в стані `BITE`; влучання через `ArmorHurtbox` / `AbdomenHurtbox` (шар `4`).
+  - **Загадки (`scripts/metro/puzzle/`):** база `MetroInteractable` (`[E]`, підказка, `target_paths`); `metro_fuse_item` + `metro_fuse_box`, `metro_breaker_panel` + `metro_order_hint`, `metro_valve`, `metro_water_chamber`, `metro_live_water`, `metro_bulkhead`, `metro_stuck_wagon`, `metro_solid_prop`. Ціль отримує `activate()` або `open_gate()`.
+  - **Групи для павуків:** `crawl_roof` (дах вагона), `crawl_ignore` (підлога кабіни).
+  - **Зациклення звуку:** `AudioManager._load_looping_stream()` вмикає `LOOP_FORWARD` для музики, ембієнту й джетпака незалежно від `.import`.
   - Довжини метро: `1792, 1984, 2176, 2368, 2560, 2752, 2944, 3136, 3584, 800`. Кількість розставлених ворогів: `5, 6, 7, 8, 9, 10, 11, 13, 22` + бос.
   - Вагони: `world_metro_car.tscn` (цілий) і `world_metro_train.tscn` (розбитий). Базари — лише `Sprite2D`.
-  - Сюжет Сектора 27: `level.gd::_win_level` завжди викликає `GameState.begin_metro_cocoon_story()`. Стадії `metro_story_stage` `1` кокон / `2` поселення / `3` готово зберігаються в сейві; `go_to_level()` відновлює незавершену катсцену. Поселення дає `metro_settlement_hp = 2` і один раз знімає найсильнішу наявну зброю (`metro_help_applied`): Мініган → Festive RPG → Rail Mk.III..I → Bio-Shotgun → UV Carbine Mk.III..II. `UV Carbine Mk.I` завжди лишається. Festive RPG знімається через `festive_rpg_unlocked`, скін Санти лишається на `kolomoychyk_bought`.
+  - Сюжет Сектора 27: `SpiderAmbush` → `level.gd::finish_sector27_by_ambush()` → `_win_level` викликає `GameState.begin_metro_cocoon_story()`. Стадії `metro_story_stage` `1` кокон / `2` поселення / `3` готово зберігаються в сейві; `go_to_level()` відновлює незавершену катсцену. Поселення дає `metro_settlement_hp = 2` і один раз знімає найсильнішу наявну зброю (`metro_help_applied`): Мініган → Festive RPG → Rail Mk.III..I → Bio-Shotgun → UV Carbine Mk.III..II. `UV Carbine Mk.I` завжди лишається. Festive RPG знімається через `festive_rpg_unlocked`, скін Санти лишається на `kolomoychyk_bought`.
   - Аудіо: `bgm_biome3_metro`, `bgm_boss3_broodmother`, `amb_metro`, `spider_web`, `insect_die`, `web_cut`. Магазин: вкладка Біом 3 показує сітку апгрейдів Біому 2 і сектори `21–30`. `kirieshki` лишається на босах `10` і `20`.
 - **Повторне введення секретних кодів (`[Implemented]`):** `sguvno`, `mamamimi`, `grid`, `platonluchuyfr` і `kirieshki`/`kirieshka` перемикають свій прапорець. Вимкнений `platonluchuyfr` більше не телепортує з ями (`level.gd` перевіряє `platon_code_active`). Вимкнений `kirieshki` ховає лічильник Ветерана, зірки і кнопку-портал; `kirieshki_stage` і Мініган не скидаються. `ShopScreen._on_secret_portal_pressed()` ігнорує натискання, доки код вимкнений.
 - **Код `grid` (`[Implemented]`):** `ShopScreen` → `GameState.redeem_code("grid")` перемикає `grid_overlay_active` (зберігається в сейві). `level.gd`, `secret_new_year.gd` і `endless_arena.gd` викликають `GridOverlay.attach_to(host, bounds)` (`scripts/world/grid_overlay.gd`). Оверлей `Node2D` `GridOverlay`, `z_index = 30`: лінії тайлів `16 px`, major/підписи кожні `64 px` у світових пікселях, origin `(0,0)`, `+X` вправо, `+Y` вниз. Повторне введення `grid` вимикає сітку.
@@ -133,3 +139,11 @@
   - Сектор 15: `LyceumLandmark` у `level_15.tscn`, скрипт `scripts/sector15_lyceum.gd`, спрайт `bg_lyceum_31.png`, підпис через `Loc`. Шар не повторюється і не змінює `tile_map_data`.
   - `level.gd::_on_next_level_requested`: Сектор 20 → `GameState.go_to_metro_transition()`; Сектор 30 → `GameState.go_to_lab_story()`. `go_to_level(21)` також показує метро-комікс, доки `metro_comic_seen` хибний. `has_next_level()` лишає кнопку «далі» після Сектора 30, доки `lab_prototype_seen` хибний.
   - Прототип `lab_prototype.gd`: межі `1920×360`, шафа `lab_cabinet.gd` у групі `interactable`, тунель вмикається після зсуву шафи. Кінцівка — титри зі стислим стрибком часу й арена `bg_lab_arena.png`. Бос не спавниться.
+
+## 7. Контракти `v1.8`: `FoeBrain`, `PuzzleDirector`, лабораторія `[Implemented]`
+- **`scripts/foe_brain.gd` (`FoeBrain`, `RefCounted`):** створює ворог у `_ready()` до `apply_sguvno_if_active()`. `drive(dt, target, travel, speed)` повертає `true`, доки керує тілом (стрибок, драбина, спуск); тоді скрипт ворога робить `return`. Пози: `pose_move/windup/attack/recover/hurt/crouch/air`, `play_death()`. Драбини в групі `ladders`. `PIT_Y = 336`: нижче не приземляються.
+- **`scripts/world/puzzle/`:** `PuzzleDirector.install(level)` викликає `level.gd::_ready()`. Дані лише в `puzzle_data.gd`. Ключ `gate` додає замок наявним воротам (`required_unlocks + 1`), `new_gate` створює ворота `riddle_<x>`. Базовий клас `PuzzlePiece`: сигнали `solved`, `failed`, `lifted`.
+- **`HeavyCargo`:** використовує `player.carried_cargo`; `player.gd` перевіряє тип для швидкості, стрибка, ривка й джетпака. Доставка (`DELIVERY`) зараховує тільки `active_cargo`.
+- **`dark_subroom.gd`:** `resize(center, size)`, `light_up()`, `flicker`.
+- **`scripts/lab/`:** `LabGasZone`, `LabDisinfection`, `LabFormula`, `LabCode`, `LabDoor`; збирає `lab_prototype.gd`.
+- Ефекти ворогів додаються поруч із контейнером `Entities/Enemies`, у ньому лежать тільки вороги.

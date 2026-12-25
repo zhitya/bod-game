@@ -1,6 +1,7 @@
 extends CharacterBody2D
 
 ## Infected Man 2 — Heavy baseball-bat bruiser (16 HP, 1 contact / 2 extended bat swing, 32 coins).
+## From mid range he jumps and slams the ground; only a hero standing on the same floor is hurt.
 signal died(enemy: Node2D)
 
 enum State { PATROL, CHASE, WINDUP, SWING, RECOVER, DEAD }
@@ -18,6 +19,7 @@ enum State { PATROL, CHASE, WINDUP, SWING, RECOVER, DEAD }
 @export var swing_duration: float = 0.18
 @export var recover_duration: float = 0.40
 @export var swing_cooldown: float = 1.25
+@export var slam_radius: float = 30.0
 @export var knockback_strength: float = 42.0
 @export var festive_hat_offset: Vector2 = Vector2(-2.0, -25.0)
 @export var festive_hat_scale: Vector2 = Vector2(1.05, 1.05)
@@ -36,12 +38,14 @@ var state: State = State.PATROL
 var facing: float = -1.0
 var state_timer: float = 0.0
 var swing_cd_timer: float = 0.35
+var slam_cd_timer: float = 1.4
 var anim_timer: float = 0.0
 var hit_flash_timer: float = 0.0
 var hurt_frame_timer: float = 0.0
 var knockback_x: float = 0.0
 var _bat_hit_applied: bool = false
 var _player: Node2D = null
+var brain: FoeBrain = null
 
 
 func _ready() -> void:
@@ -49,6 +53,7 @@ func _ready() -> void:
 	contact_hitbox.set_meta("contact_damage", contact_damage)
 	bat_hitbox.set_meta("contact_damage", bat_damage)
 	_set_bat_active(false)
+	brain = FoeBrain.new(self, sprite, "infected_man2")
 	GameState.apply_sguvno_if_active(sprite, Vector2(1.05, 1.05))
 
 
@@ -63,6 +68,7 @@ func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> void:
 		return
 	var eff: float = float(amount) if amount >= 999 else float(amount) * GameState.get_player_shot_damage_mult()
 	hp -= eff
+	brain.on_hit()
 	hit_flash_timer = 0.08
 	hurt_frame_timer = 0.11
 	sprite.modulate = Color(2.2, 2.2, 2.2, 1.0)
@@ -97,6 +103,7 @@ func _physics_process(delta: float) -> void:
 	if hurt_frame_timer > 0.0:
 		hurt_frame_timer -= dt
 	swing_cd_timer = max(0.0, swing_cd_timer - dt)
+	slam_cd_timer = max(0.0, slam_cd_timer - dt)
 
 	if not is_on_floor():
 		velocity.y += gravity * dt
@@ -108,10 +115,14 @@ func _physics_process(delta: float) -> void:
 	var to_player: Vector2 = (_player.global_position - global_position) if player_alive else Vector2(INF, INF)
 	var dist: float = to_player.length() if player_alive else INF
 
+	if brain.drive(dt, _player if player_alive else null, state == State.CHASE, chase_speed):
+		facing = brain.facing
+		return
+
 	match state:
 		State.PATROL:
 			_set_bat_active(false)
-			if player_alive and dist <= detect_radius and abs(to_player.y) < 76.0:
+			if player_alive and dist <= detect_radius * brain.sight() and (abs(to_player.y) < 76.0 or brain.alerted()):
 				state = State.CHASE
 			else:
 				if is_on_floor() and (not _has_floor_ahead(facing) or _has_wall_ahead(facing, 10.0)):
@@ -120,7 +131,7 @@ func _physics_process(delta: float) -> void:
 				velocity.x = (move_x + knockback_x) * GameState.enemy_time_scale
 		State.CHASE:
 			_set_bat_active(false)
-			if not player_alive or dist > detect_radius * 1.45:
+			if not player_alive or dist > detect_radius * 1.45 * brain.sight():
 				state = State.PATROL
 			else:
 				if abs(to_player.x) > 4.0:
@@ -129,6 +140,12 @@ func _physics_process(delta: float) -> void:
 					state = State.WINDUP
 					state_timer = windup_duration
 					velocity.x = 0.0
+					brain.tell()
+				elif slam_cd_timer <= 0.0 and is_on_floor() and abs(to_player.x) > 56.0 and abs(to_player.x) < 112.0 and abs(to_player.y) < 30.0:
+					slam_cd_timer = randf_range(3.6, 5.4)
+					brain.tell()
+					brain.on_land = _slam
+					brain.leap_at(_player.global_position - Vector2(12.0 * facing, 0.0), 0.46, 235.0)
 				elif (is_on_floor() and not _has_floor_ahead(facing)) or _has_wall_ahead(facing, 10.0):
 					velocity.x = knockback_x * GameState.enemy_time_scale
 				else:
@@ -180,9 +197,21 @@ func _physics_process(delta: float) -> void:
 	if is_on_wall() and state == State.PATROL:
 		facing = -facing
 
-	sprite.flip_h = facing < 0.0
+	brain.face(facing)
 	bat_hitbox.position.x = 20.0 * facing
 	_update_anim(dt)
+
+
+func _slam() -> void:
+	brain.fx("shock", global_position + Vector2(10.0 * facing, -11.0))
+	AudioManager.play_sfx("man2_bat_swing", -1.5, 0.05, 80, true)
+	state = State.RECOVER
+	state_timer = recover_duration * 1.5
+	if _player == null or not is_instance_valid(_player) or _player.get("is_dead") or not _player.is_on_floor():
+		return
+	var d: Vector2 = _player.global_position - (global_position + Vector2(10.0 * facing, 0.0))
+	if abs(d.x) <= slam_radius and abs(d.y) <= 12.0:
+		_player.take_damage(bat_damage, global_position, true)
 
 
 func _update_anim(dt: float) -> void:
@@ -193,21 +222,18 @@ func _update_anim(dt: float) -> void:
 			sprite.frame = 1 if sprite.frame == 0 else 0
 		return
 	if hurt_frame_timer > 0.0 and state != State.SWING:
-		sprite.frame = 5
+		brain.pose_hurt()
 		return
 	match state:
 		State.WINDUP:
-			sprite.frame = 2
+			brain.pose_windup(1.0 - state_timer / windup_duration)
 		State.SWING:
-			sprite.frame = 3
+			brain.pose_attack(1.0 - state_timer / swing_duration)
 		State.RECOVER:
-			sprite.frame = 4
+			brain.pose_recover()
 		State.PATROL, State.CHASE:
-			var step_time: float = 0.13 if state == State.CHASE else 0.20
-			anim_timer += dt
-			if anim_timer >= step_time:
-				anim_timer = 0.0
-				sprite.frame = 1 if sprite.frame == 0 else 0
+			if abs(velocity.x) > 4.0:
+				brain.pose_move(dt, 0.09 if state == State.CHASE else 0.14)
 
 
 func _die() -> void:
@@ -226,8 +252,7 @@ func _die() -> void:
 	AudioManager.play_sfx("sguvno_splat" if GameState.sguvno_mode else "man1_die", -4.0, 0.08, 50, true)
 
 	_spawn_death_particles()
-	if not GameState.sguvno_mode:
-		sprite.frame = 6
+	brain.play_death(0.35)
 	await get_tree().create_timer(0.35).timeout
 	if is_instance_valid(self):
 		queue_free()

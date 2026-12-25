@@ -80,6 +80,7 @@ var _ts_btn: Button = null
 var _title_snow_icon: TextureRect = null
 var _saved_box: HBoxContainer = null
 var _saved_tag_lbl: Label = null
+var _cards: Dictionary = {}
 
 
 func _ready() -> void:
@@ -197,9 +198,89 @@ func _ready() -> void:
 	if not Loc.language_changed.is_connected(_on_language_changed):
 		Loc.language_changed.connect(_on_language_changed)
 
+	_build_illustrated_look()
 	if GameState.is_new_year_season():
 		_apply_new_year_shop_theme()
 	_refresh_ui()
+
+
+## Workshop backdrop, framed buttons, and illustrated upgrade cards.
+func _build_illustrated_look() -> void:
+	var bg := get_node_or_null("BG") as ColorRect
+	var room := TextureRect.new()
+	room.name = "WorkshopBackdrop"
+	room.texture = load("res://assets/sprites/bg_safehouse_interior.png") as Texture2D
+	room.set_anchors_preset(Control.PRESET_FULL_RECT)
+	room.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	room.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	room.modulate = Color(0.30, 0.33, 0.42, 1.0)
+	room.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(room)
+	move_child(room, 0)
+	if bg != null:
+		bg.color = Color(0.03, 0.04, 0.08, 0.35)
+		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	var look := Theme.new()
+	var tones: Dictionary = {
+		"normal": [Color(0.12, 0.14, 0.19, 0.95), Color(0.36, 0.42, 0.52, 1.0)],
+		"hover": [Color(0.19, 0.23, 0.31, 0.98), Color(0.98, 0.78, 0.36, 1.0)],
+		"pressed": [Color(0.08, 0.09, 0.13, 1.0), Color(0.98, 0.78, 0.36, 1.0)],
+		"disabled": [Color(0.09, 0.10, 0.14, 0.90), Color(0.22, 0.25, 0.31, 1.0)],
+	}
+	for state in tones:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = tones[state][0]
+		sb.border_color = tones[state][1]
+		sb.set_border_width_all(1)
+		sb.set_corner_radius_all(2)
+		sb.content_margin_left = 6.0
+		sb.content_margin_right = 6.0
+		sb.content_margin_top = 1.0
+		sb.content_margin_bottom = 1.0
+		look.set_stylebox(state, "Button", sb)
+	theme = look
+
+	# The Time-Stop card joins the shared grid so every upgrade sits on one shelf.
+	if _ts_box != null:
+		var row: Node = _ts_box.get_parent()
+		_ts_box.reparent(shop_grid_b2, false)
+		row.queue_free()
+	for grid in [shop_grid_b1, shop_grid_b2]:
+		grid.alignment = BoxContainer.ALIGNMENT_CENTER
+		grid.add_theme_constant_override("separation", 6)
+	_cards["hp"] = ShopCard.new(hp_btn.get_parent(), "hp", Color(0.94, 0.38, 0.38))
+	_cards["carbine"] = ShopCard.new(carbine_btn.get_parent(), "carbine", Color(0.30, 0.84, 0.90))
+	_cards["shotgun"] = ShopCard.new(shotgun_btn.get_parent(), "shotgun", Color(0.96, 0.62, 0.24))
+	_cards["shield"] = ShopCard.new(shield_btn.get_parent(), "shield", Color(0.36, 0.76, 0.98))
+	_cards["jetpack"] = ShopCard.new(jetpack_btn.get_parent(), "jetpack", Color(0.96, 0.42, 0.34))
+	_cards["kolomoychyk"] = ShopCard.new(kolomoychyk_box, "kolomoychyk", Color(0.94, 0.36, 0.48))
+	_cards["rail"] = ShopCard.new(rail_btn.get_parent(), "rail", Color(0.46, 0.88, 0.98))
+	_cards["slowmo"] = ShopCard.new(slowmo_btn.get_parent(), "slowmo", Color(0.46, 0.60, 1.0))
+	_cards["dash"] = ShopCard.new(dash_btn.get_parent(), "dash", Color(0.44, 0.90, 0.52))
+	_cards["jetpack2"] = ShopCard.new(jetpack_mk2_btn.get_parent(), "jetpack2", Color(0.96, 0.72, 0.30))
+	_cards["magnet"] = ShopCard.new(magnet_btn.get_parent(), "magnet", Color(0.96, 0.84, 0.36))
+	if _ts_box != null:
+		_cards["timestop"] = ShopCard.new(_ts_box, "timestop", Color(0.74, 0.50, 1.0))
+
+
+func _refresh_cards() -> void:
+	var levels: Dictionary = {
+		"hp": [GameState.bonus_max_hp, GameState.bonus_max_hp if GameState.get_next_hp_cost() < 0 else maxi(3, GameState.bonus_max_hp + 1)],
+		"carbine": [GameState.carbine_tier, 3],
+		"shotgun": [int(GameState.shotgun_unlocked), 1],
+		"shield": [GameState.shield_level, 2],
+		"jetpack": [int(GameState.jetpack_unlocked), 1],
+		"kolomoychyk": [int(GameState.kolomoychyk_bought), 1],
+		"rail": [GameState.rail_rifle_tier, 3],
+		"slowmo": [GameState.slowmo_level, 2],
+		"dash": [GameState.dash_level, 2],
+		"jetpack2": [int(GameState.jetpack_mk2_unlocked), 1],
+		"magnet": [GameState.magnet_level, 2],
+		"timestop": [int(GameState.time_stop_unlocked), 1],
+	}
+	for key in _cards:
+		(_cards[key] as ShopCard).set_level(int(levels[key][0]), int(levels[key][1]))
 
 
 func _exit_tree() -> void:
@@ -245,7 +326,7 @@ func _ensure_biome3_tab() -> void:
 func _apply_new_year_shop_theme() -> void:
 	var bg := get_node_or_null("BG") as ColorRect
 	if bg != null:
-		bg.color = Color(0.06, 0.10, 0.19, 1.0)
+		bg.color = Color(0.05, 0.08, 0.16, 0.0)
 	title_label.add_theme_color_override("font_color", Color(0.74, 0.95, 1.0, 1.0))
 
 	var snow := CPUParticles2D.new()
@@ -512,6 +593,8 @@ func _refresh_ui() -> void:
 			_mg_info_lbl.text = Loc.t("upg_mg_%d" % clampi(GameState.minigun_tier, 1, 3))
 			_mg_btn.text = Loc.t("btn_max") if mg_cost < 0 else "Mk.%d (%d)" % [GameState.minigun_tier + 1, mg_cost]
 			_mg_btn.disabled = (mg_cost < 0 or GameState.banked_coins < mg_cost)
+
+	_refresh_cards()
 
 	# --- SECTOR BUTTONS FOR ACTIVE BIOME TAB ---
 	for row in [levels_row1, levels_row2]:

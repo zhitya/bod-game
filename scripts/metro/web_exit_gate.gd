@@ -7,6 +7,8 @@ signal gate_opened
 
 @export var curtain_height_px: float = 192.0
 
+## Half of the curtain (8) + half of a knot (7) + a visible gap.
+const ANCHOR_CLEARANCE_PX: float = 24.0
 const CURTAIN_TEX: Texture2D = preload("res://assets/sprites/metro/prop_web_curtain.png")
 const SPIDERLING_SCENE: PackedScene = preload("res://scenes/metro/enemy_metro_spiderling.tscn")
 
@@ -66,6 +68,11 @@ func _bind_anchors() -> void:
 	for node in get_tree().get_nodes_in_group("web_anchors"):
 		if node is Node2D and node.has_signal("destroyed"):
 			remaining_anchors += 1
+			# The curtain is solid for bullets: a knot inside or behind it could never be broken.
+			var reach_x: float = global_position.x - ANCHOR_CLEARANCE_PX
+			if node.global_position.x > reach_x:
+				push_warning("Web anchor %s overlaps the curtain, moved to x = %d" % [node.name, int(reach_x)])
+				node.global_position.x = reach_x
 			if not node.destroyed.is_connected(_on_anchor_destroyed):
 				node.destroyed.connect(_on_anchor_destroyed)
 	_refresh_seal()
@@ -75,7 +82,9 @@ func _on_anchor_destroyed(anchor: Node2D) -> void:
 	remaining_anchors = max(0, remaining_anchors - 1)
 	var count: int = _rng.randi_range(1, 3)
 	spawned_counts.append(count)
-	_spawn_spiderlings(anchor.global_position if is_instance_valid(anchor) else global_position, count)
+	# Counted now, created after the physics step: the bullet is still inside its own collision callback.
+	living_spiderlings += count
+	_spawn_spiderlings.call_deferred(anchor.global_position if is_instance_valid(anchor) else global_position, count)
 	_refresh_seal()
 	var lvl := _level_root()
 	if lvl != null and lvl.get_node_or_null("HUD") != null:
@@ -88,7 +97,6 @@ func _spawn_spiderlings(origin: Vector2, count: int) -> void:
 		var spider := SPIDERLING_SCENE.instantiate()
 		var offset := Vector2(-18.0 - float(i) * 14.0, -8.0)
 		spider.global_position = Vector2(origin.x + offset.x, 318.0)
-		living_spiderlings += 1
 		if spider.has_signal("died"):
 			spider.died.connect(_on_spiderling_died)
 		if lvl != null and lvl.has_method("register_spawned_enemy"):

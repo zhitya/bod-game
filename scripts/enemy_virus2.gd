@@ -1,6 +1,7 @@
 extends CharacterBody2D
 
-## Biome 1 ranged pathogen (Virus 2): maintains preferred standoff distance, telegraphs, and fires acid spores.
+## Biome 1 ranged pathogen (Virus 2): keeps its distance, changes position after every shot and leads the hero.
+## Every third shot is a three-spore fan with a longer windup.
 ## Respects GameState.enemy_time_scale and difficulty HP/damage multipliers.
 signal died(enemy: Node2D)
 signal projectile_fired(projectile: Node2D)
@@ -44,7 +45,13 @@ var telegraph_timer: float = 0.0
 var hit_flash_timer: float = 0.0
 var knockback_vel: Vector2 = Vector2.ZERO
 var _aim_dir: Vector2 = Vector2.LEFT
+var _shots: int = 0
+var _tell_time: float = 0.38
+var _strafe: float = 1.0
+var _stuck_time: float = 0.0
+var _spit_frames: float = 0.0
 var _player: Node2D = null
+var brain: FoeBrain = null
 
 
 func _ready() -> void:
@@ -52,6 +59,7 @@ func _ready() -> void:
 	spawn_pos = global_position
 	bob_time = randf() * TAU
 	contact_hitbox.set_meta("contact_damage", contact_damage)
+	brain = FoeBrain.new(self, sprite, "virus2")
 	GameState.apply_sguvno_if_active(sprite, Vector2(0.95, 0.95))
 
 
@@ -60,6 +68,7 @@ func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> void:
 		return
 	var eff: float = float(amount) if amount >= 999 else float(amount) * GameState.get_player_shot_damage_mult()
 	hp -= eff
+	brain.on_hit()
 	hit_flash_timer = 0.08
 	sprite.modulate = Color(2.4, 2.4, 2.4, 1.0)
 	if source_position != Vector2.ZERO:
@@ -87,12 +96,13 @@ func _physics_process(delta: float) -> void:
 
 	bob_time += dt * bob_frequency
 	shoot_timer = max(0.0, shoot_timer - dt)
+	brain.tick(dt)
 
 	var desired_vel: Vector2 = Vector2.ZERO
 
 	match state:
 		State.PATROL:
-			if player_alive and dist <= detect_radius:
+			if player_alive and dist <= detect_radius * brain.sight():
 				state = State.ENGAGE
 			else:
 				if global_position.x >= spawn_pos.x + patrol_distance:
@@ -103,7 +113,7 @@ func _physics_process(delta: float) -> void:
 				desired_vel = Vector2(patrol_dir * patrol_speed, (target_y - global_position.y) * 4.0)
 				facing = patrol_dir
 		State.ENGAGE:
-			if not player_alive or dist > detect_radius * 1.4:
+			if not player_alive or dist > detect_radius * 1.4 * brain.sight():
 				state = State.PATROL
 			else:
 				var to_player: Vector2 = target_pos - global_position
@@ -114,19 +124,30 @@ func _physics_process(delta: float) -> void:
 					move_x = sign(to_player.x) * move_speed
 				elif dist < preferred_distance - 36.0:
 					move_x = -sign(to_player.x) * (move_speed * 0.75)
+				else:
+					move_x = _strafe * move_speed * 0.55
 				var desired_y: float = target_pos.y - 34.0 + sin(bob_time * 1.3) * bob_amplitude
-				desired_vel = Vector2(move_x, clamp((desired_y - global_position.y) * 2.5, -55.0, 55.0))
+				desired_vel = Vector2(move_x, clamp((desired_y - global_position.y) * 2.5, -55.0, 55.0)) + brain.spread(34.0) * 60.0
+				_stuck_time = _stuck_time + dt if is_on_wall() else max(0.0, _stuck_time - dt)
+				if _stuck_time > 0.15:
+					_strafe = -_strafe if _stuck_time > 1.2 else _strafe
+					desired_vel.y = -move_speed
 				if shoot_timer <= 0.0 and dist <= detect_radius:
 					_aim_dir = to_player.normalized()
-					telegraph_timer = telegraph_duration
+					_tell_time = telegraph_duration * (1.6 if _shots % 3 == 2 else 1.0)
+					telegraph_timer = _tell_time
+					brain.tell()
 					state = State.TELEGRAPH
 		State.TELEGRAPH:
 			desired_vel = Vector2(0.0, sin(bob_time * 3.0) * 10.0)
 			telegraph_timer -= dt
-			if not GameState.sguvno_mode:
-				sprite.frame = 4
+			brain.pose_windup(1.0 - telegraph_timer / _tell_time)
 			if telegraph_timer <= 0.0:
+				if player_alive:
+					_aim_dir = brain.lead(muzzle.global_position, target_pos, _player, projectile_speed)
 				_fire_acid_orb()
+				_spit_frames = 0.18
+				_strafe = 1.0 if randf() < 0.5 else -1.0
 				shoot_timer = shoot_cooldown
 				state = State.ENGAGE
 
@@ -138,22 +159,33 @@ func _physics_process(delta: float) -> void:
 	if is_on_wall() and state == State.PATROL:
 		patrol_dir = -patrol_dir
 
-	sprite.flip_h = facing < 0.0
+	brain.face(facing)
 	muzzle.position.x = 11.0 * facing
 
 	if state != State.TELEGRAPH or GameState.sguvno_mode:
 		anim_timer += dt
 		if anim_timer >= 0.11:
 			anim_timer = 0.0
-			anim_frame = (anim_frame + 1) % (2 if GameState.sguvno_mode else 4)
-			sprite.frame = anim_frame
+			anim_frame = (anim_frame + 1) % 2
+			if GameState.sguvno_mode:
+				sprite.frame = anim_frame
+		_spit_frames = max(0.0, _spit_frames - dt)
+		if not GameState.sguvno_mode:
+			if _spit_frames > 0.0:
+				brain.pose_attack(1.0 - _spit_frames / 0.18)
+			elif hit_flash_timer > 0.0:
+				brain.pose_hurt()
+			else:
+				brain.pose_move(dt, 0.10)
 
 
 func _fire_acid_orb() -> void:
-	var bullet := ENEMY_BULLET_SCENE.instantiate()
-	bullet.global_position = muzzle.global_position
-	bullet.setup(_aim_dir, projectile_speed, projectile_damage)
-	projectile_fired.emit(bullet)
+	_shots += 1
+	for a: float in ([-0.26, 0.0, 0.26] if _shots % 3 == 0 else [0.0]):
+		var bullet := ENEMY_BULLET_SCENE.instantiate()
+		bullet.global_position = muzzle.global_position
+		bullet.setup(_aim_dir.rotated(a), projectile_speed, projectile_damage)
+		projectile_fired.emit(bullet)
 	AudioManager.play_sfx("virus2_spit", -5.0, 0.10, 60, true)
 
 
@@ -170,8 +202,7 @@ func _die() -> void:
 	AudioManager.play_sfx("sguvno_splat" if GameState.sguvno_mode else "virus1_die", -4.0, 0.10, 45, true)
 
 	_spawn_death_particles()
-	if not GameState.sguvno_mode:
-		sprite.frame = 5
+	brain.play_death(0.18)
 	await get_tree().create_timer(0.18).timeout
 	if is_instance_valid(self):
 		queue_free()

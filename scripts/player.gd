@@ -54,6 +54,8 @@ const MUZZLE_RADIUS: float = 9.0
 var current_hp: float = 5.0
 var owned_weapons: Array[WeaponData] = []
 var weapon_index: int = 0
+## Peaceful scenes (the metro settlement) hold every weapon in its holster.
+var weapons_locked: bool = false
 ## Endless-only weapon ladder. Campaign tiers stay untouched.
 var endless_carbine_tier: int = 1
 var endless_shotgun: bool = false
@@ -318,6 +320,8 @@ func _standing_on_one_way() -> bool:
 
 
 func trigger_dash() -> bool:
+	if carried_cargo is HeavyCargo:
+		return false
 	if is_dead or is_rooted_by_weapon or slime_overlap_count > 0 or GameState.is_endless_run() or GameState.dash_level <= 0 or dash_timer > 0.0 or dash_cd > 0.0:
 		return false
 	is_climbing = false
@@ -683,9 +687,12 @@ func _physics_process(delta: float) -> void:
 		move_scale = 0.72
 	elif slow_debuff_timer > 0.0:
 		move_scale = 0.62
+	var heavy_load: bool = carried_cargo is HeavyCargo
+	if heavy_load:
+		move_scale *= HeavyCargo.MOVE_SCALE
 	var eff_move_speed: float = move_speed * run_speed_mult * move_scale
 	var jump_scale: float = 0.74 if slime_overlap_count > 0 else (0.88 if water_overlap_count > 0 else 1.0)
-	var eff_jump_vel: float = jump_velocity * jump_scale
+	var eff_jump_vel: float = jump_velocity * jump_scale * (HeavyCargo.JUMP_SCALE if heavy_load else 1.0)
 	var climb_axis: float = Input.get_axis("climb_up", "climb_down")
 	var space_pressed_now: bool = _space_jump_just_pressed
 	_space_jump_just_pressed = false
@@ -758,7 +765,7 @@ func _physics_process(delta: float) -> void:
 		dash_changed.emit(dash_cd <= 0.0, 1.0 - (dash_cd / d_max), GameState.dash_level)
 
 	var is_dashing: bool = dash_timer > 0.0
-	var wants_shoot: bool = Input.is_action_pressed("shoot") or force_shoot_held
+	var wants_shoot: bool = (Input.is_action_pressed("shoot") or force_shoot_held) and not weapons_locked
 
 	# 0.75. Magazine reload countdown and weapon movement-root check (Minigun)
 	if weapon != null and weapon.mag_size > 0:
@@ -789,7 +796,7 @@ func _physics_process(delta: float) -> void:
 			dash_timer = 0.0
 			is_climbing = false
 		# 1. Jetpack thrust (hold Shift or RMB: 6.5s / 10.0s flight, falls at 0, recharges on floor)
-		var wants_fly: bool = has_jetpack and not is_rooted_by_weapon and (Input.is_key_pressed(KEY_SHIFT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT))
+		var wants_fly: bool = has_jetpack and not heavy_load and not is_rooted_by_weapon and (Input.is_key_pressed(KEY_SHIFT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT))
 		jetpack_flying = false
 		if wants_fly and not jetpack_exhausted and jetpack_fuel > 0.0:
 			is_climbing = false

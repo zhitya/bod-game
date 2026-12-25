@@ -1,67 +1,50 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://scripts/cutscene_metro_cocoon.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/sprites/metro/bg_metro_cocoon.png" id="2_bg"]
-[ext_resource type="Texture2D" path="res://assets/sprites/player.png" id="3_hero"]
-[ext_resource type="Texture2D" path="res://assets/sprites/metro/prop_hero_cocoon.png" id="4_cocoon"]
-[ext_resource type="Texture2D" path="res://assets/sprites/metro/enemy_metro_spider.png" id="5_spider"]
 
 [node name="CutsceneMetroCocoon" type="Node2D"]
 script = ExtResource("1_script")
 
-[node name="BG" type="Sprite2D" parent="."]
-texture = ExtResource("2_bg")
-centered = false
+[node name="Backdrop" type="ColorRect" parent="."]
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 660.0
+offset_bottom = 380.0
+color = Color(0.02, 0.015, 0.03, 1)
 
-[node name="HeroSprite" type="Sprite2D" parent="."]
-position = Vector2(250, 248)
-scale = Vector2(2, 2)
-texture = ExtResource("3_hero")
-hframes = 6
-frame = 5
-
-[node name="CocoonSprite" type="Sprite2D" parent="."]
-visible = false
-position = Vector2(250, 236)
-texture = ExtResource("4_cocoon")
-
-[node name="SpiderSprite" type="Sprite2D" parent="."]
-position = Vector2(520, 252)
-scale = Vector2(2, 2)
-texture = ExtResource("5_spider")
-hframes = 6
-flip_h = true
+[node name="Stage" type="Node2D" parent="."]
 
 [node name="UI" type="CanvasLayer" parent="."]
-
-[node name="Title" type="Label" parent="UI"]
-offset_left = 16.0
-offset_top = 10.0
-offset_right = 624.0
-offset_bottom = 28.0
-theme_override_colors/font_color = Color(0.92, 0.86, 0.72, 1)
-theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.11, 1)
-theme_override_constants/outline_size = 3
-theme_override_font_sizes/font_size = 11
-horizontal_alignment = 1
-
-[node name="Caption" type="Label" parent="UI"]
-offset_left = 24.0
-offset_top = 312.0
-offset_right = 616.0
-offset_bottom = 348.0
-theme_override_colors/font_color = Color(0.94, 0.9, 0.82, 1)
-theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.11, 1)
-theme_override_constants/outline_size = 3
-theme_override_font_sizes/font_size = 10
-horizontal_alignment = 1
-autowrap_mode = 3
 
 [node name="Fade" type="ColorRect" parent="UI"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 mouse_filter = 2
-color = Color(0.04, 0.03, 0.05, 0)
+color = Color(0, 0, 0, 1)
+
+[node name="CaptionBox" type="ColorRect" parent="UI"]
+offset_top = 316.0
+offset_right = 640.0
+offset_bottom = 360.0
+color = Color(0.03, 0.02, 0.04, 0.86)
+
+[node name="Caption" type="Label" parent="UI/CaptionBox"]
+offset_left = 40.0
+offset_top = 4.0
+offset_right = 600.0
+offset_bottom = 40.0
+theme_override_colors/font_color = Color(0.96, 0.92, 0.84, 1)
+theme_override_font_sizes/font_size = 11
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Skip" type="Label" parent="UI"]
+offset_left = 500.0
+offset_top = 6.0
+offset_right = 630.0
+offset_bottom = 20.0
+theme_override_colors/font_color = Color(0.8, 0.78, 0.74, 0.6)
+theme_override_font_sizes/font_size = 8
+horizontal_alignment = 2

@@ -4,7 +4,7 @@ extends CharacterBody2D
 ## Power 1: Rotary Minigun fires 50 VERY FAST bullets (340 px/s) every 12.0 seconds (with 1.25s spin-up + smooth sweep + 2.2s overheat).
 ## Power 2: Opens rear infected troop hatch to deploy waves of Infected Soldiers (AK-47) continuously!
 ## Power 3: Infrequent Parabolic Grenade Launcher lobs grenades over concrete cover (NEVER during Minigun spinup/fire).
-## Zonal Damage: Armored Hull = 0.35x (grey sparks), Top Minigun Turret = 1.0x (1.25x during overheat/hatch open!).
+## Zonal Damage: Armored Hull = 0.50x (grey sparks), Top Minigun Turret = 1.0x (1.25x during overheat/hatch open!).
 signal died(enemy: Node2D)
 signal projectile_fired(projectile: Node2D)
 signal boss_health_changed(current_hp: float, max_hp: float, boss_name: String)
@@ -14,7 +14,7 @@ signal boss_warning(text: String)
 enum State { IDLE_DRIVE, SPINUP, MINIGUN_FIRE, OVERHEAT, SPAWN_TROOPS, REPOSITION, DEAD }
 
 @export var boss_name: String = "ARMORED APC (BIOME 2)"
-@export var base_max_hp: int = 250
+@export var base_max_hp: int = 210
 @export var contact_damage: int = 2
 @export var coin_reward: int = 500
 @export var minigun_interval: float = 12.0
@@ -41,8 +41,8 @@ const GRENADE_SCENE: PackedScene = preload("res://scenes/boss2_grenade.tscn")
 @onready var troop_hatch: Marker2D = $TroopHatch
 @onready var warn_line: Line2D = $WarnLine
 
-var scaled_max_hp: float = 270.0
-var hp: float = 270.0
+var scaled_max_hp: float = 210.0
+var hp: float = 210.0
 var state: State = State.IDLE_DRIVE
 var facing: float = -1.0
 var minigun_cd: float = 3.2  # First barrage early so player learns the rhythm, then strictly every 12.0s
@@ -66,7 +66,7 @@ func _ready() -> void:
 	boss_name = Loc.t("boss2_name")
 	Loc.language_changed.connect(_on_language_changed)
 	contact_hitbox.set_meta("contact_damage", contact_damage)
-	hull_hurtbox.set_meta("damage_multiplier", 0.35)
+	hull_hurtbox.set_meta("damage_multiplier", 0.50)
 	hull_hurtbox.set_meta("is_armor", true)
 	turret_hurtbox.set_meta("damage_multiplier", 1.0)
 	turret_hurtbox.set_meta("is_armor", false)

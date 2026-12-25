@@ -5,9 +5,9 @@
 [resource]
 script = ExtResource("1_script")
 mood_name = "Stall Delivery"
-sky_tint = Color(0.88, 0.84, 0.76, 1)
-far_tint = Color(0.845, 0.806, 0.730, 1)
-mid_tint = Color(0.827, 0.790, 0.714, 1)
-world_tint = Color(1.0, 1.0, 1.0, 1)
-spore_amount = 30
-spore_color = Color(0.62, 0.58, 0.50, 0.34)
+sky_tint = Color(1, 1, 1, 1)
+far_tint = Color(1, 1, 1, 1)
+mid_tint = Color(1, 1, 1, 1)
+world_tint = Color(1, 1, 1, 1)
+spore_amount = 34
+spore_color = Color(0.56, 0.72, 0.64, 0.34)

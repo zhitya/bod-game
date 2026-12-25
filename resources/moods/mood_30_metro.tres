@@ -5,9 +5,9 @@
 [resource]
 script = ExtResource("1_script")
 mood_name = "Brood Nest"
-sky_tint = Color(0.86, 0.78, 0.74, 1)
-far_tint = Color(0.826, 0.749, 0.710, 1)
-mid_tint = Color(0.808, 0.733, 0.696, 1)
-world_tint = Color(1.0, 1.0, 1.0, 1)
-spore_amount = 26
-spore_color = Color(0.62, 0.58, 0.50, 0.34)
+sky_tint = Color(1.06, 0.92, 0.9, 1)
+far_tint = Color(1.05, 0.92, 0.9, 1)
+mid_tint = Color(1.02, 0.92, 0.9, 1)
+world_tint = Color(1, 0.95, 0.93, 1)
+spore_amount = 30
+spore_color = Color(0.82, 0.62, 0.54, 0.42)

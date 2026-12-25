@@ -19,7 +19,7 @@ script = ExtResource("1_script")
 kind = 1
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
-position = Vector2(0, -7)
+position = Vector2(0, -9)
 texture = ExtResource("2_tex")
 hframes = 6
 
