@@ -137,7 +137,7 @@
 - **Місто, метро-перехід і прототип лабораторії:**
   - `bg_city_mid.png` лишається спільним `640×540` шаром Біому 2; вікна перемальовані як розбиті або забиті дошками.
   - Сектор 15: `LyceumLandmark` у `level_15.tscn`, скрипт `scripts/sector15_lyceum.gd`, спрайт `bg_lyceum_31.png`, підпис через `Loc`. Шар не повторюється і не змінює `tile_map_data`.
-  - `level.gd::_on_next_level_requested`: Сектор 20 → `GameState.go_to_metro_transition()`; Сектор 30 → `GameState.go_to_lab_story()`. `go_to_level(21)` також показує метро-комікс, доки `metro_comic_seen` хибний. `has_next_level()` лишає кнопку «далі» після Сектора 30, доки `lab_prototype_seen` хибний.
+  - `level.gd::_on_next_level_requested`: Сектор 20 → `GameState.go_to_metro_transition()`; Сектор 30 → `GameState.go_to_lab_story()`. `go_to_level(21)` також показує цю катсцену (`cutscene_metro_descent.tscn`), доки `metro_comic_seen` хибний. `has_next_level()` лишає кнопку «далі» після Сектора 30, доки `lab_prototype_seen` хибний.
   - Прототип `lab_prototype.gd`: межі `1920×360`, шафа `lab_cabinet.gd` у групі `interactable`, тунель вмикається після зсуву шафи. Кінцівка — титри зі стислим стрибком часу й арена `bg_lab_arena.png`. Бос не спавниться.
 
 ## 7. Контракти `v1.8`: `FoeBrain`, `PuzzleDirector`, лабораторія `[Implemented]`
@@ -147,3 +147,8 @@
 - **`dark_subroom.gd`:** `resize(center, size)`, `light_up()`, `flicker`.
 - **`scripts/lab/`:** `LabGasZone`, `LabDisinfection`, `LabFormula`, `LabCode`, `LabDoor`; збирає `lab_prototype.gd`.
 - Ефекти ворогів додаються поруч із контейнером `Entities/Enemies`, у ньому лежать тільки вороги.
+
+## 8. `cutscene_metro_descent.gd` `[Implemented]`
+- Кадри — окремі методи `_shot_*`, їх по черзі викликає `_run()`. `_clear()` зупиняє всі `Tween` кадру й очищує `Stage`.
+- Пропуск кадру: `_next = true`; `_wait()`, `_fade_to()` і `_sfx()` це перевіряють, тож звуки пропущеного кадру не грають.
+- Усі виходи йдуть через `_enter_metro()`: захист від повторного входу, запис `metro_comic_seen`, відкладена зміна сцени. Ім'я прапорця не змінено, щоб збереження гравців лишилися чинними.

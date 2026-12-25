@@ -27,7 +27,7 @@ const SAVE_TEMP_PATH: String = "user://save_bod.json.tmp"
 const MAIN_MENU_SCENE_PATH: String = "res://scenes/main_menu.tscn"
 const INTRO_COMIC_SCENE_PATH: String = "res://scenes/intro_comic.tscn"
 const BIOME2_COMIC_SCENE_PATH: String = "res://scenes/biome2_comic.tscn"
-const METRO_COMIC_SCENE_PATH: String = "res://scenes/metro_comic.tscn"
+const METRO_COMIC_SCENE_PATH: String = "res://scenes/cutscene_metro_descent.tscn"
 const LAB_COMIC_SCENE_PATH: String = "res://scenes/lab_comic.tscn"
 const LAB_PROTOTYPE_SCENE_PATH: String = "res://scenes/lab_prototype.tscn"
 const ENDLESS_MENU_SCENE_PATH: String = "res://scenes/endless_menu.tscn"
@@ -118,7 +118,7 @@ var campaign_run_is_replay: bool = false
 var endless_banked_coins: int = 0
 var endless_run_coins: int = 0
 var biome2_comic_seen: bool = false
-## One-time city-to-metro comic after Sector 20.
+## One-time city-to-metro cutscene after Sector 20.
 var metro_comic_seen: bool = false
 ## One-time lab arrival comic and story prototype after Sector 30.
 var lab_comic_seen: bool = false
@@ -803,14 +803,14 @@ func go_to_level(level_idx: int) -> void:
 	if current_level_index == 11 and not biome2_comic_seen:
 		get_tree().change_scene_to_file(BIOME2_COMIC_SCENE_PATH)
 		return
-	# First entry into the metro plays the ruined-boss / descent comic once.
+	# First entry into the metro plays the city-to-metro cutscene once.
 	if current_level_index == 21 and not metro_comic_seen:
 		get_tree().change_scene_to_file(METRO_COMIC_SCENE_PATH)
 		return
 	get_tree().change_scene_to_file(get_level_path(current_level_index))
 
 
-## Launch the city-to-metro comic after Sector 20.
+## Launch the city-to-metro cutscene after Sector 20.
 func go_to_metro_transition() -> void:
 	get_tree().paused = false
 	current_secret_stage = ""

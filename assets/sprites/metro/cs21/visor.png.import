@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cj2cgvlax46ap"
-path="res://.godot/imported/panel_1.png-66f7446c90cffbaf38ba5f774fb02692.ctex"
+uid="uid://behbjhir3j3qj"
+path="res://.godot/imported/visor.png-242df89c2609270057a3ebe4f84b42b9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/metro_comic/panel_1.png"
-dest_files=["res://.godot/imported/panel_1.png-66f7446c90cffbaf38ba5f774fb02692.ctex"]
+source_file="res://assets/sprites/metro/cs21/visor.png"
+dest_files=["res://.godot/imported/visor.png-242df89c2609270057a3ebe4f84b42b9.ctex"]
 
 [params]
 

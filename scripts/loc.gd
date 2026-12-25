@@ -1813,32 +1813,76 @@ const STRINGS: Dictionary = {
 		"uk": "Ліцей № 31",
 	},
 
-	# --- City to metro comic after Sector 20 ---
-	"m3c_header": {"en": "CITY EXIT", "de": "STADTAUSGANG", "uk": "ВИХІД З МІСТА"},
-	"m3c_finish": {"en": "Enter the Metro", "de": "Metro betreten", "uk": "Увійти в метро"},
-	"m3c_p1_tag": {"en": "PAST THE RUINED BOSS", "de": "AM ZERSTÖRTEN BOSS VORBEI", "uk": "ПОВЗ ЗРУЙНОВАНОГО БОСА"},
-	"m3c_p1_text": {
-		"en": "The armored wreck still smokes in the street. The survivor walks past it and keeps looking.",
-		"de": "Das gepanzerte Wrack raucht noch auf der Straße. Der Überlebende geht daran vorbei und sucht weiter.",
-		"uk": "Броньований уламок ще димить на вулиці. Герой минає його і шукає далі.",
+	# --- City to metro cutscene after Sector 20 ---
+	"cs21_skip": {
+		"en": "[Space] next   [Esc] skip",
+		"de": "[Leertaste] weiter   [Esc] überspringen",
+		"uk": "[Пробіл] далі   [Esc] пропустити",
 	},
-	"m3c_p2_tag": {"en": "A METRO ENTRANCE", "de": "EIN METRO-EINGANG", "uk": "ВХІД У МЕТРО"},
-	"m3c_p2_text": {
-		"en": "Behind the wreck, stairs drop into a dark metro mouth that the fighting never sealed.",
-		"de": "Hinter dem Wrack führen Stufen in einen dunklen Metroeingang, den der Kampf nicht versiegelt hat.",
-		"uk": "За уламком сходи ведуть у темний вхід метро, який бій так і не запечатав.",
+	"cs21_wreck": {
+		"en": "The armor has gone silent. The city has not.",
+		"de": "Der Panzer schweigt. Die Stadt nicht.",
+		"uk": "Броньовик замовк. А місто ще ні.",
 	},
-	"m3c_p3_tag": {"en": "THE POSTER", "de": "DAS PLAKAT", "uk": "ПЛАКАТ"},
-	"m3c_p3_text": {
-		"en": "A torn poster by the stairs says every answer will be found down here.",
-		"de": "Ein zerrissenes Plakat an der Treppe sagt, dass hier unten alle Antworten liegen.",
-		"uk": "Подертий плакат біля сходів каже, що всі відповіді знайдуться тут, унизу.",
+	"cs21_door": {
+		"en": "The last door that still stands leads down.",
+		"de": "Die letzte Tür, die noch steht, führt nach unten.",
+		"uk": "Єдиний уцілілий вхід веде вниз.",
 	},
-	"m3c_p4_tag": {"en": "THE DESCENT", "de": "DER ABSTIEG", "uk": "СПУСК"},
-	"m3c_p4_text": {
-		"en": "The survivor goes down into the metro and continues the search.",
-		"de": "Der Überlebende steigt in die Metro hinab und sucht weiter.",
-		"uk": "Герой спускається в метро і продовжує пошук.",
+	"cs21_poster_title": {
+		"en": "ALL ANSWERS ARE BELOW",
+		"de": "ALLE ANTWORTEN SIND UNTEN",
+		"uk": "УСІ ВІДПОВІДІ ВНИЗУ",
+	},
+	"cs21_poster_warn": {
+		"en": "DO NOT GO",
+		"de": "GEH NICHT",
+		"uk": "НЕ ЙДИ ТУДИ",
+	},
+	"cs21_poster": {
+		"en": "Someone knew the way to the laboratory. And someone tried hard to stop the others.",
+		"de": "Jemand kannte den Weg zum Labor. Und jemand wollte die anderen aufhalten.",
+		"uk": "Хтось знав дорогу до лабораторії. І хтось дуже хотів зупинити інших.",
+	},
+	"cs21_howl": {
+		"en": "The whole quarter came to the sound of the shots.",
+		"de": "Die Schüsse haben das ganze Viertel gerufen.",
+		"uk": "На постріли збігся весь квартал.",
+	},
+	"cs21_decide": {
+		"en": "One grenade. One door. Down it is.",
+		"de": "Eine Granate. Eine Tür. Also nach unten.",
+		"uk": "Одна граната. Одні двері. Отже, вниз.",
+	},
+	"cs21_sealed": {
+		"en": "The city stayed on the other side.",
+		"de": "Die Stadt blieb auf der anderen Seite.",
+		"uk": "Місто лишилося по той бік.",
+	},
+	"cs21_down": {
+		"en": "The escalator stopped long ago. The lamps on it did not.",
+		"de": "Die Rolltreppe steht seit Langem. Ihre Lampen nicht.",
+		"uk": "Ескалатор давно стоїть. А лампи на ньому горять.",
+	},
+	"cs21_steps": {
+		"en": "He hears only his own steps. For now.",
+		"de": "Er hört nur seine eigenen Schritte. Noch.",
+		"uk": "Він чує лише власні кроки. Поки що.",
+	},
+	"cs21_lamps": {
+		"en": "The light comes on by itself. There is power here. And there is somebody.",
+		"de": "Das Licht geht von selbst an. Hier gibt es Strom. Und hier ist jemand.",
+		"uk": "Світло вмикається саме. Тут є струм. І тут хтось є.",
+	},
+	"cs21_title": {
+		"en": "BIOME 3",
+		"de": "BIOM 3",
+		"uk": "БІОМ 3",
+	},
+	"cs21_title_sub": {
+		"en": "The metro no one came back from",
+		"de": "Die Metro, aus der niemand zurückkam",
+		"uk": "Метро, з якого ніхто не повернувся",
 	},
 
 	# --- Lab arrival comic after Sector 30 ---
