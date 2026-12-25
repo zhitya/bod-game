@@ -26,9 +26,9 @@ const SAVE_BACKUP_PATH: String = "user://save_bod.json.bak"
 const SAVE_TEMP_PATH: String = "user://save_bod.json.tmp"
 const MAIN_MENU_SCENE_PATH: String = "res://scenes/main_menu.tscn"
 const INTRO_SCENE_PATH: String = "res://scenes/cutscene_intro.tscn"
-const BIOME2_COMIC_SCENE_PATH: String = "res://scenes/biome2_comic.tscn"
+const CITY_ROAD_SCENE_PATH: String = "res://scenes/cutscene_city_road.tscn"
 const METRO_COMIC_SCENE_PATH: String = "res://scenes/cutscene_metro_descent.tscn"
-const LAB_COMIC_SCENE_PATH: String = "res://scenes/lab_comic.tscn"
+const LAB_ARRIVAL_SCENE_PATH: String = "res://scenes/cutscene_lab_arrival.tscn"
 const LAB_PROTOTYPE_SCENE_PATH: String = "res://scenes/lab_prototype.tscn"
 const ENDLESS_MENU_SCENE_PATH: String = "res://scenes/endless_menu.tscn"
 const ENDLESS_ARENA_SCENE_PATH: String = "res://scenes/endless_arena.tscn"
@@ -120,7 +120,7 @@ var endless_run_coins: int = 0
 var biome2_comic_seen: bool = false
 ## One-time city-to-metro cutscene after Sector 20.
 var metro_comic_seen: bool = false
-## One-time lab arrival comic and story prototype after Sector 30.
+## One-time lab arrival cutscene and story prototype after Sector 30.
 var lab_comic_seen: bool = false
 var lab_prototype_seen: bool = false
 
@@ -799,9 +799,9 @@ func go_to_level(level_idx: int) -> void:
 	if metro_story_stage == METRO_STORY_SETTLEMENT:
 		get_tree().change_scene_to_file(METRO_SETTLEMENT_PATH)
 		return
-	# First entry into Biome 2 plays the goodbye / city-horizon comic once.
+	# First entry into Biome 2 plays the road-to-the-city cutscene once.
 	if current_level_index == 11 and not biome2_comic_seen:
-		get_tree().change_scene_to_file(BIOME2_COMIC_SCENE_PATH)
+		get_tree().change_scene_to_file(CITY_ROAD_SCENE_PATH)
 		return
 	# First entry into the metro plays the city-to-metro cutscene once.
 	if current_level_index == 21 and not metro_comic_seen:
@@ -817,12 +817,12 @@ func go_to_metro_transition() -> void:
 	get_tree().change_scene_to_file(METRO_COMIC_SCENE_PATH)
 
 
-## Launch the post-Sector-30 lab story: arrival comic, then the maze prototype.
+## Launch the post-Sector-30 lab story: arrival cutscene, then the maze prototype.
 func go_to_lab_story() -> void:
 	get_tree().paused = false
 	current_secret_stage = ""
 	if not lab_comic_seen:
-		get_tree().change_scene_to_file(LAB_COMIC_SCENE_PATH)
+		get_tree().change_scene_to_file(LAB_ARRIVAL_SCENE_PATH)
 		return
 	go_to_lab_prototype()
 
@@ -834,11 +834,11 @@ func go_to_lab_prototype() -> void:
 	get_tree().change_scene_to_file(LAB_PROTOTYPE_SCENE_PATH)
 
 
-## Launch the 4-panel Biome 1 -> Biome 2 transition comic before Sector 11.
+## Launch the Biome 1 -> Biome 2 cutscene before Sector 11.
 func go_to_biome2_transition() -> void:
 	get_tree().paused = false
 	current_secret_stage = ""
-	get_tree().change_scene_to_file(BIOME2_COMIC_SCENE_PATH)
+	get_tree().change_scene_to_file(CITY_ROAD_SCENE_PATH)
 
 
 ## Launch one of the 3 secret Hell levels (1..3) under Veteran combat rules.

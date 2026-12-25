@@ -1558,21 +1558,11 @@ const STRINGS: Dictionary = {
 	},
 	"cs16_btn_next": {"en": "Sector 17", "de": "Sektor 17", "uk": "Сектор 17"},
 
-	# --- Buttons shared by the comic scenes ---
+	# --- Shared button ---
 	"intro_next": {
 		"en": "Next [Space]",
 		"de": "Weiter [Space]",
 		"uk": "Далі [Space]",
-	},
-	"intro_prev": {
-		"en": "Back",
-		"de": "Zurück",
-		"uk": "Назад",
-	},
-	"intro_skip": {
-		"en": "Skip [ESC]",
-		"de": "Überspringen [ESC]",
-		"uk": "Пропустити [ESC]",
 	},
 
 	# --- Intro cutscene ---
@@ -1652,6 +1642,113 @@ const STRINGS: Dictionary = {
 		"uk": "Відповідь досі лежить у тій самій лабораторії. Дійди до неї.",
 	},
 
+	# --- Road to the city and lab arrival cutscenes ---
+	"road_heart": {
+		"en": "The first heart of the hive has stopped.",
+		"de": "Das erste Herz des Schwarms steht still.",
+		"uk": "Перше серце вулика зупинилося.",
+	},
+	"road_ampoule": {
+		"en": "Something was left inside it. An ampoule from the laboratory.",
+		"de": "Darin steckte etwas. Eine Ampulle aus dem Labor.",
+		"uk": "Усередині лишилася ампула. З тієї самої лабораторії.",
+	},
+	"road_cure": {
+		"en": "So somebody was looking for a cure.",
+		"de": "Also hat jemand nach einem Heilmittel gesucht.",
+		"uk": "Отже, хтось шукав ліки.",
+	},
+	"road_forest": {
+		"en": "The forest is silent for the first time.",
+		"de": "Der Wald schweigt zum ersten Mal.",
+		"uk": "Ліс уперше мовчить.",
+	},
+	"road_fox": {
+		"en": "Not everyone here fell ill.",
+		"de": "Nicht alle hier sind erkrankt.",
+		"uk": "Тут захворіли не всі.",
+	},
+	"road_town": {
+		"en": "ZAPORIZHZHIA",
+		"de": "SAPORISCHSCHJA",
+		"uk": "ЗАПОРІЖЖЯ",
+	},
+	"road_city": {
+		"en": "The way to the laboratory runs through the city.",
+		"de": "Der Weg zum Labor führt durch die Stadt.",
+		"uk": "Дорога до лабораторії йде через місто.",
+	},
+	"road_armed": {
+		"en": "The city did not empty out. It took up arms.",
+		"de": "Die Stadt ist nicht leer. Sie hat sich bewaffnet.",
+		"uk": "Місто не спорожніло. Воно озброїлося.",
+	},
+	"road_street": {
+		"en": "The searchlights still work. They are looking for the living.",
+		"de": "Die Scheinwerfer laufen noch. Sie suchen Lebende.",
+		"uk": "Прожектори досі працюють. Вони шукають живих.",
+	},
+	"road_title": {
+		"en": "BIOME 2",
+		"de": "BIOM 2",
+		"uk": "БІОМ 2",
+	},
+	"road_title_sub": {
+		"en": "The city that shoots first",
+		"de": "Die Stadt, die zuerst schießt",
+		"uk": "Місто, яке стріляє першим",
+	},
+	"lab_nest": {
+		"en": "The matriarch falls. The metro goes quiet.",
+		"de": "Die Matriarchin fällt. Die Metro verstummt.",
+		"uk": "Матка впала. Метро затихло.",
+	},
+	"lab_suit": {
+		"en": "One of her cocoons holds a suit of that same special squad.",
+		"de": "In einem ihrer Kokons steckt ein Anzug jenes Spezialtrupps.",
+		"uk": "В одному з її коконів костюм того самого спецзагону.",
+	},
+	"lab_map": {
+		"en": "In the glove, a map. The route ends at the laboratory.",
+		"de": "Im Handschuh eine Karte. Der Weg endet am Labor.",
+		"uk": "У рукавиці мапа. Шлях закінчується біля лабораторії.",
+	},
+	"lab_map_note": {
+		"en": "I CAME BACK TO CLOSE IT",
+		"de": "ICH KAM ZURÜCK, UM ES ZU SCHLIESSEN",
+		"uk": "Я ПОВЕРНУВСЯ, ЩОБ ЇЇ ЗАЧИНИТИ",
+	},
+	"lab_gallery": {
+		"en": "The old brick ends. Beyond it, someone keeps the lights on.",
+		"de": "Der alte Ziegel endet. Dahinter lässt jemand das Licht brennen.",
+		"uk": "Стара цегла скінчилася. Далі хтось стежить за світлом.",
+	},
+	"lab_gate": {
+		"en": "The doors took a rocket. They almost held.",
+		"de": "Die Türen fingen eine Rakete ab. Fast hätten sie gehalten.",
+		"uk": "У двері влучила ракета. Вони майже витримали.",
+	},
+	"lab_screens": {
+		"en": "The laboratory is empty. The cameras are on.",
+		"de": "Das Labor ist leer. Die Kameras laufen.",
+		"uk": "Лабораторія порожня. Але камери ввімкнулися.",
+	},
+	"lab_maze": {
+		"en": "The door shut behind him on its own.",
+		"de": "Die Tür schloss sich hinter ihm von selbst.",
+		"uk": "Двері за спиною зачинилися самі.",
+	},
+	"lab_title": {
+		"en": "GROUND ZERO LAB",
+		"de": "LABOR NULL",
+		"uk": "ЛАБОРАТОРІЯ «НУЛЬ»",
+	},
+	"lab_title_sub": {
+		"en": "Someone was expecting you",
+		"de": "Jemand hat dich erwartet",
+		"uk": "На тебе тут чекали",
+	},
+
 	# --- Secret New Year Level ---
 	"secret_coins": {"en": "COINS: %d", "de": "MÜNZEN: %d", "uk": "КОЇНИ: %d"},
 	"secret_prompt": {
@@ -1671,56 +1768,6 @@ const STRINGS: Dictionary = {
 	},
 
 	# --- Biome 2 Transition Cutscene (After Sector 10 Boss) ---
-	"b2_comic_header": {
-		"en": "CHAPTER II // CITY APPROACH",
-		"de": "KAPITEL II // STADTGRENZE",
-		"uk": "РОЗДІЛ II // ДОРОГА ДО МІСТА",
-	},
-	"b2_comic_finish": {
-		"en": "Enter Sector 11 [Space]",
-		"de": "Sektor 11 betreten [Space]",
-		"uk": "Увійти в Сектор 11 [Space]",
-	},
-	"b2_comic_p1_tag": {
-		"en": "FAREWELL TO THE INFECTED FOREST",
-		"de": "ABSCHIED VOM INFIZIERTEN WALD",
-		"uk": "ПРОЩАННЯ ІЗ ЗАРАЖЕНИМ ЛІСОМ",
-	},
-	"b2_comic_p1_text": {
-		"en": "With Inter Virus defeated, the toxic spores over the forest begin to fade. Looking back one last time, the lone survivor leaves the mutated woods behind.",
-		"de": "Nach dem Sieg über Inter Virus lichten sich die giftigen Sporen über dem Wald. Ein letzter Blick zurück — die infizierte Wildnis liegt hinter dir.",
-		"uk": "Після перемоги над Inter Virus отруйні спори над лісом поволі розсіюються. Востаннє озирнувшись, герой залишає заражену природу позаду.",
-	},
-	"b2_comic_p2_tag": {
-		"en": "RUINED CITY ON THE HORIZON",
-		"de": "RUINENSTADT AM HORIZONT",
-		"uk": "ЗРУЙНОВАНЕ МІСТО НА ГОРИЗОНТІ",
-	},
-	"b2_comic_p2_text": {
-		"en": "Ahead rises the skyline of the fallen city under a crimson smog sunset. Searchlights sweep shattered avenues where civilization made its final stand.",
-		"de": "Vor dir erhebt sich die Skyline der gefallenen Stadt im roten Smog. Scheinwerfer tasten zerstörte Alleen ab, in denen die Zivilisation zuletzt kämpfte.",
-		"uk": "Попереду на горизонті височіють силуети зруйнованого міста під багряним небом. Прожектори нишпорять по розбитих проспектах нового біому.",
-	},
-	"b2_comic_p3_tag": {
-		"en": "NEW CHALLENGES AHEAD",
-		"de": "NEUE GEFAHREN VORAUS",
-		"uk": "НОВІ ВИКЛИКИ ПОПЕРЕДУ",
-	},
-	"b2_comic_p3_text": {
-		"en": "Armed infected patrols, ballistic-shield SBU units, and armored convoys guard every street. Survival here will demand sharper reflexes and stronger gear.",
-		"de": "Bewaffnete Infizierte, SBU-Einheiten mit Schutzschilden und gepanzerte Konvois blockieren jede Straße. Hier zählt jeder Reflex und jedes Upgrade.",
-		"uk": "Озброєні патрулі, бійці СБУ зі щитами та броньовані заслони перекривають кожну вулицю. Попереду набагато жорсткіші випробування.",
-	},
-	"b2_comic_p4_tag": {
-		"en": "CLOSER TO THE CURE",
-		"de": "NÄHER AN DER HEILUNG",
-		"uk": "БЛИЖЧЕ ДО РОЗГАДКИ ТА ЛІКІВ",
-	},
-	"b2_comic_p4_text": {
-		"en": "Deep inside the city, the original research spire still broadcasts a faint signal. Every step brings you closer to the origin of the virus — and a possible cure.",
-		"de": "Tief in der Stadt sendet der alte Forschungsturm noch ein schwaches Signal. Jeder Schritt bringt dich näher zum Ursprung des Virus — und einer möglichen Heilung.",
-		"uk": "У глибині міста дослідницька вежа досі подає слабкий сигнал. Кожен крок наближає до розгадки появи вірусу — та можливого його лікування.",
-	},
 
 	# --- Endless Mode Independent Shop ---
 	"endless_shop_btn": {
@@ -1771,32 +1818,6 @@ const STRINGS: Dictionary = {
 	"endless_shop_shotgun": {"en": "Bio-Shotgun (%d)", "de": "Bio-Schrotflinte (%d)", "uk": "Біо-дробовик (%d)"},
 	"endless_shop_rail": {"en": "Rail-Pulse Mk.%d (%d)", "de": "Rail-Pulse Mk.%d (%d)", "uk": "Rail-Pulse Mk.%d (%d)"},
 	"endless_coins": {"en": "E-COINS: %d + %d", "de": "E-MÜNZEN: %d + %d", "uk": "E-КОЇНИ: %d + %d"},
-	"b2c_header": {"en": "BIOME TRANSIT", "de": "BIOM-ÜBERGANG", "uk": "ПЕРЕХІД БІОМУ"},
-	"b2c_finish": {"en": "Enter the City", "de": "Stadt betreten", "uk": "Увійти в місто"},
-	"b2c_p1_tag": {"en": "GOODBYE TO THE WILDS", "de": "ABSCHIED VOM WALD", "uk": "ПРОЩАННЯ З ДИКИМИ ЗЕМЛЯМИ"},
-	"b2c_p1_text": {
-		"en": "The infected wilds fall behind. The survivor leaves the trees, spores, and the first hive heart.",
-		"de": "Die infizierte Wildnis bleibt zurück. Der Überlebende lässt Bäume, Sporen und das erste Nest hinter sich.",
-		"uk": "Заражені дикі землі лишаються позаду. Герой полишає дерева, спори й перше серце вулика.",
-	},
-	"b2c_p2_tag": {"en": "CITY ON THE HORIZON", "de": "STADT AM HORIZONT", "uk": "МІСТО НА ОБРІЇ"},
-	"b2c_p2_text": {
-		"en": "A silent city waits beyond the overpass: brick blocks, dim lamps, and streets nobody cleaned.",
-		"de": "Hinter der Brücke wartet eine stille Stadt: Ziegel, matte Lampen und Straßen, die niemand mehr reinigt.",
-		"uk": "За естакадою чекає тихе місто: цегла, тьмяні ліхтарі й вулиці, яких ніхто вже не прибирає.",
-	},
-	"b2c_p3_tag": {"en": "NEW CHALLENGES", "de": "NEUE GEFAHREN", "uk": "НОВІ ВИПРОБУВАННЯ"},
-	"b2c_p3_text": {
-		"en": "Soldiers, shields, and tighter streets. The outbreak has learned to fight back.",
-		"de": "Soldaten, Schilde und enge Straßen. Der Ausbruch hat gelernt zurückzuschlagen.",
-		"uk": "Солдати, щити й тісні вулиці. Епідемія навчилася бити у відповідь.",
-	},
-	"b2c_p4_tag": {"en": "CLOSER TO THE CURE", "de": "NÄHER AM GEGENMITTEL", "uk": "БЛИЖЧЕ ДО ЛІКІВ"},
-	"b2c_p4_text": {
-		"en": "A cyan vial and a sealed lab door. The virus mystery may still hide a possible cure.",
-		"de": "Ein cyanfarbenes Fläschchen und eine versiegelte Labortür. Im Virus-Rätsel kann noch ein Gegenmittel liegen.",
-		"uk": "Бірюзова ампула й замкнені двері лабораторії. У таємниці вірусу ще може бути лік.",
-	},
 
 	# --- Sector 15 landmark ---
 	"sector15_lyceum": {
@@ -1875,28 +1896,6 @@ const STRINGS: Dictionary = {
 		"en": "The metro no one came back from",
 		"de": "Die Metro, aus der niemand zurückkam",
 		"uk": "Метро, з якого ніхто не повернувся",
-	},
-
-	# --- Lab arrival comic after Sector 30 ---
-	"l4c_header": {"en": "UNKNOWN MAP", "de": "UNBEKANNTE KARTE", "uk": "НЕВІДОМА МАПА"},
-	"l4c_finish": {"en": "Enter the Lab", "de": "Labor betreten", "uk": "Увійти в лабораторію"},
-	"l4c_p1_tag": {"en": "A MAP WITH NO NAME", "de": "KARTE OHNE NAMEN", "uk": "МАПА БЕЗ НАЗВИ"},
-	"l4c_p1_text": {
-		"en": "After the metro queen falls, the survivor finds an unknown map. Its route ends at a sealed lab.",
-		"de": "Nach dem Fall der Metro-Königin findet der Überlebende eine unbekannte Karte. Ihr Weg endet an einem versiegelten Labor.",
-		"uk": "Після падіння матки метро герой знаходить невідому мапу. Її шлях закінчується біля замкненої лабораторії.",
-	},
-	"l4c_p2_tag": {"en": "ROCKET-TORN DOORS", "de": "VON RAKETEN ZERRISSENE TÜREN", "uk": "ДВЕРІ, РОЗБИТІ РАКЕТОЮ"},
-	"l4c_p2_text": {
-		"en": "The lab doors are bent and scorched, as if a rocket hit them and still failed to open the way cleanly.",
-		"de": "Die Labortüren sind verbogen und versengt, als hätte eine Rakete sie getroffen und den Weg doch nicht sauber geöffnet.",
-		"uk": "Двері лабораторії погнуті й обпалені, ніби в них влучила ракета і все одно не відкрила шлях чисто.",
-	},
-	"l4c_p3_tag": {"en": "DARK CORRIDORS", "de": "DUNKLE GÄNGE", "uk": "ТЕМНІ КОРИДОРИ"},
-	"l4c_p3_text": {
-		"en": "Inside, the halls split into a maze. Many rooms stay dark. The search continues on foot.",
-		"de": "Drinnen teilen sich die Gänge zu einem Labyrinth. Viele Räume bleiben dunkel. Die Suche geht zu Fuß weiter.",
-		"uk": "Всередині коридори розходяться в лабіринт. Багато кімнат лишаються темними. Пошук триває пішки.",
 	},
 
 	# --- Lab prototype prompts and ending ---

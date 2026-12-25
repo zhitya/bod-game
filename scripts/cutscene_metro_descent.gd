@@ -375,22 +375,7 @@ func _shot_station() -> void:
 	await _wait(0.7)
 	queen.visible = false
 	await _strike(night[3])
-	var strip := _rect(Rect2(0.0, 118.0, 640.0, 76.0), Color(0.02, 0.02, 0.03, 0.0))
-	_tw().tween_property(strip, "color:a", 0.82, 0.4)
-	for row: Array in [["cs21_title", 30, 120.0, Color(1.0, 0.78, 0.32)], ["cs21_title_sub", 13, 164.0, Color(0.86, 0.92, 0.94)]]:
-		var l := Label.new()
-		l.position = Vector2(0.0, row[2])
-		l.size = Vector2(640.0, 40.0)
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.add_theme_font_size_override("font_size", row[1])
-		l.add_theme_color_override("font_color", row[3])
-		l.text = Loc.t(row[0])
-		l.modulate.a = 0.0
-		stage.add_child(l)
-		_tw().tween_property(l, "modulate:a", 1.0, 0.5).set_delay(0.2)
-	_sfx("gate_open", -5.0)
-	await _wait(2.8)
-	await _fade_to(1.0, 0.7)
+	await _title_card("cs21_title", "cs21_title_sub")
 
 
 ## An old lamp catches on the third try.

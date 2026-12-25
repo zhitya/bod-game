@@ -59,6 +59,8 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	# Stops the running shot if something else replaces the scene.
+	_finished = true
 	if Loc.language_changed.is_connected(_on_language_changed):
 		Loc.language_changed.disconnect(_on_language_changed)
 
@@ -284,6 +286,20 @@ func _text(value: String, area: Rect2, font_size: int, color: Color, host: Node 
 	l.text = value
 	(stage if host == null else host).add_child(l)
 	return l
+
+
+## Last beat of a scene: a dark band with the name of the place, then black.
+func _title_card(key: String, sub_key: String) -> void:
+	var strip := _rect(Rect2(0.0, 118.0, 640.0, 76.0), Color(0.02, 0.02, 0.03, 0.0))
+	_tw().tween_property(strip, "color:a", 0.82, 0.4)
+	var name_label := _text(Loc.t(key), Rect2(0.0, 120.0, 640.0, 40.0), 30, Color(1.0, 0.78, 0.32))
+	var sub_label := _text(Loc.t(sub_key), Rect2(0.0, 162.0, 640.0, 22.0), 13, Color(0.86, 0.92, 0.94))
+	for l: Label in [name_label, sub_label]:
+		l.modulate.a = 0.0
+		_tw().tween_property(l, "modulate:a", 1.0, 0.5).set_delay(0.2)
+	_sfx("gate_open", -5.0)
+	await _wait(2.8)
+	await _fade_to(1.0, 0.7)
 
 
 # --- Scene specific -----------------------------------------------------------
