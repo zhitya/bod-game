@@ -304,7 +304,8 @@ jobs:
             grep -q "^is_real *= *false" "$cfg"
           else
             # 3940256099942544 is Google's test account.
-            if [[ "$unit" == *3940256099942544* ]] || ! grep -q "^is_real *= *true" "$cfg" || sed -n '/\[Release\]/,$p' "$cfg" | grep -q 3940256099942544; then
+            release="$(sed -n '/\[Release\]/,$p' "$cfg")"
+            if [[ "$unit" == *3940256099942544* ]] || ! grep -q "^is_real *= *true" "$cfg" || [[ "$release" == *3940256099942544* ]]; then
               echo "::error::Real ad unit, but $cfg still has test values"
               exit 1
             fi
