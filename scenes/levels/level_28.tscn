@@ -42,6 +42,7 @@
 [ext_resource type="Script" path="res://scripts/metro/puzzle/metro_solid_prop.gd" id="x_solid"]
 [ext_resource type="Texture2D" path="res://assets/sprites/metro/prop_hanging_beam.png" id="x_beam"]
 [ext_resource type="Texture2D" path="res://assets/sprites/metro/prop_hanging_beam_end.png" id="x_beam_end"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/hazard_city_drip.tscn" id="91_sew"]
 
 [sub_resource type="RectangleShape2D" id="Rect_KillZone"]
 size = Vector2(3336, 48)
@@ -401,6 +402,34 @@ texture = ExtResource("x_beam")
 end_texture = ExtResource("x_beam_end")
 size_px = Vector2(28, 136)
 modulate = Color(1.0, 0.82, 0.78, 1)
+
+[node name="Sewer_0" parent="World/Mechanics" instance=ExtResource("91_sew")]
+position = Vector2(1060, 196)
+drip_type = 0
+sewer = true
+interval_sec = 1.9
+flow_sec = 1.4
+
+[node name="Sewer_1" parent="World/Mechanics" instance=ExtResource("91_sew")]
+position = Vector2(1420, 196)
+drip_type = 2
+sewer = true
+interval_sec = 1.9
+flow_sec = 1.4
+
+[node name="Sewer_2" parent="World/Mechanics" instance=ExtResource("91_sew")]
+position = Vector2(1660, 196)
+drip_type = 0
+sewer = true
+interval_sec = 1.9
+flow_sec = 1.4
+
+[node name="Sewer_3" parent="World/Mechanics" instance=ExtResource("91_sew")]
+position = Vector2(2470, 196)
+drip_type = 1
+sewer = true
+interval_sec = 1.9
+flow_sec = 1.4
 
 [node name="SpawnPoint" type="Marker2D" parent="World"]
 position = Vector2(64, 312)

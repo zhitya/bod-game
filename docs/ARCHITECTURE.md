@@ -102,7 +102,7 @@
 - **Вертикальний багатоповерховий рушій (`v1.5.1`):**
   - `project.godot`: додано дії `climb_up` (`W`/`↑`) та `climb_down` (`S`/`↓`); `player.gd` реалізує пріоритетну машину станів `is_dead > is_rooted_by_weapon > is_dashing > jetpack_flying > is_climbing`, приглушення стрибка `W`/`↑` на драбині (`Space` зістрибує), `slime_overlap_count`, `unsafe_ground_count` (захист `last_safe_position`), пріоритет `[E]` для `"interactable"` і `revive_at_checkpoint()`.
   - `level.gd` + `delivery_item.gd`: використання `level_bounds.end.y`, динамічне вирівнювання високих `540 px` `Parallax2D`-шарів (`_align_tall_parallax()`), 2D-компас доставки й останніх `≤ 3` ворогів (`_format_2d_arrow`), та чекпоінти (`activate_checkpoint()`).
-  - Модульні сцени: `scenes/hazards/` (`hazard_lichen`, `hazard_longleaf`, `hazard_thorny_vine`, `hazard_slime`, `hazard_city_drip`), `scenes/world/` (`world_ladder`, `world_gate`, `world_lever`, `world_lock_node`, `checkpoint_beacon`, `world_tram_wreck`, `world_explosive_prop`, `world_collapse_bridge`, `micro_weather`, `dark_subroom`, `field_log_terminal`), `scenes/ambient/` (`ambient_dark_eyes`, `ambient_fireflies`, `ambient_cat`, `ambient_insects`), `scenes/cutscene_intro.tscn`, `scenes/cutscene_city_road.tscn` (6 кадрів перед Сектором 11, `biome2_comic_seen`), `scenes/cutscene_metro_descent.tscn` (8 анімованих кадрів перед Сектором 21, `metro_comic_seen`), `scenes/cutscene_lab_arrival.tscn` (8 кадрів) і `scenes/lab_prototype.tscn` (після Сектора 30, `lab_comic_seen` / `lab_prototype_seen`).
+  - Модульні сцени: `scenes/hazards/` (`hazard_lichen`, `hazard_longleaf`, `hazard_thorny_vine`, `hazard_slime`, `hazard_city_drip`), `scenes/world/` (`world_ladder`, `world_gate`, `world_lever`, `world_lock_node`, `checkpoint_beacon`, `world_tram_wreck`, `world_explosive_prop`, `world_collapse_bridge`, `micro_weather`, `dark_subroom`, `field_log_terminal`), `scenes/ambient/` (`ambient_dark_eyes`, `ambient_fireflies`, `ambient_cat`, `ambient_insects`), `scenes/cutscene_intro.tscn`, `scenes/cutscene_city_road.tscn` (6 кадрів перед Сектором 11, `biome2_comic_seen`), `scenes/cutscene_metro_descent.tscn` (8 анімованих кадрів перед Сектором 21, `metro_comic_seen`), `scenes/cutscene_lab_arrival.tscn` (8 кадрів, після Сектора 30, `lab_comic_seen`).
 - **Безкінечний режим та ребаланс (`v1.6`):**
   - `bullet.gd`: паузо-безпечний лічильник `_age` у `_physics_process`, плавне згасання/звуження в останні 22% дальності (`_dissipate_at_range`) та метод `apply_run_modifiers(...)` для roguelike-бафів.
   - `player.gd`: тимчасові модифікатори забігу (`run_damage_mult`, `run_fire_rate_mult`, `run_range_mult`, `run_extra_pellets`, `run_extra_pierce`, `run_explosive_radius`, `run_vampiric_step`, `run_shield_regen_override`).
@@ -133,18 +133,17 @@
   - Аудіо: `bgm_biome3_metro`, `bgm_boss3_broodmother`, `amb_metro`, `spider_web`, `insect_die`, `web_cut`. Магазин: вкладка Біом 3 показує сітку апгрейдів Біому 2 і сектори `21–30`. `kirieshki` лишається на босах `10` і `20`.
 - **Повторне введення секретних кодів (`[Implemented]`):** `sguvno`, `mamamimi`, `grid`, `platonluchuyfr` і `kirieshki`/`kirieshka` перемикають свій прапорець. Вимкнений `platonluchuyfr` більше не телепортує з ями (`level.gd` перевіряє `platon_code_active`). Вимкнений `kirieshki` ховає лічильник Ветерана, зірки і кнопку-портал; `kirieshki_stage` і Мініган не скидаються. `ShopScreen._on_secret_portal_pressed()` ігнорує натискання, доки код вимкнений.
 - **Код `grid` (`[Implemented]`):** `ShopScreen` → `GameState.redeem_code("grid")` перемикає `grid_overlay_active` (зберігається в сейві). `level.gd`, `secret_new_year.gd` і `endless_arena.gd` викликають `GridOverlay.attach_to(host, bounds)` (`scripts/world/grid_overlay.gd`). Оверлей `Node2D` `GridOverlay`, `z_index = 30`: лінії тайлів `16 px`, major/підписи кожні `64 px` у світових пікселях, origin `(0,0)`, `+X` вправо, `+Y` вниз. Повторне введення `grid` вимикає сітку.
-- **Місто, метро-перехід і прототип лабораторії:**
+- **Місто й метро-перехід:**
   - `bg_city_mid.png` лишається спільним `640×540` шаром Біому 2; вікна перемальовані як розбиті або забиті дошками.
   - Сектор 15: `LyceumLandmark` у `level_15.tscn`, скрипт `scripts/sector15_lyceum.gd`, спрайт `bg_lyceum_31.png`, підпис через `Loc`. Шар не повторюється і не змінює `tile_map_data`.
-  - `level.gd::_on_next_level_requested`: Сектор 20 → `GameState.go_to_metro_transition()`; Сектор 30 → `GameState.go_to_lab_story()`. `go_to_level(21)` також показує цю катсцену (`cutscene_metro_descent.tscn`), доки `metro_comic_seen` хибний. `has_next_level()` лишає кнопку «далі» після Сектора 30, доки `lab_prototype_seen` хибний.
-  - Прототип `lab_prototype.gd`: межі `1920×360`, шафа `lab_cabinet.gd` у групі `interactable`, тунель вмикається після зсуву шафи. Кінцівка — титри зі стислим стрибком часу й арена `bg_lab_arena.png`. Бос не спавниться.
+  - `level.gd::_on_next_level_requested`: Сектор 20 → `GameState.go_to_metro_transition()`; Сектор 30 → `GameState.go_to_lab_story()`. `go_to_level(21)` також показує цю катсцену (`cutscene_metro_descent.tscn`), доки `metro_comic_seen` хибний. Після Сектора 40 `has_next_level()` повертає `false`.
 
 ## 7. Контракти `v1.8`: `FoeBrain`, `PuzzleDirector`, лабораторія `[Implemented]`
 - **`scripts/foe_brain.gd` (`FoeBrain`, `RefCounted`):** створює ворог у `_ready()` до `apply_sguvno_if_active()`. `drive(dt, target, travel, speed)` повертає `true`, доки керує тілом (стрибок, драбина, спуск); тоді скрипт ворога робить `return`. Пози: `pose_move/windup/attack/recover/hurt/crouch/air`, `play_death()`. Драбини в групі `ladders`. `PIT_Y = 336`: нижче не приземляються.
 - **`scripts/world/puzzle/`:** `PuzzleDirector.install(level)` викликає `level.gd::_ready()`. Дані лише в `puzzle_data.gd`. Ключ `gate` додає замок наявним воротам (`required_unlocks + 1`), `new_gate` створює ворота `riddle_<x>`. Базовий клас `PuzzlePiece`: сигнали `solved`, `failed`, `lifted`.
 - **`HeavyCargo`:** використовує `player.carried_cargo`; `player.gd` перевіряє тип для швидкості, стрибка, ривка й джетпака. Доставка (`DELIVERY`) зараховує тільки `active_cargo`.
 - **`dark_subroom.gd`:** `resize(center, size)`, `light_up()`, `flicker`.
-- **`scripts/lab/`:** `LabGasZone`, `LabDisinfection`, `LabFormula` (Сектори 34–36), `LabCode` (`lab_prototype.gd`), `LabDoor`.
+- **`scripts/lab/`:** `LabGasZone`, `LabDisinfection`, `LabFormula` (Сектори 34–36), `LabCode` (Сектор 37), `LabDoor`.
 - Ефекти ворогів додаються поруч із контейнером `Entities/Enemies`, у ньому лежать тільки вороги.
 
 ## 8. Анімовані катсцени: `cutscene_stage.gd` `[Implemented]`
@@ -154,13 +153,14 @@
 - Усі виходи йдуть через `_finish()`: захист від повторного входу, далі `_leave()` пише прапорець (`intro_seen`, `biome2_comic_seen`, `metro_comic_seen`, `lab_comic_seen`) і відкладено міняє сцену. Імена прапорців не змінено, щоб збереження гравців лишилися чинними.
 
 ## 9. Сектори Біому 4 `[Implemented]`
-- Сцени `level_31..36.tscn` містять лише корінь `level.gd`, героя, вихід і HUD. Решту будує `LabSector.install()` (`scripts/lab/lab_sector.gd`) за даними `LabSectorData`: кімнати, стіни, двері, пастки, загадки, вороги, папери, репліки.
-- Новий сектор = новий запис у `LabSectorData.SECTORS`, сцена та рядок у `GameState.LEVEL_SCENES`. `LabZones` малює кімнати, світло й підписи як тут, так і в `lab_prototype.gd`; спільні дрібниці лежать у `LabKit`.
+- Сцени `level_31..39.tscn`, `level_40_boss.tscn` містять лише корінь `level.gd`, героя, вихід і HUD. Решту будує `LabSector.install()` (`scripts/lab/lab_sector.gd`) за даними `LabSectorData`: кімнати, стіни, двері, пастки, загадки, вороги, папери, репліки.
+- Новий сектор = новий запис у `LabSectorData.SECTORS`, сцена та рядок у `GameState.LEVEL_SCENES`. `LabZones` малює кімнати, світло й підписи ; спільні дрібниці лежать у `LabKit`.
 - Вигляд персоналу: `set_meta("skin", ...)` до додавання в дерево, `FoeBrain` бере аркуш за цим ім'ям.
 - Ключі даних Секторів 34–36: `suit`, `vines`, `weeds`, `spray`, `gas`, `clean`, `sweep`, `airlocks`, `energy`, `pools`, `claws`, `vats`, `npc`. Класи: `LabVine`, `LabWeeds`, `LabSweep`, `LabAirlocks`, `LabClaw`, `LabPool`, `LabVats`, `LabSeed`.
 - Нові вороги `EnemyLabPlant` і `EnemyLabRobot` створюються зі скрипта без сцени: у `CAST` стоїть `script` замість `scene`.
-- `LabPool` сам пам'ятає сухий берег, бо `last_safe_position` героя може вказувати на рухомий ящик.
+- Сектори 37–40: `LabLadder`, `LabRecords`, `LabBooks`, `LabHoloBridge`, `LabHologram`, `LabAnomaly`, `LabKeypad`, `LabMissile`; вороги успадковують `EnemyLabFoe`. Бій: `LabArena` веде сцену й капсули, `BossCaretaker` лише рухається й атакує.
+- `LabPool` щокадру перевіряє дотик і сам переносить героя на берег; сам пам'ятає сухий берег, бо `last_safe_position` героя може вказувати на рухомий ящик.
 - `AudioManager.play_music()` за відсутнього треку пише попередження й грає `FALLBACK_TRACK`.
 - Лід: `LabIce` змінює `player.ice_overlap_count`.
-- Маршрут: Сектор 30 → `cutscene_lab_arrival` (раз) → 31 → … → 36 → `lab_prototype` (доки `lab_prototype_seen` хибний) → магазин. Старі збереження з пройденим Сектором 30 відкривають Сектор 31 під час завантаження.
+- Маршрут: Сектор 30 → `cutscene_lab_arrival` (раз) → 31 → … → 40 → магазин. Старі збереження з пройденим Сектором 30 відкривають Сектор 31 під час завантаження.
 - Вкладки магазину для Біомів 3 і 4 створює `_ensure_late_tab()`.

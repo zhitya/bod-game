@@ -34,6 +34,7 @@
 [ext_resource type="PackedScene" path="res://scenes/delivery_item.tscn" id="cargo"]
 [ext_resource type="PackedScene" path="res://scenes/metro/enemy_metro_spitter.tscn" id="spitter"]
 [ext_resource type="PackedScene" path="res://scenes/metro/metro_flood_zone.tscn" id="flood"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/hazard_city_drip.tscn" id="91_sew"]
 
 
 [sub_resource type="RectangleShape2D" id="Rect_KillZone"]
@@ -204,6 +205,27 @@ position = Vector2(1920, 320)
 position = Vector2(1180, 320)
 width_px = 320.0
 height_px = 28.0
+
+[node name="Sewer_0" parent="World/Mechanics" instance=ExtResource("91_sew")]
+position = Vector2(1010, 196)
+drip_type = 0
+sewer = true
+interval_sec = 1.9
+flow_sec = 1.4
+
+[node name="Sewer_1" parent="World/Mechanics" instance=ExtResource("91_sew")]
+position = Vector2(1340, 196)
+drip_type = 1
+sewer = true
+interval_sec = 1.9
+flow_sec = 1.4
+
+[node name="Sewer_2" parent="World/Mechanics" instance=ExtResource("91_sew")]
+position = Vector2(1650, 196)
+drip_type = 0
+sewer = true
+interval_sec = 1.9
+flow_sec = 1.4
 
 [node name="SpawnPoint" type="Marker2D" parent="World"]
 position = Vector2(64, 312)

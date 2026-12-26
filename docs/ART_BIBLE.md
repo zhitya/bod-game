@@ -84,7 +84,7 @@
 | `zones/bg_{forest,swamp,canyon}_{sky,far,mid}.png` | `640×360` / `640×540` | 1 | `[v1.8]` | Біом 1: Сектори 1–3, 4–6, 7–10 |
 | `zones/bg_{blocks,avenue,front}_{sky,far,mid}.png` | `640×360` / `640×540` | 1 | `[v1.8]` | Біом 2: Сектори 11–13, 14–16, 17–20. `bg_nature_*`/`bg_city_*` лишились у меню й тестовій арені |
 | `puzzle/*.png`, `player_hazmat.png` | `14×16`…`640×264` | 1–9 | `[v1.8]` | Реквізит загадок і лабораторії; герой у захисному костюмі |
-| `lab/{wall,floor}_{corridor,wetlab,tech,greenhouse,lock,modern,atrium,library,core}.png` | `250…710×264`, `×60` | 1 | `[v1.8 Lab]` | Дев'ять кімнат лабораторії в натуральну ширину. Світлі кімнати приглушені до `~0.74`, щоб герой і кулі читалися |
+| `lab/{wall,floor}_{corridor,wetlab,tech,greenhouse,lock,modern}.png` | `250…710×264`, `×60` | 1 | `[v1.8 Lab]` | Кімнати лабораторії в натуральну ширину. Світлі кімнати приглушені до `~0.74`, щоб герой і кулі читалися |
 | `lab/caretaker_bot.png` | `26×18`/к | 4 | `[v1.8 Lab]` | Робот-доглядач |
 | `assets/sprites/lab/wall_{reception,ward,xray,morgue,cryo,specimens,boiler,pumps,vents,control}.png`, `floor_*` | висота `264` / `60`, ширина кімнати | 1 | `[Biome 4, 31-33]` | Кожна кімната намальована цілком. Приглушені фіолетові прожилки на стінах позначають вакцинованих; яскравий фіолетовий лишається ворогам |
 | `assets/sprites/foes/lab_{orderly,porter,specimen,worker,drone}_0..2.png` | сітка `foes`, 18 кадрів | 18 | `[Biome 4, 31-33]` | Бліда шкіра, фіолетові вени й очі; дрон — жовтий, сірий або червоний корпус |
@@ -93,3 +93,7 @@
 | `assets/sprites/foes/lab_{clone,clone_guard}_0..2.png` | сітка `foes`, 18 кадрів | 18 | `[Biome 4, 34-36]` | Однакові обличчя, фіолетові вени |
 | `assets/sprites/lab/foe_{snapper,mortar,robot}.png` | `60×56`, `48×52`, `64×50`/к | 11 | `[Biome 4, 34-36]` | Кадр підготовки виразно відрізняється від спокою |
 | `assets/sprites/lab/prop_{vine,weed,niche,claw,crate,vat,growlamp}.png`, `gardener.png`, `seed_shot.png` | див. файли | 1–4 | `[Biome 4, 34-36]` | Завіса, перекотиполе, ніша, маніпулятор, чан, садівниця |
+| `assets/sprites/lab/wall_{readroom,stacks,archive,vault,holohall,bridges,mirrors,orbit,flat,dining,classroom,hallway,heart}.png`, `floor_*` | висота `264` / `60` | 1 | `[Biome 4, 37-40]` | Дерево й лампи, далі темне скло атріуму, домашні кімнати, ядро |
+| `assets/sprites/lab/boss_{caretaker,mutant}.png` | `64×60`, `112×92`/к | 14, 13 | `[Biome 4, 40]` | Людина в халаті й звір у подертому халаті; ті самі фіолетові очі |
+| `assets/sprites/lab/foe_{archivist,bot}.png`, `teacher.png`, `prop_{home,projector,holobridge,book,syringe,shock}.png` | див. файли | 1–12 | `[Biome 4, 37-40]` | `prop_home`: 6 речей по 2 стани |
+| `assets/sprites/hazards/{hazard_thorn_lasher,world_hover_platform,hazard_spout,hazard_outfall,hazard_flow}.png` | `168×76`, `72×26`, `36×96`, `44×44`, `14×24`/к | 1–8 | `[Biomes 1-3]` | Нові перешкоди від 26.12.2026 |

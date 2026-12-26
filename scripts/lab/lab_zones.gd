@@ -1,22 +1,17 @@
 class_name LabZones
 extends Node2D
 
-## Painted lab rooms with their own light, title and small living details. ROOMS is the slice behind Sector 36;
-## the sectors pass their own list.
+## Painted lab rooms with their own light, title and small living details. LabSector passes the list.
 ## World rule: the deeper the hero goes, the cleaner it gets, because the caretaker bots never stopped working.
 
-## id, left edge, width, light colour, true = lit by its own power (no light board needed)
-const ROOMS: Array = [
-	["atrium", 2640.0, 250.0, Color(0.86, 0.94, 1.0), true],
-	["library", 2890.0, 350.0, Color(1.0, 0.92, 0.78), true],
-	["core", 3240.0, 320.0, Color(1.0, 1.0, 1.0), true],
-]
 const NO_POWER: float = 0.42
 const PATH: String = "res://assets/sprites/lab/%s_%s.png"
 const BOT_TEX: Texture2D = preload("res://assets/sprites/lab/caretaker_bot.png")
 const BOT_SPEED: float = 34.0
 
-var rooms: Array = ROOMS
+## id, left edge, width, light colour, true = lit by its own power (no light board needed)
+var rooms: Array = []
+var _dark_left: float = 0.0
 var powered: bool = false
 var modulate_node: CanvasModulate = null
 var _title: Label = null
@@ -61,12 +56,18 @@ func _decorate(i: int, ceiling_y: float, floor_y: float) -> void:
 			_steam(Vector2(left + width - 26.0, ceiling_y + 130.0))
 		"potting", "tropics", "desert", "fungus":
 			_dust(center, half, 40, Color(0.96, 0.84, 0.42, 0.55), 5.0)
-		"atrium":
+		"holohall", "bridges", "mirrors", "orbit":
 			_dust(center, half, 24, Color(0.50, 0.92, 1.0, 0.6), 4.0)
-		"library":
+		"readroom", "stacks", "archive", "vault":
 			_dust(center, half, 18, Color(1.0, 0.86, 0.56, 0.45), 4.0)
-	if rooms[i][0] in ["modern", "library", "core", "control", "scan", "gene"]:
+	if rooms[i][0] in ["modern", "control", "scan", "gene", "flat", "dining", "classroom"]:
 		_add_bot(i, floor_y)
+
+
+## The archivist puts the lamps out for a while; the hero keeps his own lamp.
+func blackout(sec: float) -> void:
+	_dark_left = sec
+	AudioManager.play_sfx("lever_clunk", -2.0, 0.03)
 
 
 func _paint(part: String, r: Array, y: float, z: int) -> void:
@@ -151,6 +152,7 @@ func _add_bot(room: int, floor_y: float) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	_dark_left -= delta * GameState.enemy_time_scale
 	for i in _tubes.size():
 		# Dying tubes: long dark pauses with a stutter before each flash.
 		var k: float = fmod(_t * 0.9 + i * 1.7, 5.0)
@@ -166,12 +168,15 @@ func _process(delta: float) -> void:
 			var light: Color = r[3]
 			if not r[4] and not powered:
 				light = Color(light.r * NO_POWER, light.g * NO_POWER, light.b * NO_POWER)
+			var dark: bool = _dark_left > 0.0
+			if dark:
+				light = Color(0.10, 0.09, 0.16)
 			if modulate_node != null:
-				modulate_node.color = modulate_node.color.lerp(light, minf(1.0, delta * 3.0))
+				modulate_node.color = modulate_node.color.lerp(light, minf(1.0, delta * (9.0 if dark else 3.0)))
 			# The hero's lamp fades in bright rooms, otherwise it bleaches him.
 			var lamp := hero.get_node_or_null("HeroLight") as PointLight2D
 			if lamp != null:
-				lamp.energy = move_toward(lamp.energy, 0.25 if r[4] or powered else 1.15, delta * 2.0)
+				lamp.energy = move_toward(lamp.energy, 0.25 if (r[4] or powered) and not dark else 1.15, delta * 2.0)
 			if i != _current:
 				_current = i
 				_announce(str(r[0]))

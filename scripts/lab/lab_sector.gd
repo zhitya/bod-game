@@ -22,6 +22,9 @@ const CAST: Dictionary = {
 	"rat": {"scene": "enemy_proto_rat", "skin": "", "set": {}},
 	"clone": {"scene": "enemy_infected_soldier", "skin": "lab_clone", "set": {"coin_reward": 40}},
 	"clone_guard": {"scene": "enemy_infected_sbu", "skin": "lab_clone_guard", "set": {"coin_reward": 60}},
+	"archivist": {"script": "enemy_lab_archivist", "skin": "", "set": {}},
+	"bot": {"script": "enemy_lab_bot", "skin": "", "set": {}},
+	"double": {"script": "enemy_lab_double", "skin": "", "set": {}},
 	"drone_small": {"scene": "enemy_virus2", "skin": "lab_drone", "set": {"max_hp": 14, "coin_reward": 34, "projectile_speed": 170.0}},
 	"snapper": {"script": "enemy_lab_plant", "skin": "", "set": {}},
 	"mortar": {"script": "enemy_lab_plant", "skin": "", "set": {"mortar": true, "max_hp": 20, "coin_reward": 32}},
@@ -63,10 +66,15 @@ func build() -> void:
 	_story()
 	for f: Array in data["foes"]:
 		spawn(f[0], Vector2(f[1], FLOOR_Y - 4.0 - f[2]))
+	if data.has("arena"):
+		var arena := LabArena.new()
+		add_child(arena)
+		arena.setup(self, data["arena"])
+		pieces["arena"] = arena
 	if data.has("guard"):
 		var g: Array = data["guard"]
 		spawn(g[0], Vector2(g[1], FLOOR_Y - g[2])).connect("died", func(_e: Node2D) -> void:
-			_open("drone")
+			_open(data.get("guard_door", "drone"))
 			_speak(data["after_guard"]))
 
 
@@ -159,7 +167,27 @@ func _hazards() -> void:
 		var pool := LabPool.new()
 		add_child(pool)
 		pool.position = Vector2(q[0] + q[1] * 0.5, FLOOR_Y)
-		pool.setup(level, q[1])
+		pool.setup(q[1], Vector2(q[0] - 40.0, FLOOR_Y - 8.0), q[2] if q.size() > 2 else Color(0.36, 0.86, 0.42, 0.72))
+	for h: Array in data.get("holo_bridges", []):
+		var bridge := LabHoloBridge.new()
+		add_child(bridge)
+		bridge.position = h[0]
+		bridge.setup(h[1], h[2], h[3])
+	for h: Array in data.get("holograms", []):
+		var holo := LabHologram.new()
+		add_child(holo)
+		holo.position = Vector2(h[1], FLOOR_Y)
+		holo.setup(h[0], h[2])
+	for b: Array in data.get("books", []):
+		var books := LabBooks.new()
+		add_child(books)
+		books.position = Vector2(b[0], FLOOR_Y)
+		books.setup(b[1])
+	for l: Array in data.get("ladders", []):
+		var ladder := LabLadder.new()
+		add_child(ladder)
+		ladder.position.y = FLOOR_Y
+		ladder.setup(l[0], l[1])
 	for c: Array in data.get("claws", []):
 		var claw := LabClaw.new()
 		add_child(claw)
@@ -244,6 +272,14 @@ func _riddles() -> void:
 		add_child(locks)
 		locks.setup({"doors": (data["airlocks"]["doors"] as Array).map(func(id: String) -> LabDoor: return doors[id]), "consoles": data["airlocks"]["consoles"]})
 		pieces["airlocks"] = locks
+	if data.has("records"):
+		_piece("records", LabRecords.new(), data["records"], "records")
+	if data.has("code"):
+		_piece("code", LabCode.new(), data["code"], "code")
+	if data.has("pendulum"):
+		_pendulum(data["pendulum"])
+	if data.has("anomalies"):
+		_anomalies(data["anomalies"])
 	if data.has("energy"):
 		_piece("energy", LabFormula.new(), data["energy"], "energy")
 	if data.has("vats"):
@@ -278,6 +314,39 @@ func _sensor(def: Dictionary) -> void:
 			return
 		sensor.shut_down()
 		_open("laser"))
+
+
+## Bonus gallery: never blocks the way.
+func _pendulum(def: Dictionary) -> void:
+	var t := PuzzleTargets.new()
+	t.style = 3
+	add_child(t)
+	t.setup(def)
+	pieces["pendulum"] = t
+	t.solved.connect(func() -> void:
+		for i in 3:
+			_loot("coins", (def["bell"] as Vector2) + Vector2(24.0 + 24.0 * i, -20.0)))
+
+
+## Every room hides one digit. The first two open their own door, all three wake the keypad.
+func _anomalies(def: Dictionary) -> void:
+	var pad := _piece("keypad", LabKeypad.new(), {"pts": def["keypad"]}, "keypad") as LabKeypad
+	var rooms: Array[LabAnomaly] = []
+	for r: Dictionary in def["rooms"]:
+		var a := LabAnomaly.new()
+		a.style = 3
+		add_child(a)
+		a.setup({"items": r["items"], "floor": FLOOR_Y})
+		rooms.append(a)
+		a.solved.connect(func() -> void:
+			if r.has("door"):
+				_open(r["door"])
+			if rooms.all(func(q: LabAnomaly) -> bool: return q.done):
+				var digits: Array[int] = []
+				for q in rooms:
+					digits.append(q.digit)
+				pad.wake(digits))
+	pieces["anomalies"] = rooms
 
 
 func _suit_locker(at: Vector2) -> void:
@@ -333,19 +402,22 @@ func _story() -> void:
 		_loot(l[0], l[1])
 	intercom = LabIntercom.new()
 	add_child(intercom)
+	if data.has("arena"):
+		intercom.bottom_y = 98.0
 	if data.has("npc"):
 		_gardener(data["npc"])
 	for v: Array in data["voice"]:
 		LabKit.strip(self, "prop_intercom", 2, 0, Vector2(v[0] + 60.0, 176.0)).z_index = -2
 
 
-## A vaccinated woman who only wants to water her plants. She talks, one line per question.
+## A vaccinated neighbour who does not fight. Talks, one line per question.
 func _gardener(def: Dictionary) -> void:
 	var s := PuzzleSwitch.new()
 	s.prompt_key = "lab_talk"
 	add_child(s)
 	s.position = def["at"]
-	s.strip = LabKit.strip(s, "gardener", 4, 0, Vector2(0.0, -15.0))
+	var who: String = def.get("who", "gardener")
+	s.strip = LabKit.strip(s, who, 4, 0, Vector2(0.0, -15.0))
 	var idle := create_tween().set_loops()
 	for f in 4:
 		idle.tween_callback(func() -> void: s.strip.frame = f)
@@ -355,7 +427,7 @@ func _gardener(def: Dictionary) -> void:
 	s.used.connect(func(_i: int) -> void:
 		if intercom.is_talking():
 			return
-		intercom.say("voice_gardener", lines[told[0]])
+		intercom.say("voice_" + who, lines[told[0]])
 		told[0] = mini(told[0] + 1, lines.size() - 1))
 
 
@@ -408,6 +480,11 @@ func _start_wave() -> void:
 #endregion
 
 
+## Used by the boss arena.
+func drop_loot(what: String, at: Vector2) -> void:
+	_loot(what, at)
+
+
 func _loot(what: String, at: Vector2) -> void:
 	var item := LOOT_SCENE.instantiate()
 	item.set("bonus_type", LOOT[what])
@@ -418,6 +495,16 @@ func _loot(what: String, at: Vector2) -> void:
 func _behind_hero() -> Vector2:
 	var x: float = (level.get("player") as Node2D).global_position.x
 	return Vector2(clampf(x - 150.0, 1180.0, 1660.0), FLOOR_Y - 4.0)
+
+
+## Foes that jump around the hero stay inside the room they were born in.
+func _fit_room(e: Node2D, x: float) -> void:
+	for r: Array in data["rooms"]:
+		if x >= r[1] and x < r[1] + r[2]:
+			e.set("left_x", r[1] + 22.0)
+			e.set("right_x", r[1] + r[2] - 22.0)
+			if "axis_x" in e:
+				e.set("axis_x", r[1] + r[2] * 0.5)
 
 
 ## optional foes come from traps and mistakes; they never count towards the sector total.
@@ -432,5 +519,9 @@ func spawn(kind: String, at: Vector2, optional: bool = false) -> Node2D:
 		e.set_meta("optional_ambush", true)
 		PuzzlePiece.burst(self, at + Vector2(0.0, -8.0), GUARD_VIOLET, 14)
 	e.position = at
+	if kind in ["archivist", "double"]:
+		_fit_room(e, at.x)
+	if e.has_signal("hushed"):
+		e.connect("hushed", func() -> void: zones.blackout(4.5))
 	level.call("register_spawned_enemy", e)
 	return e

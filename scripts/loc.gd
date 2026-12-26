@@ -17,9 +17,9 @@ var current_language: String = DEFAULT_LANGUAGE
 const STRINGS: Dictionary = {
 	# --- Main Menu ---
 	"menu_subtitle": {
-		"en": "Post-Virus Pixel Action Platformer (Biomes 1-4 | Sectors 1-36)",
-		"de": "Post-Virus Pixel-Action-Plattformer (Biome 1-4 | Sektoren 1-36)",
-		"uk": "Поствірусний піксельний екшн-платформер (Біоми 1-4 | Сектори 1-36)",
+		"en": "Post-Virus Pixel Action Platformer (Biomes 1-4 | Sectors 1-40)",
+		"de": "Post-Virus Pixel-Action-Plattformer (Biome 1-4 | Sektoren 1-40)",
+		"uk": "Поствірусний піксельний екшн-платформер (Біоми 1-4 | Сектори 1-40)",
 	},
 	"menu_subtitle_ny": {
 		"en": "Post-Virus Action Platformer | WINTER HOLIDAY EVENT",
@@ -162,9 +162,9 @@ const STRINGS: Dictionary = {
 		"uk": "Усі пройдені сектори, зброя, апгрейди та параметри героя зберігаються автоматично.",
 	},
 	"menu_fresh_footer": {
-		"en": "Sectors 1-36 (Wilds + Infected City + Dump Metro + Laboratory)",
-		"de": "Sektoren 1-36 (Wildnis + Infizierte Stadt + Müll-Metro + Labor)",
-		"uk": "Сектори 1-36 (Природа + Заражене місто + Метро-звалище + Лабораторія)",
+		"en": "Sectors 1-40 (Wilds + Infected City + Dump Metro + Laboratory)",
+		"de": "Sektoren 1-40 (Wildnis + Infizierte Stadt + Müll-Metro + Labor)",
+		"uk": "Сектори 1-40 (Природа + Заражене місто + Метро-звалище + Лабораторія)",
 	},
 	"lbl_music": {"en": "Music:", "de": "Musik:", "uk": "Музика:"},
 	"lbl_sfx": {"en": "SFX:", "de": "Effekte:", "uk": "Ефекти:"},
@@ -1269,11 +1269,6 @@ const STRINGS: Dictionary = {
 		"de": "Überlebt: %d",
 		"uk": "Вижило: %d",
 	},
-	"lab_died": {
-		"en": "The lab won this round. Back to the last door.",
-		"de": "Diese Runde ging an das Labor. Zurück zur letzten Tür.",
-		"uk": "Цього разу перемогла лабораторія. Назад до останніх дверей.",
-	},
 	"rz_lab_laser": {
 		"en": "The door is ajar, but the corridor remembers your steps. Cover the laser sensor with something heavy.",
 		"de": "Die Tür steht offen, doch der Gang merkt sich deine Schritte. Verdecke den Lasersensor.",
@@ -1403,36 +1398,6 @@ const STRINGS: Dictionary = {
 		"en": "Fresh gloves. A warm cup. Nobody in sight.",
 		"de": "Frische Handschuhe. Eine warme Tasse. Niemand da.",
 		"uk": "Свіжі рукавички. Тепла чашка. Нікого.",
-	},
-	"labz_atrium": {
-		"en": "Hologram atrium",
-		"de": "Holo-Atrium",
-		"uk": "Голографічний атріум",
-	},
-	"labz_atrium_line": {
-		"en": "The map of the infection is updated every night.",
-		"de": "Die Karte der Seuche wird jede Nacht erneuert.",
-		"uk": "Карту зараження оновлюють щоночі.",
-	},
-	"labz_library": {
-		"en": "Archive library",
-		"de": "Archivbibliothek",
-		"uk": "Бібліотека-архів",
-	},
-	"labz_library_line": {
-		"en": "Not a speck of dust on the names of the dead.",
-		"de": "Kein Staubkorn auf den Namen der Toten.",
-		"uk": "На іменах загиблих жодної порошинки.",
-	},
-	"labz_core": {
-		"en": "Sterile core",
-		"de": "Steriler Kern",
-		"uk": "Стерильне ядро",
-	},
-	"labz_core_line": {
-		"en": "It was expecting you. The floor is still wet.",
-		"de": "Man hat dich erwartet. Der Boden ist noch nass.",
-		"uk": "На тебе чекали. Підлога ще мокра.",
 	},
 	"cs27_title": {
 		"en": "SECTOR 27 — THE WEB TAKES YOU",
@@ -1776,9 +1741,9 @@ const STRINGS: Dictionary = {
 		"uk": "БІОМ 4 (після Боса 3)",
 	},
 	"sectors_b4_hdr": {
-		"en": "BIOME 4 — GROUND ZERO LAB (SECTORS 31-36, MORE TO COME):",
-		"de": "BIOM 4 — LABOR NULL (SEKTOREN 31-36, FORTSETZUNG FOLGT):",
-		"uk": "БІОМ 4 — ЛАБОРАТОРІЯ «НУЛЬ» (СЕКТОРИ 31-36, ДАЛІ БУДЕ):",
+		"en": "BIOME 4 — GROUND ZERO LAB (SECTORS 31-40, MORE TO COME):",
+		"de": "BIOM 4 — LABOR NULL (SEKTOREN 31-40, FORTSETZUNG FOLGT):",
+		"uk": "БІОМ 4 — ЛАБОРАТОРІЯ «НУЛЬ» (СЕКТОРИ 31-40, ДАЛІ БУДЕ):",
 	},
 	"lab_cut_power": {
 		"en": "[E] Cut the power",
@@ -2298,6 +2263,398 @@ const STRINGS: Dictionary = {
 		"uk": "Тихіше, будь ласка. Вони сплять.",
 	},
 
+	# --- Biome 4: Sectors 37-40 ---
+	"lab_push_ladder": {
+		"en": "[E] Roll the ladder",
+		"de": "[E] Leiter rollen",
+		"uk": "[E] Покотити драбину",
+	},
+	"lab_take_book": {
+		"en": "[E] Take the register",
+		"de": "[E] Register nehmen",
+		"uk": "[E] Взяти журнал",
+	},
+	"lab_touch": {
+		"en": "[E] Check",
+		"de": "[E] Prüfen",
+		"uk": "[E] Перевірити",
+	},
+	"voice_teacher": {
+		"en": "TEACHER",
+		"de": "LEHRERIN",
+		"uk": "ВЧИТЕЛЬКА",
+	},
+	"lab_boss_shield": {
+		"en": "SHIELD! Cut the power of the three capsules",
+		"de": "SCHILD! Kappe den Strom der drei Kapseln",
+		"uk": "ЩИТ! Знеструм три капсули",
+	},
+	"lab_boss_mutant": {
+		"en": "HE TOOK THE FULL DOSE!",
+		"de": "ER HAT DIE VOLLE DOSIS GENOMMEN!",
+		"uk": "ВІН ПРИЙНЯВ ПОВНУ ДОЗУ!",
+	},
+	"obj_boss4": {
+		"en": "BIOME 4 BOSS: STOP THE HEAD CARETAKER",
+		"de": "BIOM 4 BOSS: STOPPE DEN HAUPTAUFSEHER",
+		"uk": "БОС БІОМУ 4: ЗУПИНИТИ ГОЛОВНОГО ДОГЛЯДАЧА",
+	},
+	"win_boss4": {
+		"en": "BIOME 4 CLEARED! THE LABORATORY IS SILENT!",
+		"de": "BIOM 4 GESCHAFFT! DAS LABOR SCHWEIGT!",
+		"uk": "БІОМ 4 ЗАВЕРШЕНО! ЛАБОРАТОРІЯ МОВЧИТЬ!",
+	},
+	"rz_lab_records": {
+		"en": "Three registers lie on the top shelves. The ladder rolls along its rail if you push it.",
+		"de": "Drei Register liegen auf den obersten Regalen. Die Leiter rollt auf ihrer Schiene, wenn du sie anschiebst.",
+		"uk": "Три журнали лежать на верхніх полицях. Драбина котиться по рейці, якщо її штовхнути.",
+	},
+	"rz_lab_holo": {
+		"en": "Not everyone here has a body. Shoot the small projector, not the ghost.",
+		"de": "Nicht jeder hier hat einen Körper. Triff den kleinen Projektor, nicht den Geist.",
+		"uk": "Не в кожного тут є тіло. Бий маленький проєктор, а не привида.",
+	},
+	"rz_lab_bridges": {
+		"en": "Bridges of light blink before they vanish. The coolant below forgives nobody.",
+		"de": "Lichtbrücken blinken, bevor sie verschwinden. Das Kühlmittel darunter verzeiht niemandem.",
+		"uk": "Мости зі світла блимають перед тим, як зникнути. Охолоджувач унизу не прощає нікому.",
+	},
+	"rz_lab_double": {
+		"en": "He repeats your steps and answers every shot. Shoot, then jump.",
+		"de": "Er wiederholt deine Schritte und beantwortet jeden Schuss. Schieß, dann spring.",
+		"uk": "Він повторює твої кроки й відповідає на кожен постріл. Стріляй і одразу стрибай.",
+	},
+	"rz_lab_home": {
+		"en": "Look at every thing, then turn your back. One of them will change. Touch that one.",
+		"de": "Sieh dir alles an, dann dreh dich um. Ein Ding verändert sich. Berühre es.",
+		"uk": "Роздивися всі речі, тоді відвернися. Одна з них зміниться. Торкнися саме її.",
+	},
+	"rz_lab_keypad": {
+		"en": "Three rooms, three digits. The order of the rooms is the order of the code.",
+		"de": "Drei Räume, drei Ziffern. Die Reihenfolge der Räume ist die Reihenfolge des Codes.",
+		"uk": "Три кімнати, три цифри. Порядок кімнат і є порядком коду.",
+	},
+	"rz_lab_boss": {
+		"en": "Do not shoot while the glass is alive. People sleep behind it. Cut the power first.",
+		"de": "Schieß nicht, solange das Glas lebt. Dahinter schlafen Menschen. Kappe zuerst den Strom.",
+		"uk": "Не стріляй, поки скло живе. За ним сплять люди. Спершу знеструм капсули.",
+	},
+	"teach39_1": {
+		"en": "Quiet, the children are writing a dictation. You can put the gun on the shelf.",
+		"de": "Leise, die Kinder schreiben ein Diktat. Die Waffe können Sie ins Regal legen.",
+		"uk": "Тихіше, діти пишуть диктант. Зброю можна покласти на полицю.",
+	},
+	"teach39_2": {
+		"en": "They have never seen the sky. I draw it for them every morning.",
+		"de": "Sie haben nie den Himmel gesehen. Ich zeichne ihn jeden Morgen für sie.",
+		"uk": "Вони ніколи не бачили неба. Я малюю його для них щоранку.",
+	},
+	"teach39_3": {
+		"en": "If you meet him, ask why he voted for everyone. I voted against.",
+		"de": "Wenn Sie ihn treffen, fragen Sie, warum er für alle abgestimmt hat. Ich war dagegen.",
+		"uk": "Якщо зустрінете його, спитайте, чому він проголосував за всіх. Я була проти.",
+	},
+	"vox37_books": {
+		"en": "Every book that survived is here. We did not only save ourselves.",
+		"de": "Hier ist jedes Buch, das überlebt hat. Wir haben nicht nur uns gerettet.",
+		"uk": "Тут кожна книжка, що вціліла. Ми рятували не тільки себе.",
+	},
+	"vox37_dark": {
+		"en": "The archivist does not like light. Do not take it personally.",
+		"de": "Der Archivar mag kein Licht. Nehmen Sie es nicht persönlich.",
+		"uk": "Архіваріус не любить світла. Не беріть цього на свій рахунок.",
+	},
+	"vox37_names": {
+		"en": "These drawers hold the names of all who died upstairs. I read ten of them every evening.",
+		"de": "In diesen Schubladen liegen die Namen aller, die oben starben. Jeden Abend lese ich zehn.",
+		"uk": "У цих шухлядах імена всіх, хто загинув нагорі. Щовечора я читаю десять.",
+	},
+	"vox37_wave": {
+		"en": "You did not burn a single page. Thank you. That matters to me.",
+		"de": "Sie haben keine einzige Seite verbrannt. Danke. Das bedeutet mir etwas.",
+		"uk": "Ви не спалили жодної сторінки. Дякую. Для мене це важить.",
+	},
+	"vox38_earth": {
+		"en": "This is how the Earth looked. This is how it will look again, with us.",
+		"de": "So sah die Erde aus. So wird sie wieder aussehen, mit uns.",
+		"uk": "Такою була Земля. Такою вона буде знову, з нами.",
+	},
+	"vox38_step": {
+		"en": "Trust the light. We learned to walk on it when there was nothing else left.",
+		"de": "Vertrauen Sie dem Licht. Wir lernten darauf zu gehen, als nichts anderes mehr blieb.",
+		"uk": "Довіртеся світлу. Ми навчилися ходити по ньому, коли іншого не лишилося.",
+	},
+	"vox38_mirror": {
+		"en": "I would like you to meet somebody. He is as stubborn as you are.",
+		"de": "Ich möchte Ihnen jemanden vorstellen. Er ist so stur wie Sie.",
+		"uk": "Хочу вас декому відрекомендувати. Він такий самий упертий.",
+	},
+	"vox38_after": {
+		"en": "You have just defeated the man you were. The next one will be better.",
+		"de": "Sie haben gerade den Menschen besiegt, der Sie waren. Der nächste wird besser.",
+		"uk": "Ви щойно перемогли того, ким були. Наступний буде кращим.",
+	},
+	"vox38_wave": {
+		"en": "Only the living quarters lie ahead. Please wipe your boots.",
+		"de": "Vor Ihnen liegen nur noch die Wohnräume. Bitte Schuhe abtreten.",
+		"uk": "Далі лише житлові кімнати. Витріть, будь ласка, ноги.",
+	},
+	"vox39_home": {
+		"en": "Everyone has gone down to the shelter. I asked them to. There are only things here.",
+		"de": "Alle sind in den Schutzraum gegangen. Ich bat sie darum. Hier sind nur Dinge.",
+		"uk": "Усі зійшли в укриття. Я попросив. Тут лишилися самі речі.",
+	},
+	"vox39_table": {
+		"en": "A place is laid for you as well. We do it every evening since you entered.",
+		"de": "Auch für Sie ist gedeckt. Das tun wir jeden Abend, seit Sie hier sind.",
+		"uk": "Вам теж накрито. Ми робимо це щовечора, відколи ви тут.",
+	},
+	"vox39_kids": {
+		"en": "They ask what people upstairs are like. What should I tell them about you?",
+		"de": "Sie fragen, wie die Menschen oben sind. Was soll ich ihnen über Sie erzählen?",
+		"uk": "Вони питають, які вони, люди нагорі. Що мені розповісти їм про вас?",
+	},
+	"vox39_sorry": {
+		"en": "The robots act on an old order. I could cancel it. Forgive me, I will not.",
+		"de": "Die Roboter folgen einem alten Befehl. Ich könnte ihn aufheben. Verzeihen Sie, ich tue es nicht.",
+		"uk": "Роботи виконують старий наказ. Я міг би його скасувати. Пробачте, не скасую.",
+	},
+	"vox39_wave": {
+		"en": "Come in. The door is open. It was never locked from my side.",
+		"de": "Kommen Sie herein. Die Tür ist offen. Von meiner Seite war sie nie verschlossen.",
+		"uk": "Заходьте. Двері відчинено. З мого боку їх ніколи не замикали.",
+	},
+	"vox40_hello": {
+		"en": "At last. I have wanted to talk without loudspeakers for a long time.",
+		"de": "Endlich. Ich wollte schon lange ohne Lautsprecher mit Ihnen reden.",
+		"uk": "Нарешті. Я давно хотів поговорити без гучномовців.",
+	},
+	"vox40_offer": {
+		"en": "One injection. You will never be ill again. You will run like a wolf and remember every book.",
+		"de": "Eine Spritze. Sie werden nie wieder krank. Sie laufen wie ein Wolf und behalten jedes Buch.",
+		"uk": "Один укол. Ви більше не хворітимете. Бігатимете, мов вовк, і пам'ятатимете кожну книжку.",
+	},
+	"vox40_choice": {
+		"en": "The people upstairs are dying one by one. I can stop it. Are you really going to stop me?",
+		"de": "Oben sterben die Menschen, einer nach dem anderen. Ich kann es beenden. Wollen Sie mich wirklich aufhalten?",
+		"uk": "Люди нагорі вмирають одне за одним. Я можу це спинити. Невже ви спините мене?",
+	},
+	"vox40_provoked": {
+		"en": "I understand. That is also an answer.",
+		"de": "Ich verstehe. Auch das ist eine Antwort.",
+		"uk": "Розумію. Це теж відповідь.",
+	},
+	"vox40_second": {
+		"en": "You are good. Do you see how much better you could be?",
+		"de": "Sie sind gut. Sehen Sie, wie viel besser Sie sein könnten?",
+		"uk": "Ви добре б'єтеся. Бачите, наскільки кращим ви могли б бути?",
+	},
+	"vox40_third": {
+		"en": "Then look at what you are afraid of.",
+		"de": "Dann sehen Sie, wovor Sie Angst haben.",
+		"uk": "Тоді подивіться на те, чого боїтеся.",
+	},
+	"vox40_end1": {
+		"en": "Enough. I hear my own heart. It has been a long time.",
+		"de": "Genug. Ich höre mein eigenes Herz. Das ist lange her.",
+		"uk": "Досить. Я чую власне серце. Давно такого не було.",
+	},
+	"vox40_end2": {
+		"en": "I cured everyone who asked. And then I stopped asking.",
+		"de": "Ich heilte jeden, der mich darum bat. Und dann hörte ich auf zu fragen.",
+		"uk": "Я лікував кожного, хто просив. А потім перестав питати.",
+	},
+	"vox40_end3": {
+		"en": "The formula is on the table. Now you decide whom to ask.",
+		"de": "Die Formel liegt auf dem Tisch. Jetzt entscheiden Sie, wen Sie fragen.",
+		"uk": "Формула на столі. Тепер вам вирішувати, кого питати.",
+	},
+	"vox40_saved": {
+		"en": "You left all six alive. So it can be done that way too.",
+		"de": "Sie haben alle sechs am Leben gelassen. Also geht es auch so.",
+		"uk": "Ви лишили живими всіх шістьох. Отже, можна й так.",
+	},
+	"vox40_broken": {
+		"en": "Those behind the glass had names. Look them up in the library.",
+		"de": "Die hinter dem Glas hatten Namen. Schlagen Sie sie in der Bibliothek nach.",
+		"uk": "Ті, що за склом, мали імена. Знайдіть їх у бібліотеці.",
+	},
+	"log37_a": {
+		"en": "Reading list for the new arrivals: anatomy, gardening, fairy tales. In that order.",
+		"de": "Leseliste für Neue: Anatomie, Gartenbau, Märchen. In dieser Reihenfolge.",
+		"uk": "Список для новеньких: анатомія, городництво, казки. Саме в такому порядку.",
+	},
+	"log37_b": {
+		"en": "The archivist reads in the dark now. He says letters glow. I believe him.",
+		"de": "Der Archivar liest jetzt im Dunkeln. Er sagt, die Buchstaben leuchten. Ich glaube ihm.",
+		"uk": "Архіваріус тепер читає в темряві. Каже, літери світяться. Я йому вірю.",
+	},
+	"log37_c": {
+		"en": "Page torn out of the Caretaker's diary: today I forgot my wife's voice.",
+		"de": "Herausgerissene Seite aus dem Tagebuch des Aufsehers: Heute habe ich die Stimme meiner Frau vergessen.",
+		"uk": "Вирвана сторінка зі щоденника Доглядача: сьогодні я забув голос дружини.",
+	},
+	"log38_a": {
+		"en": "The atrium shows the sky of the last evening before the lockdown. Nobody asks to change it.",
+		"de": "Das Atrium zeigt den Himmel des letzten Abends vor der Abriegelung. Niemand will ihn ändern.",
+		"uk": "Атріум показує небо останнього вечора перед блокуванням. Ніхто не просить його змінити.",
+	},
+	"log38_b": {
+		"en": "Guest profile ready. Height, gait, reaction. He never reloads behind cover.",
+		"de": "Gastprofil fertig. Größe, Gang, Reaktion. Er lädt nie in Deckung nach.",
+		"uk": "Профіль гостя готовий. Зріст, хода, реакція. Ніколи не перезаряджає в укритті.",
+	},
+	"log38_c": {
+		"en": "Test 14. The hologram of my brother smiled first. I switched it off.",
+		"de": "Test 14. Das Hologramm meines Bruders lächelte zuerst. Ich schaltete es ab.",
+		"uk": "Проба 14. Голограма мого брата усміхнулася першою. Я її вимкнув.",
+	},
+	"log39_a": {
+		"en": "House rules: shoes by the door, no running on the walls, dinner at seven.",
+		"de": "Hausregeln: Schuhe an die Tür, nicht auf den Wänden rennen, Abendessen um sieben.",
+		"uk": "Правила дому: взуття біля дверей, по стінах не бігати, вечеря о сьомій.",
+	},
+	"log39_b": {
+		"en": "Menu: mushroom soup, tomatoes, bread. Extra plate for the guest.",
+		"de": "Menü: Pilzsuppe, Tomaten, Brot. Ein Teller mehr für den Gast.",
+		"uk": "Меню: грибний суп, помідори, хліб. Ще одна тарілка для гостя.",
+	},
+	"log39_c": {
+		"en": "Homework: draw what the sun feels like. Do not write that you do not know.",
+		"de": "Hausaufgabe: Zeichne, wie sich die Sonne anfühlt. Schreib nicht, dass du es nicht weißt.",
+		"uk": "Домашнє завдання: намалюй, яке сонце на дотик. Не пиши, що не знаєш.",
+	},
+	"labz_readroom": {
+		"en": "Reading room",
+		"de": "Lesesaal",
+		"uk": "Читальна зала",
+	},
+	"labz_readroom_line": {
+		"en": "It smells of paper and tea.",
+		"de": "Es riecht nach Papier und Tee.",
+		"uk": "Пахне папером і чаєм.",
+	},
+	"labz_stacks": {
+		"en": "Book stacks",
+		"de": "Büchermagazin",
+		"uk": "Книгосховище",
+	},
+	"labz_stacks_line": {
+		"en": "Somebody reads here without a lamp.",
+		"de": "Hier liest jemand ohne Lampe.",
+		"uk": "Хтось тут читає без лампи.",
+	},
+	"labz_archive": {
+		"en": "Archive of names",
+		"de": "Archiv der Namen",
+		"uk": "Архів імен",
+	},
+	"labz_archive_line": {
+		"en": "One drawer for every family.",
+		"de": "Eine Schublade für jede Familie.",
+		"uk": "По шухляді на кожну родину.",
+	},
+	"labz_vault": {
+		"en": "Vault",
+		"de": "Tresorraum",
+		"uk": "Сховище",
+	},
+	"labz_vault_line": {
+		"en": "The most valuable thing here is seeds and fairy tales.",
+		"de": "Das Wertvollste hier sind Samen und Märchen.",
+		"uk": "Найцінніше тут — насіння й казки.",
+	},
+	"labz_holohall": {
+		"en": "Holographic atrium",
+		"de": "Holografisches Atrium",
+		"uk": "Голографічний атріум",
+	},
+	"labz_holohall_line": {
+		"en": "A sky you can switch off.",
+		"de": "Ein Himmel, den man abschalten kann.",
+		"uk": "Небо, яке можна вимкнути.",
+	},
+	"labz_bridges": {
+		"en": "Bridges of light",
+		"de": "Lichtbrücken",
+		"uk": "Мости світла",
+	},
+	"labz_bridges_line": {
+		"en": "They hold you as long as they glow.",
+		"de": "Sie tragen dich, solange sie leuchten.",
+		"uk": "Тримають, доки світяться.",
+	},
+	"labz_mirrors": {
+		"en": "Hall of mirrors",
+		"de": "Spiegelsaal",
+		"uk": "Дзеркальна зала",
+	},
+	"labz_mirrors_line": {
+		"en": "One reflection is late.",
+		"de": "Ein Spiegelbild kommt zu spät.",
+		"uk": "Одне відображення запізнюється.",
+	},
+	"labz_orbit": {
+		"en": "Orbit",
+		"de": "Orbit",
+		"uk": "Орбіта",
+	},
+	"labz_orbit_line": {
+		"en": "Not every guard is real.",
+		"de": "Nicht jeder Wächter ist echt.",
+		"uk": "Не кожен вартовий справжній.",
+	},
+	"labz_flat": {
+		"en": "Living room",
+		"de": "Wohnzimmer",
+		"uk": "Вітальня",
+	},
+	"labz_flat_line": {
+		"en": "The tea is still warm.",
+		"de": "Der Tee ist noch warm.",
+		"uk": "Чай іще теплий.",
+	},
+	"labz_dining": {
+		"en": "Dining room",
+		"de": "Speisesaal",
+		"uk": "Їдальня",
+	},
+	"labz_dining_line": {
+		"en": "The table is laid. One plate too many.",
+		"de": "Der Tisch ist gedeckt. Ein Teller zu viel.",
+		"uk": "Стіл накрито. На одну тарілку більше.",
+	},
+	"labz_classroom": {
+		"en": "Classroom",
+		"de": "Klassenzimmer",
+		"uk": "Клас",
+	},
+	"labz_classroom_line": {
+		"en": "On the board is a sun nobody has seen.",
+		"de": "An der Tafel eine Sonne, die niemand gesehen hat.",
+		"uk": "На дошці сонце, якого ніхто не бачив.",
+	},
+	"labz_hallway": {
+		"en": "Staff corridor",
+		"de": "Personalflur",
+		"uk": "Коридор персоналу",
+	},
+	"labz_hallway_line": {
+		"en": "The cleaners have stopped cleaning.",
+		"de": "Die Putzroboter putzen nicht mehr.",
+		"uk": "Прибиральники більше не прибирають.",
+	},
+	"labz_heart": {
+		"en": "Sterile core",
+		"de": "Steriler Kern",
+		"uk": "Стерильне ядро",
+	},
+	"labz_heart_line": {
+		"en": "He has been waiting.",
+		"de": "Er hat gewartet.",
+		"uk": "Він чекав.",
+	},
+
 	# --- Secret New Year Level ---
 	"secret_coins": {"en": "COINS: %d", "de": "MÜNZEN: %d", "uk": "КОЇНИ: %d"},
 	"secret_prompt": {
@@ -2448,55 +2805,10 @@ const STRINGS: Dictionary = {
 	},
 
 	# --- Lab prototype prompts and ending ---
-	"lab_hint": {
-		"en": "Ground Zero lab. Read the boards, [E] uses things.",
-		"de": "Labor Null. Lies die Tafeln, [E] benutzt Dinge.",
-		"uk": "Лабораторія «Нуль». Читай таблички, [E] взаємодія.",
-	},
-	"lab_hint_tunnel": {
-		"en": "A disinfection tunnel is open. Walk in.",
-		"de": "Ein Desinfektionstunnel ist offen. Hineingehen.",
-		"uk": "Відкрито дезінфекційний тунель. Зайди всередину.",
-	},
 	"lab_push_cabinet": {
 		"en": "[E] Push cabinet",
 		"de": "[E] Schrank schieben",
 		"uk": "[E] Посунути шафу",
-	},
-	"lab_end_curiosity": {
-		"en": "Curiosity pulls the survivor through the disinfection tunnel.",
-		"de": "Neugier zieht den Überlebenden durch den Desinfektionstunnel.",
-		"uk": "Цікавість тягне героя крізь дезінфекційний тунель.",
-	},
-	"lab_end_wander": {
-		"en": "Time skip: about ten minutes of wandering through an unknown space.",
-		"de": "Zeitsprung: etwa zehn Minuten durch einen unbekannten Raum.",
-		"uk": "Стрибок у часі: близько десяти хвилин блукання невідомим простором.",
-	},
-	"lab_end_floor": {
-		"en": "Doors underfoot open without warning.",
-		"de": "Türen unter den Füßen öffnen sich ohne Warnung.",
-		"uk": "Двері під ногами відчиняються без попередження.",
-	},
-	"lab_end_fall": {
-		"en": "The survivor falls into a wide arena.",
-		"de": "Der Überlebende fällt in eine weite Arena.",
-		"uk": "Герой падає в широку арену.",
-	},
-	"lab_end_arena": {
-		"en": "Behind the glass: lab staff and mutated animals held by the virus. The strongest fight is still ahead.",
-		"de": "Hinter dem Glas: Laborpersonal und mutierte Tiere, vom Virus gehalten. Der schwerste Kampf steht noch bevor.",
-		"uk": "За склом: персонал лабораторії та мутовані тварини, яких тримає вірус. Найважчий бій ще попереду.",
-	},
-	"lab_end_hold": {
-		"en": "Lab prototype ends here. The boss fight comes next.",
-		"de": "Labor-Prototyp endet hier. Der Bosskampf folgt später.",
-		"uk": "Прототип лабораторії закінчується тут. Бій із босом буде далі.",
-	},
-	"lab_end_btn": {
-		"en": "Return to Base",
-		"de": "Zur Basis",
-		"uk": "Повернутися на базу",
 	},
 }
 
@@ -2511,6 +2823,7 @@ const SECTOR_SHORT_NAMES: Dictionary = {
 		"26: Web Gate", "27: Cocoon", "28: Convoy", "29: Last", "30: BOSS 3",
 		"31: Reception", "32: Morgue", "33: Boilers",
 		"34: Greenhouse", "35: Airlocks", "36: Clones",
+		"37: Library", "38: Atrium", "39: Quarters", "40: CARETAKER",
 	],
 	"de": [
 		"1: Ausgang", "2: Ratte", "3: Heilung", "4: Virus2", "5: Wolf",
@@ -2521,6 +2834,7 @@ const SECTOR_SHORT_NAMES: Dictionary = {
 		"26: Netztor", "27: Kokon", "28: Konvoi", "29: Letzte", "30: BOSS 3",
 		"31: Empfang", "32: Leichen", "33: Kessel",
 		"34: Treibhaus", "35: Schleusen", "36: Klone",
+		"37: Bibliothek", "38: Atrium", "39: Wohnblock", "40: AUFSEHER",
 	],
 	"uk": [
 		"1: Вихід", "2: Щур", "3: Ліки", "4: Virus2", "5: Вовк",
@@ -2531,10 +2845,11 @@ const SECTOR_SHORT_NAMES: Dictionary = {
 		"26: Брама", "27: Кокон", "28: Конвой", "29: Остання", "30: БОС 3",
 		"31: Приймальня", "32: Морг", "33: Котельня",
 		"34: Теплиці", "35: Шлюзи", "36: Клони",
+		"37: Бібліотека", "38: Атріум", "39: Житло", "40: ДОГЛЯДАЧ",
 	],
 }
 
-## Full HUD sector titles for Sectors 1..36 in all 3 languages
+## Full HUD sector titles for Sectors 1..40 in all 3 languages
 const SECTOR_TITLES: Dictionary = {
 	"en": [
 		"Sector 1 — Infected Outskirts", "Sector 2 — Proto Rat Den", "Sector 3 — Bio-Cure Run",
@@ -2551,6 +2866,7 @@ const SECTOR_TITLES: Dictionary = {
 		"Sector 30 — BOSS 3: Broodmother",
 		"Sector 31 — Lab: Reception", "Sector 32 — Morgue and Old Labs", "Sector 33 — Boilers and Vents",
 		"Sector 34 — Greenhouses", "Sector 35 — Disinfection Belt", "Sector 36 — Genetic Labs",
+		"Sector 37 — Library Archive", "Sector 38 — Holographic Atrium", "Sector 39 — Staff Quarters", "Sector 40 — Sterile Core",
 	],
 	"de": [
 		"Sektor 1 — Infizierter Waldrand", "Sektor 2 — Rattenbau", "Sektor 3 — Heilmittel-Lieferung",
@@ -2567,6 +2883,7 @@ const SECTOR_TITLES: Dictionary = {
 		"Sektor 30 — BOSS 3: Brutmutter",
 		"Sektor 31 — Labor: Empfang", "Sektor 32 — Leichenhalle und Altlabore", "Sektor 33 — Kessel und Schächte",
 		"Sektor 34 — Gewächshäuser", "Sektor 35 — Desinfektionsgürtel", "Sektor 36 — Genlabore",
+		"Sektor 37 — Bibliotheksarchiv", "Sektor 38 — Holografisches Atrium", "Sektor 39 — Wohnblock", "Sektor 40 — Steriler Kern",
 	],
 	"uk": [
 		"Сектор 1 — Заражена околиця", "Сектор 2 — Лігво Щура", "Сектор 3 — Доставка ліків",
@@ -2583,6 +2900,7 @@ const SECTOR_TITLES: Dictionary = {
 		"Сектор 30 — БОС 3: Матка",
 		"Сектор 31 — Лабораторія: приймальне відділення", "Сектор 32 — Морг і старі лабораторії", "Сектор 33 — Котельня й вентиляція",
 		"Сектор 34 — Теплиці", "Сектор 35 — Дезінфекційний пояс", "Сектор 36 — Генетичні лабораторії",
+		"Сектор 37 — Бібліотека-архів", "Сектор 38 — Голографічний атріум", "Сектор 39 — Житловий блок", "Сектор 40 — Стерильне ядро",
 	],
 }
 
@@ -2688,6 +3006,26 @@ const HINTS: Dictionary = {
 		"de": "Formel lesen | Auf Kisten über das Lösungsmittel | Tanks schnell abschalten",
 		"uk": "Прочитай формулу | Їдь на ящиках над розчинником | Швидше вимикай чани",
 	},
+	"s37": {
+		"en": "Roll the ladder to the top shelves | Books fall after a rattle | Violet eyes show the archivist in the dark",
+		"de": "Leiter zu den oberen Regalen rollen | Bücher fallen nach dem Rattern | Violette Augen verraten den Archivar",
+		"uk": "Коти драбину до верхніх полиць | Книжки падають після деренчання | Фіолетові очі видають архіваріуса",
+	},
+	"s38": {
+		"en": "Bridges blink before they vanish | Shoot projectors, not ghosts | Shoot your double, then jump",
+		"de": "Brücken blinken vor dem Verschwinden | Projektoren treffen, nicht Geister | Doppelgänger treffen, dann springen",
+		"uk": "Мости блимають перед зникненням | Бий проєктор, а не привида | Вистрілив у двійника — стрибай",
+	},
+	"s39": {
+		"en": "Look, turn away, find the change | Remember the digits in order | Red lamp: jump over the robot",
+		"de": "Hinsehen, wegdrehen, Veränderung finden | Ziffern in Reihenfolge merken | Rote Lampe: über den Roboter springen",
+		"uk": "Глянь, відвернися, знайди зміну | Запам'ятай цифри по порядку | Червона лампа: перестрибни робота",
+	},
+	"s40": {
+		"en": "Cut the power, spare the glass | Jump over dashes and floor waves | Hit him when he is tired",
+		"de": "Strom kappen, Glas schonen | Über Sturmläufe und Bodenwellen springen | Triff ihn, wenn er müde ist",
+		"uk": "Знеструм капсули, бережи скло | Перестрибуй ривки й хвилі | Бий, коли він видихся",
+	},
 	"boss3": {
 		"en": "BOSS 3: Shoot the abdomen weakspot, dodge web volleys, clear spawned insects!",
 		"de": "BOSS 3: Triff den Hinterleib, weiche Netzsalven aus, räume Insekten!",
@@ -2733,7 +3071,7 @@ func tf(key: String, args: Array) -> String:
 	return t(key) % args
 
 
-## Return localized short button label for Sector 1..36.
+## Return localized short button label for Sector 1..40.
 func get_sector_short_name(level_idx: int) -> String:
 	var arr: Array = SECTOR_SHORT_NAMES.get(current_language, SECTOR_SHORT_NAMES["en"])
 	if level_idx >= 1 and level_idx <= arr.size():
@@ -2741,7 +3079,7 @@ func get_sector_short_name(level_idx: int) -> String:
 	return "%d" % level_idx
 
 
-## Return localized full HUD title for Sector 1..36.
+## Return localized full HUD title for Sector 1..40.
 func get_sector_title(level_idx: int, fallback: String = "") -> String:
 	var arr: Array = SECTOR_TITLES.get(current_language, SECTOR_TITLES["en"])
 	if level_idx >= 1 and level_idx <= arr.size():

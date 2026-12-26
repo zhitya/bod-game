@@ -43,6 +43,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/dark_zone_pickup.tscn" id="41_dzp"]
 [ext_resource type="PackedScene" path="res://scenes/enemy_wulf_infected.tscn" id="42_dzg1"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/hazard_pit_fill.tscn" id="99_pitfill"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/hazard_thorn_lasher.tscn" id="90_lash"]
 
 [sub_resource type="RectangleShape2D" id="Rect_KillZone"]
 size = Vector2(3052, 48)
@@ -412,6 +413,10 @@ severable = true
 position = Vector2(2344, -32)
 height_tiles = 3
 severable = false
+
+[node name="ThornLasher_1" parent="World/Mechanics" instance=ExtResource("90_lash")]
+position = Vector2(2520, 320)
+phase_offset = 0.8
 
 [node name="SpawnPoint" type="Marker2D" parent="World"]
 position = Vector2(64, 312)

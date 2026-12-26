@@ -174,7 +174,7 @@ func _refresh_localized_texts() -> void:
 		ObjectiveType.DELIVERY:
 			hud.update_objective(Loc.t("obj_delivery"))
 		ObjectiveType.BOSS_FIGHT:
-			var obj_key: String = "obj_horseman_boss" if secret_stage_id == "horseman_arena" else ("obj_goblin_boss" if secret_stage_id == "goblin_lair" else ("obj_hell_boss" if secret_stage_id == "hell_3" else ("obj_boss3" if level_index >= 30 else ("obj_boss2" if level_index >= 11 else "obj_boss1"))))
+			var obj_key: String = "obj_horseman_boss" if secret_stage_id == "horseman_arena" else ("obj_goblin_boss" if secret_stage_id == "goblin_lair" else ("obj_hell_boss" if secret_stage_id == "hell_3" else ("obj_boss4" if level_index >= 40 else "obj_boss3" if level_index >= 30 else ("obj_boss2" if level_index >= 11 else "obj_boss1"))))
 			hud.update_objective(Loc.t(obj_key))
 
 
@@ -618,7 +618,7 @@ func _on_enemy_died(enemy: Node2D) -> void:
 		_win_level()
 	elif not level_finished and objective_type == ObjectiveType.BOSS_FIGHT and enemy.has_signal("boss_health_changed"):
 		hud.hide_boss_bar()
-		var win_key: String = "win_horseman_boss" if secret_stage_id == "horseman_arena" else ("win_goblin_boss" if secret_stage_id == "goblin_lair" else ("win_hell_boss" if secret_stage_id == "hell_3" else ("win_boss3" if level_index >= 30 else ("win_boss2" if level_index >= 11 else "win_boss1"))))
+		var win_key: String = "win_horseman_boss" if secret_stage_id == "horseman_arena" else ("win_goblin_boss" if secret_stage_id == "goblin_lair" else ("win_hell_boss" if secret_stage_id == "hell_3" else ("win_boss4" if level_index >= 40 else "win_boss3" if level_index >= 30 else ("win_boss2" if level_index >= 11 else "win_boss1"))))
 		_win_level(Loc.t(win_key))
 
 
@@ -804,9 +804,6 @@ func _on_next_level_requested() -> void:
 		return
 	if GameState.current_level_index == 20 and not GameState.metro_comic_seen:
 		GameState.go_to_metro_transition()
-		return
-	if GameState.current_level_index == GameState.LEVEL_SCENES.size() and not GameState.lab_prototype_seen:
-		GameState.go_to_lab_prototype()
 		return
 	if GameState.has_next_level():
 		var next_idx: int = GameState.current_level_index + 1

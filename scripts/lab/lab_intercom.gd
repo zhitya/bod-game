@@ -12,6 +12,8 @@ var _line: Label = null
 var _queue: Array[Array] = []
 var _left: float = 0.0
 var _key: Array = []
+## Lower edge of the box. The boss arena moves it up, because the boss bar lies over the floor.
+var bottom_y: float = 358.0
 
 
 func _ready() -> void:
@@ -57,6 +59,13 @@ func say(who_key: String, line_key: String) -> void:
 	_queue.append([who_key, line_key])
 
 
+## Cuts the current line and forgets the rest.
+func hush() -> void:
+	_queue.clear()
+	_left = 0.0
+	_box.visible = false
+
+
 func is_talking() -> bool:
 	return _left > 0.0 or not _queue.is_empty()
 
@@ -71,7 +80,7 @@ func _write() -> void:
 	_who.text = Loc.t(_key[0])
 	_line.text = Loc.t(_key[1])
 	_box.reset_size()
-	_box.position.y = 358.0 - _box.size.y
+	_box.position.y = bottom_y - _box.size.y
 
 
 func _process(delta: float) -> void:
