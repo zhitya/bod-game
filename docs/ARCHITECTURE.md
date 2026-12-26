@@ -173,3 +173,8 @@
 - **Підказки клавіш:** `Loc._for_touch()` замінює `[E]` на назву кнопки й прибирає решту клавіш. Окремі речення — у `TOUCH_KEYS`.
 - **Android:** «Назад» = `Esc` (`go_back()`), у головному меню вихід зі збереженням. Згортання зберігає прогрес і ставить паузу. На ПК накладку вмикає «Кнопки на екрані: завжди».
 - **Експорт:** пресети `Android` і `Android Play`, пакет `com.zhitya.bod`, дозвіл лише `VIBRATE`.
+
+## 11. Реклама: autoload `Ads` `[Implemented: код]`
+- `scripts/ads/ads.gd` підключає `addons/AdmobPlugin/Admob.gd` динамічно, лише якщо є синглтон `AdmobPlugin`. Без плагіна `is_ready()` завжди `false`, і гра не показує нічого.
+- Порядок: згода (UMP) → `initialize` → завантаження відео → `availability_changed`. `hud.gd` показує кнопку, `reward_earned` викликає `GameState.add_ad_reward()` з негайним збереженням.
+- Порожній `REWARDED_AD_UNIT_ID` = тестова реклама Google. Установлення: [ANDROID_RELEASE.md](ANDROID_RELEASE.md), фаза A.

@@ -23,6 +23,7 @@ config/quit_on_go_back=false
 GameState="*res://scripts/game_state.gd"
 Loc="*res://scripts/loc.gd"
 AudioManager="*res://scripts/audio_manager.gd"
+Ads="*res://scripts/ads/ads.gd"
 TouchControls="*res://scripts/touch/touch_controls.gd"
 
 [display]

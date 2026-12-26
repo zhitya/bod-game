@@ -553,6 +553,13 @@ func commit_run_coins(level_bonus: int = 0) -> int:
 	return earned
 
 
+## Coins for a watched reward video. They are saved at once, so a closed game cannot lose them.
+func add_ad_reward(amount: int) -> void:
+	banked_coins += maxi(0, amount)
+	save_progress()
+	coins_changed.emit(banked_coins, run_coins)
+
+
 func discard_run_coins() -> void:
 	run_coins = 0
 	coins_changed.emit(banked_coins, run_coins)

@@ -1390,6 +1390,9 @@ const STRINGS: Dictionary = {
 	"touch_el_use": {"en": "Action", "de": "Aktion", "uk": "Дія"},
 	"touch_el_weapon": {"en": "Next weapon", "de": "Nächste Waffe", "uk": "Наступна зброя"},
 	"touch_el_pause": {"en": "Pause", "de": "Pause", "uk": "Пауза"},
+	"credits_ad_choices": {"en": "Ad privacy choices", "de": "Werbe-Einstellungen", "uk": "Налаштування реклами"},
+	"ad_offer": {"en": "Watch a video ad: +%d coins", "de": "Werbevideo ansehen: +%d Münzen", "uk": "Подивитися рекламу: +%d коїнів"},
+	"ad_thanks": {"en": "+%d coins added", "de": "+%d Münzen erhalten", "uk": "+%d коїнів додано"},
 	"credits_privacy": {"en": "Privacy policy", "de": "Datenschutz", "uk": "Політика приватності"},
 	"credits_close": {
 		"en": "Back",

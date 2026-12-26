@@ -12,7 +12,8 @@ Steps marked **[AGENT]** are yours. Steps marked **[OWNER]** need Sergii's Googl
 3. Do not accept Google agreements, pay, answer declarations or press "Send for review" for the owner.
 4. Do not weaken a failing check to make a build green. Read the log and fix the cause.
 5. Follow `.agents/skills/*`: English code comments, all player texts in EN/DE/UK in `scripts/loc.gd`, documentation updated with the code.
-6. The package name `com.zhitya.bod` can never change after the first upload to Play. Get the owner's confirmation in phase 3.
+6. Never tap a real ad, and never ask players or testers to tap or watch ads to earn money. Google closes accounts for that.
+7. The package name `com.zhitya.bod` can never change after the first upload to Play. Get the owner's confirmation in phase 3.
 
 ## What is already done (branch `android-controls`)
 | Part | Where |
@@ -23,10 +24,13 @@ Steps marked **[AGENT]** are yours. Steps marked **[OWNER]** need Sergii's Googl
 | Launcher icons | `assets/sprites/android/` |
 | Store texts, icon, feature graphic, 8 screenshots | `docs/store/` |
 | Privacy policy, linked in the game under Credits | `docs/store/privacy-policy.md` |
+| Optional reward video: game code only, the Google plugin is **not installed yet** | `scripts/ads/ads.gd`, victory screen in `scripts/hud.gd` |
 
 Checked before handover: 34 scripted touch checks, all 40 sectors open, keyboard and mouse still work. A release APK was exported from the preset (target API 36, min API 24, only the `VIBRATE` permission, 16 KB aligned libraries).
 
-**Not checked:** a real phone, real signing, the AAB (Gradle could not be downloaded there), and the new workflow on GitHub.
+The ad code was run against the GDScript of plugin v7.1 with a simulated Google SDK: consent form first, reward only for a finished video, no reward when it is closed early, no button when no ad is loaded.
+
+**Not checked:** real ads, a real phone, real signing, the AAB (Gradle could not be downloaded there), and the new workflow on GitHub.
 
 ---
 
@@ -96,6 +100,67 @@ He must keep the file and the password in two safe places outside the repository
 2. Explain the choice: a new **personal** account must run a closed test with at least 12 testers for 14 days in a row before the public release. An **organisation** account needs a registered legal entity and a D-U-N-S number.
 3. The owner should start looking for testers now. Suggest 15 to 20 people, so the test survives if some leave.
 
+## Phase A. Ads (Google AdMob)
+Do this after phase 3 and before phase 5. It can also be skipped: without the plugin the game simply has no ads.
+
+**The design, decided on 26 December 2026.** One ad type: a rewarded video. After a won sector the player may press "Watch a video ad: +N coins". N is what the sector paid, from 10 to 100. Nothing starts by itself, and "Next sector" always works.
+
+**No banner.** The smallest standard banner is 320×50 dp, about half the width of this game's screen. Google advises against banners on gameplay screens and beside buttons, and forbids covering content with them. It also pays far less per view than a rewarded video. Do not add banners or forced full-screen ads without the owner's decision.
+
+### A1. Account [OWNER]
+1. Register at <https://admob.google.com> with the same Google account as Play Console. Fill in the payment profile and tax data.
+2. **Apps → Add app → Android → not listed yet:** `B.O.D.`. Copy the **App ID** (`ca-app-pub-…~…`, with a tilde).
+3. **Ad units → Rewarded:** name `victory_coins`, reward 1 `coins` (the game itself calculates the amount). Copy the **ad unit ID** (`ca-app-pub-…/…`, with a slash).
+4. **Privacy & messaging → European regulations:** create and publish the message in English, German and Ukrainian if offered. Without it, players in the EU, the UK and Switzerland will see no ads.
+5. **Blocking controls:** block gambling, dating and other categories he does not want.
+6. Give both IDs to the agent. They are not secrets.
+
+### A2. Install the plugin with test ads [AGENT]
+1. Take release **v7.1** of <https://github.com/godot-sdk-integrations/godot-admob/releases> (MIT licence, built for Godot 4.8). Download the Android archive and unpack it into the project root, so that `addons/AdmobPlugin/Admob.gd` and `addons/AdmobPlugin/plugin.cfg` exist. Commit all of `addons/`, including the `.aar` files.
+2. Enable it in `project.godot`:
+
+   ```ini
+   [editor_plugins]
+
+   enabled=PackedStringArray("res://addons/AdmobPlugin/plugin.cfg")
+   ```
+
+3. Create `addons/AdmobPlugin/android_export.cfg`. These are Google's public test values:
+
+   ```ini
+   [General]
+   is_real = false
+
+   [Debug]
+   app_id = "ca-app-pub-3940256099942544~3347511713"
+
+   [Release]
+   app_id = "ca-app-pub-3940256099942544~3347511713"
+   ```
+
+4. Leave `REWARDED_AD_UNIT_ID` in `scripts/ads/ads.gd` empty.
+5. Run **Android → Run workflow → bundle**. Ads exist only in the AAB. The APK from GitHub is built without Gradle and stays free of ads.
+6. Check that the Web, Windows and APK builds are still green and contain no ad button.
+
+### A3. Test on a phone [OWNER], through the internal test of phase 7
+- [ ] The video is marked "Test Ad"
+- [ ] After a full video: coins are added once, the sound returns, "Next sector" works
+- [ ] After closing the video early: no coins
+- [ ] Without internet: no ad button, the game plays normally
+- [ ] In the EU: the consent form appears before the first ad, and Credits shows "Ad privacy choices"
+
+### A4. Switch to real ads [AGENT], only after the closed test
+1. Put the ad unit ID into `REWARDED_AD_UNIT_ID`.
+2. In `android_export.cfg`: `is_real = true`, and the real App ID under `[Release]`.
+3. The workflow refuses a mix of real and test values.
+4. **`app-ads.txt`:** AdMob shows one line for it under **Apps → View all apps → app-ads.txt**. It must open at the root of the developer website that is entered in Play Console. For `https://zhitya.github.io` create the repository `zhitya/zhitya.github.io` with the file `app-ads.txt`. The game's own page `/bod-game/` is not the root.
+5. **[OWNER]** After the app is public, link it in AdMob to its Play page. AdMob then reviews it. Few or no ads are normal until this review is over.
+
+### A5. Declarations change [OWNER], texts from [AGENT]
+Use the "with ads" column in phase 6. `privacy-policy.md` and `listing.md` already describe the version with optional ads. If the game is released without the plugin, change both back to "no ads, no data collected" first.
+
+---
+
 ## Phase 5. Release version [AGENT]
 1. Choose the next version with the owner, for example `1.9.0`. On `main`, set it in:
    - `project.godot`: `config/version="1.9.0"`
@@ -115,15 +180,16 @@ To build an AAB without a tag: **Actions → Android → Run workflow → bundle
 2. **Store listing:** copy everything from `docs/store/listing.md`, for English, German and Ukrainian. Upload `icon_512.png`, `feature_graphic.png` and the screenshots.
 3. **App content.** Suggested answers. The owner checks and submits them, because he is responsible for them:
 
-| Form | Answer |
-|---|---|
-| Privacy policy | `https://github.com/zhitya/bod-game/blob/main/docs/store/privacy-policy.md` (open it in a private window first) |
-| Ads | No |
-| App access | Everything is available without sign-in |
-| Data safety | No data collected, no data shared |
-| Target audience | 13 and older. Do not select younger groups: they bring the Families rules |
-| Content rating | Fill in the questionnaire honestly: violence against monsters and infected humans, frightening scenes, crude humour if kept; no gambling, no purchases, no online contact |
-| Government, financial, health, news | No |
+| Form | Without ads | With ads (phase A) |
+|---|---|---|
+| Privacy policy | `https://github.com/zhitya/bod-game/blob/main/docs/store/privacy-policy.md` (open it in a private window first) | the same |
+| Ads | No | **Yes** |
+| Advertising ID | No | **Yes**, purpose: advertising |
+| App access | Everything is available without sign-in | the same |
+| Data safety | No data collected, no data shared | Answer from [Google's list for its ads SDK](https://developers.google.com/admob/android/privacy/play-data-disclosure): approximate location from the IP address, app interactions, diagnostics, device identifiers |
+| Target audience | 13 and older | Recommend 16 and older: consent rules for younger teenagers differ between EU countries |
+| Content rating | Honest answers: violence against monsters and infected humans, frightening scenes, crude humour if kept; no gambling, no purchases, no online contact | the same |
+| Government, financial, health, news | No | No |
 
 ## Phase 7. First upload and tests
 1. **[OWNER]** **Testing → Internal testing → Create release.** Accept Play App Signing: Google keeps the final key, and the owner's key only proves uploads. Upload `BOD.aab` by hand. The first upload cannot be automatic.
@@ -151,6 +217,8 @@ What is done, a link to the run or pull request, what is needed from him, and wh
 - [Testing rules for new personal accounts](https://support.google.com/googleplay/android-developer/answer/14151465)
 - [App content declarations](https://support.google.com/googleplay/android-developer/answer/9859455)
 - [Store graphics](https://support.google.com/googleplay/android-developer/answer/9866151)
+- [AdMob: discouraged banner placement](https://support.google.com/admob/answer/6275345), [rewarded ad rules](https://support.google.com/admob/answer/7313578), [banner sizes](https://developers.google.com/admob/android/banner/fixed-size)
+- [AdMob plugin for Godot](https://github.com/godot-sdk-integrations/godot-admob)
 - [16 KB page size](https://developer.android.com/guide/practices/page-sizes)
 
 ---
@@ -218,6 +286,28 @@ jobs:
           if [ "v$game" != "$GITHUB_REF_NAME" ]; then
             echo "::error::Tag $GITHUB_REF_NAME, but project.godot says '$game'"
             exit 1
+          fi
+
+      - name: Check the ad settings
+        run: |
+          cfg=addons/AdmobPlugin/android_export.cfg
+          unit="$(sed -n 's/^const REWARDED_AD_UNIT_ID: String = "\(.*\)"/\1/p' scripts/ads/ads.gd)"
+          if [ ! -f addons/AdmobPlugin/Admob.gd ]; then
+            echo "::notice::The AdMob plugin is not installed: this build has no ads."
+            if [ -n "$unit" ]; then echo "::error::A real ad unit is set, but the plugin is missing"; exit 1; fi
+            exit 0
+          fi
+          grep -q "res://addons/AdmobPlugin/plugin.cfg" project.godot || { echo "::error::The AdMob plugin is not enabled in project.godot"; exit 1; }
+          test -f "$cfg" || { echo "::error::$cfg is missing, the app would crash at start"; exit 1; }
+          if [ -z "$unit" ]; then
+            echo "::warning::Test ads only. Good for testing, but they earn nothing."
+            grep -q "^is_real *= *false" "$cfg"
+          else
+            # 3940256099942544 is Google's test account.
+            if [[ "$unit" == *3940256099942544* ]] || ! grep -q "^is_real *= *true" "$cfg" || sed -n '/\[Release\]/,$p' "$cfg" | grep -q 3940256099942544; then
+              echo "::error::Real ad unit, but $cfg still has test values"
+              exit 1
+            fi
           fi
 
       - name: Prepare Java, Android SDK and the version code

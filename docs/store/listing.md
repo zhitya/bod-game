@@ -5,7 +5,7 @@ Limits: title 30 characters, short description 80, full description 4000. Every 
 | Field | Value |
 |---|---|
 | Type / category | Game / Action |
-| Price | Free, no ads, no in-app purchases |
+| Price | Free, optional reward ads, no in-app purchases |
 | Default language | English (United States); add German and Ukrainian |
 | Icon | `icon_512.png` |
 | Feature graphic | `feature_graphic.png` (1024×500) |
@@ -27,7 +27,7 @@ The city fell silent after the outbreak. One soldier carries an ampoule that mig
 • Two endings: the decision is yours
 • Touch controls you can move, resize and tune, with automatic aiming if you like
 
-Plays offline. No ads. No purchases. No data collection.
+Plays offline. No purchases. No forced ads: a video for extra coins starts only if you choose it.
 Languages: English, German, Ukrainian.
 
 ## Deutsch
@@ -46,7 +46,7 @@ Nach dem Ausbruch ist die Stadt verstummt. Ein Soldat trägt eine Ampulle, die d
 • Zwei Enden: Du entscheidest
 • Touch-Steuerung zum Verschieben, Skalieren und Einstellen, auf Wunsch mit automatischem Zielen
 
-Offline spielbar. Keine Werbung. Keine Käufe. Keine Datensammlung.
+Offline spielbar. Keine Käufe. Keine erzwungene Werbung: Ein Video für Extra-Münzen startet nur, wenn du es willst.
 Sprachen: Englisch, Deutsch, Ukrainisch.
 
 ## Українська
@@ -65,5 +65,5 @@ Sprachen: Englisch, Deutsch, Ukrainisch.
 • Дві кінцівки: вирішуєш ти
 • Сенсорне керування, яке можна пересувати, збільшувати й налаштовувати, за бажання з автоматичним прицілом
 
-Працює без інтернету. Без реклами. Без покупок. Без збору даних.
+Працює без інтернету. Без покупок. Без нав'язливої реклами: відео за додаткові коїни вмикається лише за твоїм бажанням.
 Мови: англійська, німецька, українська.

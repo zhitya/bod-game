@@ -1,12 +1,12 @@
 class_name CreditsPanel
 extends ColorRect
 
-## Full-screen credits over the main menu. Any key or click closes it, except on the privacy button.
+## Full-screen credits over the main menu. Any key or click closes it, except on the link buttons.
 
 ## Google Play requires the policy to be reachable from inside the app.
 const PRIVACY_URL: String = "https://github.com/zhitya/bod-game/blob/main/docs/store/privacy-policy.md"
 
-var _privacy_btn: Button = null
+var _links: Array[Button] = []
 
 
 func _ready() -> void:
@@ -26,15 +26,22 @@ func _ready() -> void:
 		_line(box, Loc.t("credits_role%d" % i), 9, Color(0.5, 0.9, 0.95))
 		_line(box, Loc.t("credits_name%d" % i), 14, Color(1.0, 0.96, 0.86))
 		_line(box, " ", 5, Color.WHITE)
-	_privacy_btn = Button.new()
-	_privacy_btn.text = Loc.t("credits_privacy")
-	_privacy_btn.custom_minimum_size = Vector2(180.0, 24.0)
-	_privacy_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_privacy_btn.focus_mode = Control.FOCUS_NONE
-	_privacy_btn.add_theme_font_size_override("font_size", 9)
-	_privacy_btn.pressed.connect(func() -> void: OS.shell_open(PRIVACY_URL))
-	box.add_child(_privacy_btn)
+	_link(box, "credits_privacy", func() -> void: OS.shell_open(PRIVACY_URL))
+	if Ads.has_privacy_options():
+		_link(box, "credits_ad_choices", Ads.show_privacy_options)
 	_line(box, Loc.t("credits_close"), 9, Color(0.7, 0.7, 0.75))
+
+
+func _link(box: VBoxContainer, key: String, action: Callable) -> void:
+	var b := Button.new()
+	b.text = Loc.t(key)
+	b.custom_minimum_size = Vector2(180.0, 24.0)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_font_size_override("font_size", 9)
+	b.pressed.connect(action)
+	box.add_child(b)
+	_links.append(b)
 
 
 func _line(box: VBoxContainer, text: String, size_px: int, tint: Color) -> void:
@@ -47,8 +54,10 @@ func _line(box: VBoxContainer, text: String, size_px: int, tint: Color) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and _privacy_btn.get_global_rect().has_point(event.position):
-		return
+	if event is InputEventMouseButton:
+		for b in _links:
+			if b.get_global_rect().has_point(event.position):
+				return
 	if (event is InputEventKey or event is InputEventMouseButton) and event.is_pressed():
 		get_viewport().set_input_as_handled()
 		queue_free()

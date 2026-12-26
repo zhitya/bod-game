@@ -48,6 +48,8 @@ var _pause_shop_btn: Button = null
 var _pause_retry_btn: Button = null
 var _pause_menu_btn: Button = null
 var _pause_touch_btn: Button = null
+var _ad_btn: Button = null
+var _ad_reward: int = 0
 var _pause_lang_lbl: Label = null
 var _pause_lang_btns: Dictionary = {}
 var _pause_mus_lbl: Label = null
@@ -148,6 +150,7 @@ func _ready() -> void:
 	UiIcons.set_btn_icon(next_button, UiIcons.PLAY)
 
 	_build_pause_menu()
+	_build_ad_button()
 	_refresh_localized_labels()
 
 
@@ -273,6 +276,45 @@ func _build_pause_menu() -> void:
 		sl.value_changed.connect(func(v: float) -> void: AudioManager.set_volume(bname, v, false))
 		sl.drag_ended.connect(func(_c: bool) -> void: AudioManager.set_volume(bname, sl.value, true))
 		vol_row.add_child(sl)
+
+
+## Optional video on the victory screen. It stays hidden unless an ad is loaded, and it never blocks "Next".
+func _build_ad_button() -> void:
+	_ad_btn = Button.new()
+	_ad_btn.name = "AdButton"
+	_ad_btn.visible = false
+	_ad_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_ad_btn.custom_minimum_size = Vector2(230.0, 28.0)
+	_ad_btn.focus_mode = Control.FOCUS_NONE
+	_ad_btn.add_theme_font_size_override("font_size", 11)
+	_ad_btn.pressed.connect(func() -> void:
+		if Ads.show_rewarded():
+			_ad_btn.disabled = true
+	)
+	next_button.get_parent().get_parent().add_child(_ad_btn)
+	Ads.availability_changed.connect(_refresh_ad_button)
+	Ads.reward_earned.connect(_on_ad_reward)
+	Ads.ad_closed.connect(_refresh_ad_button)
+
+
+func _refresh_ad_button() -> void:
+	if _ad_reward <= 0:
+		return
+	_ad_btn.visible = Ads.is_ready()
+	_ad_btn.disabled = false
+	_ad_btn.text = Loc.tf("ad_offer", [_ad_reward])
+
+
+func _on_ad_reward() -> void:
+	if _ad_reward <= 0:
+		return
+	GameState.add_ad_reward(_ad_reward)
+	AudioManager.play_sfx("shop_buy", -3.0, 0.03)
+	_ad_btn.text = Loc.tf("ad_thanks", [_ad_reward])
+	_ad_btn.disabled = true
+	_ad_btn.visible = true
+	# One video per victory.
+	_ad_reward = 0
 
 
 func _on_language_changed(_lang: String) -> void:
@@ -595,6 +637,8 @@ func show_victory(killed: int, total: int, earned_coins: int, total_banked: int,
 	next_button.visible = has_next
 	shop_button.visible = true
 	state_overlay.visible = true
+	_ad_reward = Ads.reward_for(earned_coins)
+	_refresh_ad_button()
 
 
 func show_game_over(killed: int, total: int, lost_coins: int, custom_title: String = "") -> void:
