@@ -733,6 +733,14 @@ func _win_level(custom_title: String = "") -> void:
 		GameState.begin_metro_cocoon_story()
 		return
 
+	# Sector 40 has no score screen: the story goes on straight away.
+	if secret_stage_id.is_empty() and level_index == GameState.LEVEL_SCENES.size():
+		hud.show_toast(custom_title, Color(1.0, 0.82, 0.36, 1.0), 2.4)
+		get_tree().create_timer(2.6).timeout.connect(func() -> void:
+			if is_instance_valid(self):
+				GameState.go_to_finale())
+		return
+
 	# Secret Hell & Goblin Lair progression
 	var has_next: bool = GameState.has_next_level()
 	if secret_stage_id == "hell_1":

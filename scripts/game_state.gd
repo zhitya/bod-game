@@ -29,6 +29,7 @@ const INTRO_SCENE_PATH: String = "res://scenes/cutscene_intro.tscn"
 const CITY_ROAD_SCENE_PATH: String = "res://scenes/cutscene_city_road.tscn"
 const METRO_COMIC_SCENE_PATH: String = "res://scenes/cutscene_metro_descent.tscn"
 const LAB_ARRIVAL_SCENE_PATH: String = "res://scenes/cutscene_lab_arrival.tscn"
+const FINALE_SCENE_PATH: String = "res://scenes/cutscene_finale.tscn"
 const ENDLESS_MENU_SCENE_PATH: String = "res://scenes/endless_menu.tscn"
 const ENDLESS_ARENA_SCENE_PATH: String = "res://scenes/endless_arena.tscn"
 const SHOP_SCENE_PATH: String = "res://scenes/shop_screen.tscn"
@@ -131,6 +132,8 @@ var biome2_comic_seen: bool = false
 var metro_comic_seen: bool = false
 ## One-time lab arrival cutscene after Sector 30.
 var lab_comic_seen: bool = false
+## The last decision about the formula: "", "destroyed" or "offered". Beating Sector 40 again allows another one.
+var lab_ending: String = ""
 
 ## Always defaults to NORMAL automatically at game launch!
 var difficulty: Difficulty = Difficulty.NORMAL
@@ -826,6 +829,13 @@ func go_to_metro_transition() -> void:
 	get_tree().change_scene_to_file(METRO_COMIC_SCENE_PATH)
 
 
+## Finale with the choice after the Head Caretaker.
+func go_to_finale() -> void:
+	get_tree().paused = false
+	current_secret_stage = ""
+	get_tree().change_scene_to_file(FINALE_SCENE_PATH)
+
+
 ## Launch the Biome 1 -> Biome 2 cutscene before Sector 11.
 func go_to_biome2_transition() -> void:
 	get_tree().paused = false
@@ -1111,6 +1121,7 @@ func save_progress() -> void:
 		"biome2_comic_seen": biome2_comic_seen,
 		"metro_comic_seen": metro_comic_seen,
 		"lab_comic_seen": lab_comic_seen,
+		"lab_ending": lab_ending,
 		"endless_banked_coins": endless_banked_coins,
 		"endless_best_wave_overall": endless_best_wave_overall,
 		"endless_best_biome_overall": endless_best_biome_overall,
@@ -1287,6 +1298,7 @@ func load_progress() -> void:
 	biome2_comic_seen = bool(d.get("biome2_comic_seen", false))
 	metro_comic_seen = bool(d.get("metro_comic_seen", false))
 	lab_comic_seen = bool(d.get("lab_comic_seen", false))
+	lab_ending = str(d.get("lab_ending", ""))
 	endless_banked_coins = max(0, int(d.get("endless_banked_coins", 0)))
 	var loc_node: Node = get_node_or_null("/root/Loc")
 	if loc_node != null:
@@ -1339,6 +1351,7 @@ func reset_progress() -> void:
 	biome2_comic_seen = false
 	metro_comic_seen = false
 	lab_comic_seen = false
+	lab_ending = ""
 	endless_banked_coins = 0
 	endless_run_coins = 0
 	time_stop_active = false

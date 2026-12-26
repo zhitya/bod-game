@@ -2655,6 +2655,138 @@ const STRINGS: Dictionary = {
 		"uk": "Він чекав.",
 	},
 
+	# --- Finale ---
+	"fin_core": {
+		"en": "It was over. The room was so quiet that I could hear the lamps.",
+		"de": "Es war vorbei. Der Raum war so still, dass ich die Lampen hörte.",
+		"uk": "Усе скінчилося. У залі стало так тихо, що я чув лампи.",
+	},
+	"fin_keeper": {
+		"en": "\"Number seven. I wrote it for my wife. She did not live to see it.\"",
+		"de": "„Nummer sieben. Ich schrieb sie für meine Frau. Sie hat es nicht mehr erlebt.\"",
+		"uk": "«Номер сім. Я писав її для дружини. Вона не дочекалася».",
+	},
+	"fin_table": {
+		"en": "One ampoule and one sheet of paper. Everything he had kept behind those doors for fifty years.",
+		"de": "Eine Ampulle und ein Blatt Papier. Alles, was er fünfzig Jahre hinter diesen Türen hütete.",
+		"uk": "Одна ампула й один аркуш. Усе, що він півстоліття тримав за тими дверима.",
+	},
+	"fin_price": {
+		"en": "It takes death away. And it takes away the person you were.",
+		"de": "Es nimmt den Tod. Und es nimmt den Menschen, der man war.",
+		"uk": "Вона забирає смерть. І забирає того, ким ти був.",
+	},
+	"fin_question": {
+		"en": "What will you do with the formula?",
+		"de": "Was tust du mit der Formel?",
+		"uk": "Що ти зробиш із формулою?",
+	},
+	"fin_keys": {
+		"en": "[A] / [D] choose   [Enter] confirm",
+		"de": "[A] / [D] wählen   [Enter] bestätigen",
+		"uk": "[A] / [D] вибрати   [Enter] підтвердити",
+	},
+	"fin_destroy": {
+		"en": "DESTROY IT",
+		"de": "VERNICHTEN",
+		"uk": "ЗНИЩИТИ",
+	},
+	"fin_destroy_line": {
+		"en": "People will stay people. Some of them will die of what this ampoule could have cured.",
+		"de": "Menschen bleiben Menschen. Manche werden an dem sterben, was diese Ampulle heilen könnte.",
+		"uk": "Люди лишаться людьми. Хтось із них помре від того, що ця ампула могла вилікувати.",
+	},
+	"fin_offer": {
+		"en": "CARRY IT UP",
+		"de": "NACH OBEN BRINGEN",
+		"uk": "ЗАБРАТИ НАГОРУ",
+	},
+	"fin_offer_line": {
+		"en": "You will ask everyone and force nobody. The world will no longer be the one you were saving.",
+		"de": "Du wirst jeden fragen und niemanden zwingen. Die Welt wird nicht mehr die sein, die du retten wolltest.",
+		"uk": "Ти питатимеш кожного й не змусиш нікого. Світ уже не буде тим, який ти рятував.",
+	},
+	"fin_smash": {
+		"en": "I did not want to be the next man who decides for everyone.",
+		"de": "Ich wollte nicht der Nächste sein, der für alle entscheidet.",
+		"uk": "Я не хотів стати наступним, хто вирішує за всіх.",
+	},
+	"fin_burn": {
+		"en": "The sheet burned longer than I expected.",
+		"de": "Das Blatt brannte länger, als ich dachte.",
+		"uk": "Аркуш горів довше, ніж я думав.",
+	},
+	"fin_farewell": {
+		"en": "They did not beg and they did not thank me. They simply made way.",
+		"de": "Sie baten nicht und dankten nicht. Sie machten einfach Platz.",
+		"uk": "Вони не просили й не дякували. Просто розступилися.",
+	},
+	"fin_door": {
+		"en": "I left the door open. For the first time in fifty years.",
+		"de": "Ich ließ die Tür offen. Zum ersten Mal seit fünfzig Jahren.",
+		"uk": "Двері я лишив відчиненими. Уперше за п'ятдесят років.",
+	},
+	"fin_dawn": {
+		"en": "Up there people still fall ill. But everyone stays who he is.",
+		"de": "Oben werden die Menschen noch immer krank. Aber jeder bleibt, wer er ist.",
+		"uk": "Нагорі люди й далі хворіють. Але кожен лишається собою.",
+	},
+	"fin_sky": {
+		"en": "Someone followed me out. She had only ever seen the sun in a drawing.",
+		"de": "Jemand folgte mir hinaus. Sie kannte die Sonne nur von einer Zeichnung.",
+		"uk": "Хтось вийшов слідом. Вона бачила сонце лише на малюнку.",
+	},
+	"fin_title_a": {
+		"en": "HUMAN",
+		"de": "MENSCH",
+		"uk": "ЛЮДИНА",
+	},
+	"fin_title_a_sub": {
+		"en": "Ending 1 of 2. The formula is gone",
+		"de": "Ende 1 von 2. Die Formel ist vernichtet",
+		"uk": "Кінцівка 1 з 2. Формули більше немає",
+	},
+	"fin_case": {
+		"en": "I took the ampoule and all the papers. And one rule: ask first.",
+		"de": "Ich nahm die Ampulle und alle Papiere. Und eine Regel: zuerst fragen.",
+		"uk": "Я забрав ампулу й усі папери. І одне правило: спершу питати.",
+	},
+	"fin_ask": {
+		"en": "I told them everything, about the eyes too. Then I asked who wanted it.",
+		"de": "Ich erzählte ihnen alles, auch von den Augen. Dann fragte ich, wer es will.",
+		"uk": "Я розповів їм усе, і про очі теж. Тоді спитав, хто хоче.",
+	},
+	"fin_answer": {
+		"en": "Those who said no went home. Nobody stopped them.",
+		"de": "Wer nein sagte, ging nach Hause. Niemand hielt ihn auf.",
+		"uk": "Хто сказав «ні», той пішов додому. Ніхто не спиняв.",
+	},
+	"fin_roof": {
+		"en": "The wolves keep away from us now.",
+		"de": "Die Wölfe machen jetzt einen Bogen um uns.",
+		"uk": "Вовки тепер обходять нас стороною.",
+	},
+	"fin_same": {
+		"en": "Her eyes are different. She still laughs the same way.",
+		"de": "Ihre Augen sind anders. Sie lacht noch immer genauso.",
+		"uk": "Очі в неї інші. А сміється вона так само.",
+	},
+	"fin_title_b": {
+		"en": "CHOICE",
+		"de": "WAHL",
+		"uk": "ВИБІР",
+	},
+	"fin_title_b_sub": {
+		"en": "Ending 2 of 2. Everyone was asked",
+		"de": "Ende 2 von 2. Jeder wurde gefragt",
+		"uk": "Кінцівка 2 з 2. Спитали кожного",
+	},
+	"fin_thanks": {
+		"en": "Thank you for playing. Sector 40 remembers one more answer.",
+		"de": "Danke fürs Spielen. Sektor 40 kennt noch eine zweite Antwort.",
+		"uk": "Дякуємо за гру. Сектор 40 знає ще одну відповідь.",
+	},
+
 	# --- Secret New Year Level ---
 	"secret_coins": {"en": "COINS: %d", "de": "MÜNZEN: %d", "uk": "КОЇНИ: %d"},
 	"secret_prompt": {

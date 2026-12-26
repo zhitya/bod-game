@@ -97,3 +97,4 @@
 | `assets/sprites/lab/boss_{caretaker,mutant}.png` | `64×60`, `112×92`/к | 14, 13 | `[Biome 4, 40]` | Людина в халаті й звір у подертому халаті; ті самі фіолетові очі |
 | `assets/sprites/lab/foe_{archivist,bot}.png`, `teacher.png`, `prop_{home,projector,holobridge,book,syringe,shock}.png` | див. файли | 1–12 | `[Biome 4, 37-40]` | `prop_home`: 6 речей по 2 стани |
 | `assets/sprites/hazards/{hazard_thorn_lasher,world_hover_platform,hazard_spout,hazard_outfall,hazard_flow}.png` | `168×76`, `72×26`, `36×96`, `44×44`, `14×24`/к | 1–8 | `[Biomes 1-3]` | Нові перешкоди від 26.12.2026 |
+| `assets/sprites/finale/*.png` | кадри `640×360`, люди `56×96`/к | 1–10 | `[Finale]` | Холодна лабораторія проти теплого світанку; фіолетові очі лише у вакцинованих |
