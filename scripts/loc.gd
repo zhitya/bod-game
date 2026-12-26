@@ -1718,6 +1718,21 @@ const STRINGS: Dictionary = {
 		"de": "ICH KAM ZURÜCK, UM ES ZU SCHLIESSEN",
 		"uk": "Я ПОВЕРНУВСЯ, ЩОБ ЇЇ ЗАЧИНИТИ",
 	},
+	"lab_memory": {
+		"en": "That day he was closing the laboratory.",
+		"de": "An jenem Tag schloss er das Labor.",
+		"uk": "Того дня він зачиняв лабораторію.",
+	},
+	"lab_figure": {
+		"en": "At the far end of the corridor someone vanished. A human, by the look of it.",
+		"de": "Am Ende des Korridors verschwand jemand. Dem Anschein nach ein Mensch.",
+		"uk": "У дальньому кінці коридору зникла постать. Схоже, людина.",
+	},
+	"lab_doubt": {
+		"en": "He told himself he had imagined it. And he locked the doors.",
+		"de": "Er redete sich ein, es sei Einbildung gewesen. Und verriegelte die Türen.",
+		"uk": "Мабуть, здалося, подумав він. І замкнув двері.",
+	},
 	"lab_gallery": {
 		"en": "The old brick ends. Beyond it, someone keeps the lights on.",
 		"de": "Der alte Ziegel endet. Dahinter lässt jemand das Licht brennen.",

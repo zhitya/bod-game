@@ -1,8 +1,8 @@
 extends CutsceneStage
 
-## Lab arrival cutscene after Sector 30, played once before the lab prototype. Seven animated shots:
-## the dead matriarch, the squad suit in a cocoon, the map, the gallery where brick turns into
-## panels, the doors that took a rocket, the control room and the corridor.
+## Lab arrival cutscene after Sector 30, played once before the lab prototype. Eight animated shots:
+## the dead matriarch, the squad suit in a cocoon, the map, his memory
+## of a figure at the far end of the corridor, the gallery where brick turns into panels, the doors that took a rocket, the control room and the corridor.
 
 const DIR: String = "res://assets/sprites/lab_arrival/"
 const NEST: String = "res://assets/sprites/metro/bg_metro_nest_%s.png"
@@ -12,6 +12,7 @@ const HERO_TEX: Texture2D = preload("res://assets/sprites/player.png")
 const EYES_TEX: Texture2D = preload("res://assets/sprites/metro/cs21/eyes.png")
 const PLATFORM_TEX: Texture2D = preload("res://assets/sprites/metro/cs21/platform.png")
 const MATRIARCH_TEX: Texture2D = preload("res://assets/sprites/metro/boss_broodmother.png")
+const SHUTTER_TEX: Texture2D = preload("res://assets/sprites/intro/shutter.png")
 const HERO_FEET := Vector2(44.0, 101.0)
 ## The route on the map, from the metro to the dome.
 const ROUTE: Array[Vector2] = [Vector2(150.0, 104.0), Vector2(200.0, 124.0), Vector2(243.0, 92.0), Vector2(300.0, 132.0), Vector2(302.0, 210.0), Vector2(368.0, 182.0), Vector2(408.0, 200.0), Vector2(452.0, 252.0)]
@@ -32,7 +33,7 @@ func _glow_tex() -> Texture2D:
 
 
 func _shots() -> Array[Callable]:
-	return [_shot_nest, _shot_suit, _shot_map, _shot_gallery, _shot_gate, _shot_screens, _shot_maze]
+	return [_shot_nest, _shot_suit, _shot_map, _shot_memory, _shot_gallery, _shot_gate, _shot_screens, _shot_maze]
 
 
 func _nest() -> void:
@@ -140,7 +141,55 @@ func _shot_map() -> void:
 	await _fade_to(1.0, 0.5)
 
 
+## What the owner of the map saw on the day he closed the laboratory, and talked himself out of.
+func _shot_memory() -> void:
+	AudioManager.stop_music(0.8)
+	_pic("maze")
+	var far_lamp := _glow(Vector2(320.0, 132.0), Color(0.75, 0.95, 0.90, 0.40), true)
+	# He stands at the open door on the left, too far away to have a face.
+	var stranger := _pic("figure", Vector2(306.0, 143.0), 4)
+	# Cold and faded: this is long ago.
+	_rect(Rect2(-10.0, -10.0, 660.0, 380.0), Color(0.05, 0.10, 0.16, 0.45))
+	var man := _pic("soldier_back", Vector2(372.0, 238.0), 6)
+	_animate(man, 0, 4, 0.18)
+	_tw().tween_property(man, "position:y", 206.0, 2.0)
+	_fx(Vector2(320.0, 40.0), 20, 6.0, Vector2(0.1, 1.0), 60.0, 1.8, Color(0.72, 0.84, 0.86, 0.5), Vector2(260.0, 20.0))
+	_say("lab_memory")
+	await _fade_to(0.0, 0.8)
+	for i in 3:
+		_sfx("step_city", -10.0, 0.05)
+		await _wait(0.5)
+	_still(man, 4)
+	await _wait(1.3)
+	# Three calm steps into the side door. Nobody runs.
+	_animate(stranger, 1, 2, 0.22)
+	_tw().tween_property(stranger, "position:x", 262.0, 1.5)
+	await _wait(1.5)
+	_still(stranger, 3)
+	await _wait(0.16)
+	stranger.visible = false
+	far_lamp.self_modulate.a = 0.0
+	_sfx("ui_click", -8.0)
+	_say("lab_figure")
+	await _wait(0.5)
+	man.frame = 5
+	_cone(PackedVector2Array([Vector2(32.0, 16.0), Vector2(-90.0, -70.0), Vector2(-130.0, -6.0)]), Color(0.95, 0.94, 0.80, 0.55), man)
+	_sfx("weapon_switch", -8.0)
+	await _wait(2.2)
+	_say("lab_doubt")
+	await _wait(1.9)
+	var plate := _spr(SHUTTER_TEX, Vector2(0.0, -360.0))
+	_sfx("gate_open", -2.0)
+	_tw().tween_property(plate, "position:y", 0.0, 0.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await _wait(0.9)
+	_sfx("cargo_drop", 2.0)
+	_shake = 0.35
+	await _wait(1.6)
+	await _fade_to(1.0, 0.7)
+
+
 func _shot_gallery() -> void:
+	AudioManager.play_music("bgm_biome3_metro", 0.8)
 	var strip := Node2D.new()
 	stage.add_child(strip)
 	_pic("gallery", Vector2.ZERO, 1, strip)
