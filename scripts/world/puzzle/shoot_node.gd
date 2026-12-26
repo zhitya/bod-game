@@ -6,6 +6,7 @@ extends StaticBody2D
 signal shot(node: ShootNode, from_pos: Vector2)
 
 var strip: Sprite2D = null
+var last_amount: float = 0.0
 
 
 static func make(host: Node, prop: String, frames: int, frame: int, at: Vector2, hit: Vector2) -> ShootNode:
@@ -25,6 +26,7 @@ static func make(host: Node, prop: String, frames: int, frame: int, at: Vector2,
 
 func take_damage(amount: float, from_pos: Vector2 = Vector2.ZERO) -> void:
 	if amount > 0.0:
+		last_amount = amount
 		shot.emit(self, from_pos)
 
 

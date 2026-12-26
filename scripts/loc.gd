@@ -17,9 +17,9 @@ var current_language: String = DEFAULT_LANGUAGE
 const STRINGS: Dictionary = {
 	# --- Main Menu ---
 	"menu_subtitle": {
-		"en": "Post-Virus Pixel Action Platformer (Biomes 1-3 | Sectors 1-30)",
-		"de": "Post-Virus Pixel-Action-Plattformer (Biome 1-3 | Sektoren 1-30)",
-		"uk": "Поствірусний піксельний екшн-платформер (Біоми 1-3 | Сектори 1-30)",
+		"en": "Post-Virus Pixel Action Platformer (Biomes 1-4 | Sectors 1-33)",
+		"de": "Post-Virus Pixel-Action-Plattformer (Biome 1-4 | Sektoren 1-33)",
+		"uk": "Поствірусний піксельний екшн-платформер (Біоми 1-4 | Сектори 1-33)",
 	},
 	"menu_subtitle_ny": {
 		"en": "Post-Virus Action Platformer | WINTER HOLIDAY EVENT",
@@ -162,9 +162,9 @@ const STRINGS: Dictionary = {
 		"uk": "Усі пройдені сектори, зброя, апгрейди та параметри героя зберігаються автоматично.",
 	},
 	"menu_fresh_footer": {
-		"en": "Sectors 1-30 (Biome 1: Infected Wilds + Biome 2: Infected City + Biome 3: Dump Metro)",
-		"de": "Sektoren 1-30 (Biom 1: Infizierte Wildnis + Biom 2: Infizierte Stadt + Biom 3: Müll-Metro)",
-		"uk": "Сектори 1-30 (Біом 1: Природа + Біом 2: Заражене місто + Біом 3: Метро-звалище)",
+		"en": "Sectors 1-33 (Wilds + Infected City + Dump Metro + Laboratory)",
+		"de": "Sektoren 1-33 (Wildnis + Infizierte Stadt + Müll-Metro + Labor)",
+		"uk": "Сектори 1-33 (Природа + Заражене місто + Метро-звалище + Лабораторія)",
 	},
 	"lbl_music": {"en": "Music:", "de": "Musik:", "uk": "Музика:"},
 	"lbl_sfx": {"en": "SFX:", "de": "Effekte:", "uk": "Ефекти:"},
@@ -215,12 +215,12 @@ const STRINGS: Dictionary = {
 	"shop_saved_tag": {"en": "Saved", "de": "Gespeichert", "uk": "Збережено"},
 	"tab_b1": {"en": "BIOME 1: Wilds (1-10)", "de": "BIOM 1: Wildnis (1-10)", "uk": "БІОМ 1: Природа (1-10)"},
 	"tab_b1_active": {"en": "BIOME 1: Wilds (1-10)", "de": "BIOM 1: Wildnis (1-10)", "uk": "БІОМ 1: Природа (1-10)"},
-	"tab_b2": {"en": "BIOME 2: Infected City (11-20)", "de": "BIOM 2: Infizierte Stadt (11-20)", "uk": "БІОМ 2: Заражене місто (11-20)"},
-	"tab_b2_active": {"en": "BIOME 2: Infected City (11-20)", "de": "BIOM 2: Infizierte Stadt (11-20)", "uk": "БІОМ 2: Заражене місто (11-20)"},
+	"tab_b2": {"en": "BIOME 2: City (11-20)", "de": "BIOM 2: Stadt (11-20)", "uk": "БІОМ 2: Місто (11-20)"},
+	"tab_b2_active": {"en": "BIOME 2: City (11-20)", "de": "BIOM 2: Stadt (11-20)", "uk": "БІОМ 2: Місто (11-20)"},
 	"tab_b2_locked": {
-		"en": "BIOME 2: City (Beat Boss 1 on Sector 10)",
-		"de": "BIOM 2: Stadt (Besiege Boss 1 in Sektor 10)",
-		"uk": "БІОМ 2: Місто (пройди Боса 1 на Секторі 10)",
+		"en": "BIOME 2 (after Boss 1)",
+		"de": "BIOM 2 (nach Boss 1)",
+		"uk": "БІОМ 2 (після Боса 1)",
 	},
 	"sectors_b1_hdr": {
 		"en": "BIOME 1 — INFECTED WILDS (SECTORS 1-10 + BOSS INTER VIRUS):",
@@ -235,9 +235,9 @@ const STRINGS: Dictionary = {
 	"tab_b3": {"en": "BIOME 3: Metro (21-30)", "de": "BIOM 3: Metro (21-30)", "uk": "БІОМ 3: Метро (21-30)"},
 	"tab_b3_active": {"en": "BIOME 3: Metro (21-30)", "de": "BIOM 3: Metro (21-30)", "uk": "БІОМ 3: Метро (21-30)"},
 	"tab_b3_locked": {
-		"en": "BIOME 3: Metro (Beat Boss 2 on Sector 20)",
-		"de": "BIOM 3: Metro (Besiege Boss 2 in Sektor 20)",
-		"uk": "БІОМ 3: Метро (пройди Боса 2 на Секторі 20)",
+		"en": "BIOME 3 (after Boss 2)",
+		"de": "BIOM 3 (nach Boss 2)",
+		"uk": "БІОМ 3 (після Боса 2)",
 	},
 	"sectors_b3_hdr": {
 		"en": "BIOME 3 — DUMP METRO (SECTORS 21-30 + BOSS 3 BROODMOTHER):",
@@ -1764,6 +1764,273 @@ const STRINGS: Dictionary = {
 		"uk": "На тебе тут чекали",
 	},
 
+	# --- Biome 4: Sectors 31-33 ---
+	"tab_b4": {
+		"en": "BIOME 4: Lab (31-40)",
+		"de": "BIOM 4: Labor (31-40)",
+		"uk": "БІОМ 4: Лаб. (31-40)",
+	},
+	"tab_b4_locked": {
+		"en": "BIOME 4 (after Boss 3)",
+		"de": "BIOM 4 (nach Boss 3)",
+		"uk": "БІОМ 4 (після Боса 3)",
+	},
+	"sectors_b4_hdr": {
+		"en": "BIOME 4 — GROUND ZERO LAB (SECTORS 31-33, MORE TO COME):",
+		"de": "BIOM 4 — LABOR NULL (SEKTOREN 31-33, FORTSETZUNG FOLGT):",
+		"uk": "БІОМ 4 — ЛАБОРАТОРІЯ «НУЛЬ» (СЕКТОРИ 31-33, ДАЛІ БУДЕ):",
+	},
+	"lab_cut_power": {
+		"en": "[E] Cut the power",
+		"de": "[E] Strom abschalten",
+		"uk": "[E] Вимкнути живлення",
+	},
+	"lab_close_valve": {
+		"en": "[E] Close the valve",
+		"de": "[E] Ventil schließen",
+		"uk": "[E] Закрити вентиль",
+	},
+	"lab_lockdown": {
+		"en": "LOCKDOWN! Beat the staff to open the door",
+		"de": "ABRIEGELUNG! Besiege das Personal",
+		"uk": "БЛОКУВАННЯ! Здолай персонал, щоб відчинити двері",
+	},
+	"rz_lab_cards": {
+		"en": "The lamp calls three patient cards. Only the true one burns long. Press its sign.",
+		"de": "Die Lampe ruft drei Patientenkarten. Nur die wahre leuchtet lange. Drücke ihr Zeichen.",
+		"uk": "Лампа викликає три картки пацієнтів. Правдива горить довго. Натисни її знак.",
+	},
+	"rz_lab_glass": {
+		"en": "Someone sleeps behind the glass. Bullets will wake them. Follow the wire to the breaker.",
+		"de": "Hinter dem Glas schläft jemand. Kugeln wecken ihn. Folge dem Draht zum Schalter.",
+		"uk": "За склом хтось спить. Кулі його розбудять. Іди за дротом до рубильника.",
+	},
+	"rz_lab_valves": {
+		"en": "Close the valves from the highest pressure to the lowest. A mistake ends in steam.",
+		"de": "Schließe die Ventile vom höchsten zum niedrigsten Druck. Ein Fehler endet im Dampf.",
+		"uk": "Закрий вентилі від найвищого тиску до найнижчого. Помилка обпече парою.",
+	},
+	"rz_lab_vent": {
+		"en": "The crawlway is tight and the steam keeps a schedule. Hear the hiss, wait, go.",
+		"de": "Der Schacht ist eng, der Dampf folgt einem Takt. Zischen hören, warten, gehen.",
+		"uk": "Лаз тісний, а пара б'є за розкладом. Почув шипіння, перечекай, іди.",
+	},
+	"voice_unknown": {
+		"en": "VOICE ON THE INTERCOM",
+		"de": "STIMME AUS DEM LAUTSPRECHER",
+		"uk": "ГОЛОС ІЗ ДИНАМІКА",
+	},
+	"voice_keeper": {
+		"en": "HEAD CARETAKER",
+		"de": "OBERSTER AUFSEHER",
+		"uk": "ГОЛОВНИЙ ДОГЛЯДАЧ",
+	},
+	"vox31_hello": {
+		"en": "Good day. You have no appointment. Then again, we have not had visitors for a long time.",
+		"de": "Guten Tag. Sie haben keinen Termin. Allerdings hatten wir lange keinen Besuch.",
+		"uk": "Доброго дня. Ви без запису. Проте гостей у нас давно не було.",
+	},
+	"vox31_beds": {
+		"en": "The dying used to lie here. Look how many beds are empty. They did not die.",
+		"de": "Hier lagen die Sterbenden. Sehen Sie, wie viele Betten leer sind. Sie sind nicht gestorben.",
+		"uk": "Тут лежали приречені. Погляньте, скільки ліжок порожні. Ці люди не померли.",
+	},
+	"vox31_glass": {
+		"en": "Please do not shoot at the glass. I only want to have a look at you.",
+		"de": "Bitte nicht auf das Glas schießen. Ich möchte Sie nur ansehen.",
+		"uk": "Прошу, не стріляйте у скло. Я лише хочу на вас подивитися.",
+	},
+	"vox31_wave": {
+		"en": "Forgive them. They were more afraid of you than you were of them.",
+		"de": "Verzeihen Sie ihnen. Sie hatten mehr Angst vor Ihnen als Sie vor ihnen.",
+		"uk": "Вибачте їм. Вони боялися вас більше, ніж ви їх.",
+	},
+	"vox32_empty": {
+		"en": "The drawers hold our first volunteers. They got an early batch. I still visit them.",
+		"de": "In den Fächern liegen unsere ersten Freiwilligen. Sie bekamen eine frühe Charge. Ich besuche sie noch.",
+		"uk": "У шухлядах наші перші добровольці. Їм дістався ранній склад. Я досі їх навідую.",
+	},
+	"vox32_name": {
+		"en": "I am the Head Caretaker. I look after those who survived. There are more of us than you think.",
+		"de": "Ich bin der Oberste Aufseher. Ich sorge für die Überlebenden. Wir sind mehr, als Sie denken.",
+		"uk": "Я Головний Доглядач. Я дбаю про тих, хто вижив. Нас більше, ніж ви думаєте.",
+	},
+	"vox32_spared": {
+		"en": "You cut the power instead of shooting. Thank you. They will sleep on.",
+		"de": "Sie haben den Strom abgeschaltet, statt zu schießen. Danke. Sie schlafen weiter.",
+		"uk": "Ви вимкнули живлення, а не стріляли. Дякую. Вони спатимуть далі.",
+	},
+	"vox32_killed": {
+		"en": "There were people asleep behind that glass. Next time, look for the breaker.",
+		"de": "Hinter dem Glas schliefen Menschen. Suchen Sie nächstes Mal den Schalter.",
+		"uk": "За тим склом спали люди. Наступного разу шукайте рубильник.",
+	},
+	"vox33_warm": {
+		"en": "Heat, light, clean water. We keep all of it running. What is left up there, where you come from?",
+		"de": "Wärme, Licht, sauberes Wasser. Das alles erhalten wir. Was ist oben bei Ihnen geblieben?",
+		"uk": "Тепло, світло, чиста вода. Усе це тримаємо ми. А що лишилося нагорі, у вас?",
+	},
+	"vox33_vent": {
+		"en": "It is hot and tight in there for an ordinary human. For us it no longer is.",
+		"de": "Für einen gewöhnlichen Menschen ist es dort eng und heiß. Für uns nicht mehr.",
+		"uk": "Звичайній людині там тісно й гаряче. Нам уже ні.",
+	},
+	"vox33_drone": {
+		"en": "That is only the repair drone. It does not understand that you are a guest.",
+		"de": "Das ist nur die Reparaturdrohne. Sie versteht nicht, dass Sie ein Gast sind.",
+		"uk": "Це лише ремонтний дрон. Він не розуміє, що ви гість.",
+	},
+	"vox33_suit": {
+		"en": "The greenhouse is next. Take the suit, the air there is poison. I need you alive.",
+		"de": "Als Nächstes kommt das Gewächshaus. Nehmen Sie den Anzug, die Luft ist giftig. Ich brauche Sie lebend.",
+		"uk": "Далі теплиця. Візьміть костюм, повітря там отруйне. Ви потрібні мені живим.",
+	},
+	"log31_a": {
+		"en": "Reception log, last page. All 43 of the staff are infected. The doors were locked from the outside.",
+		"de": "Empfangsbuch, letzte Seite. Alle 43 Mitarbeiter sind infiziert. Die Türen wurden von außen verriegelt.",
+		"uk": "Журнал реєстратури, остання сторінка. Заразилися всі 43 працівники. Двері замкнули ззовні.",
+	},
+	"log31_b": {
+		"en": "Card 17. Day 1: fever. Day 3: no hope. Day 4, after the injection: up and asking for food. The veins turned violet.",
+		"de": "Karte 17. Tag 1: Fieber. Tag 3: keine Hoffnung. Tag 4, nach der Spritze: steht auf und will essen. Die Adern sind violett.",
+		"uk": "Картка 17. День 1: жар. День 3: надії немає. День 4, після вколу: встав і просить їсти. Вени стали фіолетові.",
+	},
+	"log31_c": {
+		"en": "X-ray, card 17. Muscles like an animal's, twice our speed. The patient makes jokes.",
+		"de": "Röntgen, Karte 17. Muskeln wie bei einem Tier, doppelt so schnell wie wir. Der Patient macht Witze.",
+		"uk": "Рентген, картка 17. М'язи майже тваринні, удвічі швидший за нас. Пацієнт жартує.",
+	},
+	"log32_a": {
+		"en": "Batch 3. Everyone lives, but the mind does not come back. Keep them cold until we find a remedy.",
+		"de": "Charge 3. Alle leben, doch der Verstand kehrt nicht zurück. Kühl lagern, bis wir Rat wissen.",
+		"uk": "Склад № 3. Усі живі, але розум не повертається. Тримати на холоді, доки не знайдемо раду.",
+	},
+	"log32_b": {
+		"en": "Batch 7. Deaths: 0. Other viruses do nothing to them. IQ is up by thirty points. The eyes turn violet.",
+		"de": "Charge 7. Todesfälle: 0. Andere Viren schaden ihnen nicht. IQ um dreißig Punkte höher. Die Augen werden violett.",
+		"uk": "Склад № 7. Смертей: 0. Інші віруси їх не беруть. IQ вищий на тридцять пунктів. Очі стають фіолетові.",
+	},
+	"log32_c": {
+		"en": "The couple from cards 17 and 22 had a son. Healthy. His eyes are violet too.",
+		"de": "Das Paar von Karte 17 und 22 hat einen Sohn. Gesund. Auch seine Augen sind violett.",
+		"uk": "У подружжя з карток 17 і 22 народився син. Здоровий. Очі теж фіолетові.",
+	},
+	"log33_a": {
+		"en": "Boiler room rota. A shift lasts 20 hours. Nobody complains. Nobody gets tired.",
+		"de": "Dienstplan Kesselraum. Eine Schicht dauert 20 Stunden. Niemand klagt. Niemand wird müde.",
+		"uk": "Графік котельні. Зміна триває 20 годин. Ніхто не скаржиться. Ніхто не втомлюється.",
+	},
+	"log33_b": {
+		"en": "Order of the Head Caretaker: prepare batch 7 as an aerosol. Enough for a whole city.",
+		"de": "Anordnung des Obersten Aufsehers: Charge 7 als Aerosol vorbereiten. Genug für eine ganze Stadt.",
+		"uk": "Наказ Головного Доглядача: підготувати склад № 7 як аерозоль. На ціле місто.",
+	},
+	"log33_c": {
+		"en": "Four Tiers settlement: 61 people. Explain first. Those who refuse will thank us later.",
+		"de": "Siedlung Vier Ebenen: 61 Menschen. Zuerst erklären. Wer ablehnt, wird uns später danken.",
+		"uk": "Поселення «Чотири яруси»: 61 людина. Спершу пояснити. Хто відмовиться, подякує згодом.",
+	},
+	"labz_reception": {
+		"en": "Reception",
+		"de": "Empfang",
+		"uk": "Приймальне відділення",
+	},
+	"labz_reception_line": {
+		"en": "The clock stopped at four. The queue did not.",
+		"de": "Die Uhr blieb um vier stehen. Die Schlange nicht.",
+		"uk": "Годинник став о четвертій. Черга ні.",
+	},
+	"labz_ward": {
+		"en": "Ward 2",
+		"de": "Station 2",
+		"uk": "Палата № 2",
+	},
+	"labz_ward_line": {
+		"en": "The drips are full. Someone changes them.",
+		"de": "Die Infusionen sind voll. Jemand wechselt sie.",
+		"uk": "Крапельниці повні. Їх хтось міняє.",
+	},
+	"labz_xray": {
+		"en": "X-ray room",
+		"de": "Röntgenraum",
+		"uk": "Рентген-кабінет",
+	},
+	"labz_xray_line": {
+		"en": "The bones are human. The rest is not quite.",
+		"de": "Die Knochen sind menschlich. Der Rest nicht ganz.",
+		"uk": "Кістки людські. Решта вже не зовсім.",
+	},
+	"labz_morgue": {
+		"en": "Morgue",
+		"de": "Leichenhalle",
+		"uk": "Морг",
+	},
+	"labz_morgue_line": {
+		"en": "Something is knocking from the inside.",
+		"de": "Etwas klopft von innen.",
+		"uk": "Щось стукає зсередини.",
+	},
+	"labz_cryo": {
+		"en": "Cryo storage",
+		"de": "Kryolager",
+		"uk": "Кріосховище",
+	},
+	"labz_cryo_line": {
+		"en": "Mind the ice. It does not mind you.",
+		"de": "Achte auf das Eis.",
+		"uk": "Лід не прощає поспіху.",
+	},
+	"labz_specimens": {
+		"en": "Specimen hall",
+		"de": "Probenhalle",
+		"uk": "Зала зразків",
+	},
+	"labz_specimens_line": {
+		"en": "They are not dead. They are waiting.",
+		"de": "Sie sind nicht tot. Sie warten.",
+		"uk": "Вони не мертві. Вони чекають.",
+	},
+	"labz_boiler": {
+		"en": "Boiler house",
+		"de": "Kesselhaus",
+		"uk": "Котельня",
+	},
+	"labz_boiler_line": {
+		"en": "The fire has not gone out for fifty years.",
+		"de": "Das Feuer brennt seit fünfzig Jahren.",
+		"uk": "Вогонь не гас п'ятдесят років.",
+	},
+	"labz_pumps": {
+		"en": "Pump room",
+		"de": "Pumpenraum",
+		"uk": "Насосна",
+	},
+	"labz_pumps_line": {
+		"en": "Fresh oil on every bearing.",
+		"de": "Frisches Öl auf jedem Lager.",
+		"uk": "На кожному підшипнику свіже мастило.",
+	},
+	"labz_vents": {
+		"en": "Ventilation",
+		"de": "Lüftung",
+		"uk": "Вентиляція",
+	},
+	"labz_vents_line": {
+		"en": "From here the air reaches every floor.",
+		"de": "Von hier strömt die Luft in jedes Stockwerk.",
+		"uk": "Звідси повітря йде на кожен поверх.",
+	},
+	"labz_control": {
+		"en": "Control room",
+		"de": "Leitstand",
+		"uk": "Диспетчерська",
+	},
+	"labz_control_line": {
+		"en": "The coffee in the mug is still hot.",
+		"de": "Der Kaffee in der Tasse ist noch heiß.",
+		"uk": "Кава в чашці ще гаряча.",
+	},
+
 	# --- Secret New Year Level ---
 	"secret_coins": {"en": "COINS: %d", "de": "MÜNZEN: %d", "uk": "КОЇНИ: %d"},
 	"secret_prompt": {
@@ -1975,6 +2242,7 @@ const SECTOR_SHORT_NAMES: Dictionary = {
 		"16: House", "17: SBU", "18: Cure IV", "19: Cordon", "20: BOSS 2",
 		"21: Mouth", "22: Holes", "23: Train", "24: Flood", "25: Pumps",
 		"26: Web Gate", "27: Cocoon", "28: Convoy", "29: Last", "30: BOSS 3",
+		"31: Reception", "32: Morgue", "33: Boilers",
 	],
 	"de": [
 		"1: Ausgang", "2: Ratte", "3: Heilung", "4: Virus2", "5: Wolf",
@@ -1983,6 +2251,7 @@ const SECTOR_SHORT_NAMES: Dictionary = {
 		"16: Haus", "17: SBU", "18: Heil. IV", "19: Grenze", "20: BOSS 2",
 		"21: Mund", "22: Löcher", "23: Zug", "24: Flut", "25: Pumpen",
 		"26: Netztor", "27: Kokon", "28: Konvoi", "29: Letzte", "30: BOSS 3",
+		"31: Empfang", "32: Leichen", "33: Kessel",
 	],
 	"uk": [
 		"1: Вихід", "2: Щур", "3: Ліки", "4: Virus2", "5: Вовк",
@@ -1991,10 +2260,11 @@ const SECTOR_SHORT_NAMES: Dictionary = {
 		"16: Будинок", "17: СБУ", "18: Ліки IV", "19: Кордон", "20: БОС 2",
 		"21: Вхід", "22: Нори", "23: Потяг", "24: Повінь", "25: Насосна",
 		"26: Брама", "27: Кокон", "28: Конвой", "29: Остання", "30: БОС 3",
+		"31: Приймальня", "32: Морг", "33: Котельня",
 	],
 }
 
-## Full HUD sector titles for Sectors 1..30 in all 3 languages
+## Full HUD sector titles for Sectors 1..33 in all 3 languages
 const SECTOR_TITLES: Dictionary = {
 	"en": [
 		"Sector 1 — Infected Outskirts", "Sector 2 — Proto Rat Den", "Sector 3 — Bio-Cure Run",
@@ -2009,6 +2279,7 @@ const SECTOR_TITLES: Dictionary = {
 		"Sector 24 — Flooded Stretch", "Sector 25 — Flooded Pump Station", "Sector 26 — Web Gate",
 		"Sector 27 — Wolf Rails", "Sector 28 — Dump Convoy", "Sector 29 — Last Platform",
 		"Sector 30 — BOSS 3: Broodmother",
+		"Sector 31 — Lab: Reception", "Sector 32 — Morgue and Old Labs", "Sector 33 — Boilers and Vents",
 	],
 	"de": [
 		"Sektor 1 — Infizierter Waldrand", "Sektor 2 — Rattenbau", "Sektor 3 — Heilmittel-Lieferung",
@@ -2023,6 +2294,7 @@ const SECTOR_TITLES: Dictionary = {
 		"Sektor 24 — Überflutete Strecke", "Sektor 25 — Geflutetes Pumpwerk", "Sektor 26 — Netztor",
 		"Sektor 27 — Wolfsschienen", "Sektor 28 — Müllkonvoi", "Sektor 29 — Letzter Bahnsteig",
 		"Sektor 30 — BOSS 3: Brutmutter",
+		"Sektor 31 — Labor: Empfang", "Sektor 32 — Leichenhalle und Altlabore", "Sektor 33 — Kessel und Schächte",
 	],
 	"uk": [
 		"Сектор 1 — Заражена околиця", "Сектор 2 — Лігво Щура", "Сектор 3 — Доставка ліків",
@@ -2037,6 +2309,7 @@ const SECTOR_TITLES: Dictionary = {
 		"Сектор 24 — Затоплена ділянка", "Сектор 25 — Затоплена насосна", "Сектор 26 — Павутинна брама",
 		"Сектор 27 — Вовчі рейки", "Сектор 28 — Конвой звалища", "Сектор 29 — Остання платформа",
 		"Сектор 30 — БОС 3: Матка",
+		"Сектор 31 — Лабораторія: приймальне відділення", "Сектор 32 — Морг і старі лабораторії", "Сектор 33 — Котельня й вентиляція",
 	],
 }
 
@@ -2112,6 +2385,21 @@ const HINTS: Dictionary = {
 		"de": "Langer Farmbahnsteig: alle Gegner räumen, dann die verlorene Waffe kaufen!",
 		"uk": "Довга платформа фарму: зачисти всіх ворогів і відкупи втрачену зброю!",
 	},
+	"s31": {
+		"en": "Beams blink before they burn | [E] push the cabinet into the sensor | Papers tell the story",
+		"de": "Strahlen blinken, bevor sie brennen | [E] Schrank in den Sensor schieben | Papiere erzählen",
+		"uk": "Промені блимають перед ударом | [E] засунь шафу в датчик | Папери розкажуть, що сталося",
+	},
+	"s32": {
+		"en": "Drawers rattle before they open | Ice keeps you sliding | Do not shoot the capsules",
+		"de": "Fächer klappern vor dem Öffnen | Eis lässt dich rutschen | Schieß nicht auf die Kapseln",
+		"uk": "Шухляди торохтять, перш ніж відчинитися | На льоду заносить | Не стріляй у капсули",
+	},
+	"s33": {
+		"en": "Steam hisses before it bursts | Close valves from high to low | Crawl under the duct",
+		"de": "Dampf zischt vor dem Ausbruch | Ventile von hoch nach niedrig | Unter dem Schacht durch",
+		"uk": "Пара шипить перед ударом | Закривай вентилі від високого тиску до низького | Лізь під коробом",
+	},
 	"boss3": {
 		"en": "BOSS 3: Shoot the abdomen weakspot, dodge web volleys, clear spawned insects!",
 		"de": "BOSS 3: Triff den Hinterleib, weiche Netzsalven aus, räume Insekten!",
@@ -2157,7 +2445,7 @@ func tf(key: String, args: Array) -> String:
 	return t(key) % args
 
 
-## Return localized short button label for Sector 1..30.
+## Return localized short button label for Sector 1..33.
 func get_sector_short_name(level_idx: int) -> String:
 	var arr: Array = SECTOR_SHORT_NAMES.get(current_language, SECTOR_SHORT_NAMES["en"])
 	if level_idx >= 1 and level_idx <= arr.size():
@@ -2165,7 +2453,7 @@ func get_sector_short_name(level_idx: int) -> String:
 	return "%d" % level_idx
 
 
-## Return localized full HUD title for Sector 1..30.
+## Return localized full HUD title for Sector 1..33.
 func get_sector_title(level_idx: int, fallback: String = "") -> String:
 	var arr: Array = SECTOR_TITLES.get(current_language, SECTOR_TITLES["en"])
 	if level_idx >= 1 and level_idx <= arr.size():
@@ -2198,6 +2486,8 @@ func get_level_hint(level_idx: int, objective_type: int) -> String:
 		key = "s26"
 	elif level_idx == 29:
 		key = "s29"
+	elif level_idx >= 31:
+		key = "s%d" % level_idx
 	elif objective_type == 2:
 		key = "delivery"
 	elif level_idx >= 21:

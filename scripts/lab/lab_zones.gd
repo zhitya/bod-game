@@ -1,13 +1,12 @@
 class_name LabZones
 extends Node2D
 
-## Nine painted rooms of the Ground Zero lab with their own light and small living details.
+## Painted lab rooms with their own light, title and small living details. ROOMS is the slice behind Sector 33;
+## Sectors 31-33 pass their own list.
 ## World rule: the deeper the hero goes, the cleaner it gets, because the caretaker bots never stopped working.
 
 ## id, left edge, width, light colour, true = lit by its own power (no light board needed)
 const ROOMS: Array = [
-	["corridor", 0.0, 600.0, Color(0.92, 0.92, 0.84), false],
-	["wetlab", 600.0, 320.0, Color(0.86, 0.98, 0.98), false],
 	["tech", 920.0, 270.0, Color(1.0, 0.92, 0.80), false],
 	["greenhouse", 1190.0, 710.0, Color(0.88, 1.0, 0.88), true],
 	["lock", 1900.0, 380.0, Color(0.92, 0.98, 1.0), true],
@@ -21,6 +20,7 @@ const PATH: String = "res://assets/sprites/lab/%s_%s.png"
 const BOT_TEX: Texture2D = preload("res://assets/sprites/lab/caretaker_bot.png")
 const BOT_SPEED: float = 34.0
 
+var rooms: Array = ROOMS
 var powered: bool = false
 var modulate_node: CanvasModulate = null
 var _title: Label = null
@@ -34,21 +34,42 @@ var _t: float = 0.0
 
 func build(ceiling_y: float, floor_y: float, title: Label) -> void:
 	_title = title
-	for r: Array in ROOMS:
+	for r: Array in rooms:
 		_paint("wall", r, ceiling_y, -4)
 		_paint("floor", r, floor_y, 0)
-	_dust(Vector2(300, 170), Vector2(290, 90), 26, Color(0.80, 0.78, 0.66, 0.35), 3.0)
-	_drip(130.0, ceiling_y + 24.0)
-	_drip(462.0, ceiling_y + 24.0)
-	_drip(812.0, ceiling_y + 14.0)
-	_steam(Vector2(944, 166))
-	_steam(Vector2(1164, 166))
-	_dust(Vector2(1545, 190), Vector2(340, 100), 40, Color(0.96, 0.84, 0.42, 0.55), 5.0)
-	_dust(Vector2(2765, 150), Vector2(110, 90), 24, Color(0.50, 0.92, 1.0, 0.6), 4.0)
-	_dust(Vector2(3065, 170), Vector2(160, 100), 18, Color(1.0, 0.86, 0.56, 0.45), 4.0)
-	for x: float in [70.0, 262.0, 454.0]:
-		_tube(Vector2(x, ceiling_y + 11.0))
-	for i: int in [5, 7, 8]:
+	for i in rooms.size():
+		_decorate(i, ceiling_y, floor_y)
+
+
+## Small moving details by room id.
+func _decorate(i: int, ceiling_y: float, floor_y: float) -> void:
+	var left: float = rooms[i][1]
+	var width: float = rooms[i][2]
+	var center := Vector2(left + width * 0.5, (ceiling_y + floor_y) * 0.5)
+	var half := Vector2(width * 0.5 - 12.0, 96.0)
+	match str(rooms[i][0]):
+		"corridor", "reception", "ward":
+			_dust(center, half, 26, Color(0.80, 0.78, 0.66, 0.35), 3.0)
+			_drip(left + width * 0.22, ceiling_y + 24.0)
+			_drip(left + width * 0.77, ceiling_y + 24.0)
+			if rooms[i][0] == "corridor":
+				for k in 3:
+					_tube(Vector2(left + 70.0 + 192.0 * k, ceiling_y + 11.0))
+		"wetlab", "specimens":
+			_drip(left + width * 0.3, ceiling_y + 14.0)
+			_drip(left + width * 0.66, ceiling_y + 14.0)
+		"morgue", "cryo":
+			_dust(center + Vector2(0.0, 70.0), Vector2(half.x, 26.0), 34, Color(0.80, 0.93, 1.0, 0.45), 5.0)
+		"tech", "boiler", "pumps":
+			_steam(Vector2(left + 24.0, ceiling_y + 130.0))
+			_steam(Vector2(left + width - 26.0, ceiling_y + 130.0))
+		"greenhouse":
+			_dust(center, half, 40, Color(0.96, 0.84, 0.42, 0.55), 5.0)
+		"atrium":
+			_dust(center, half, 24, Color(0.50, 0.92, 1.0, 0.6), 4.0)
+		"library":
+			_dust(center, half, 18, Color(1.0, 0.86, 0.56, 0.45), 4.0)
+	if rooms[i][0] in ["modern", "library", "core", "control"]:
 		_add_bot(i, floor_y)
 
 
@@ -125,8 +146,8 @@ func _add_bot(room: int, floor_y: float) -> void:
 	s.texture = BOT_TEX
 	s.hframes = 4
 	s.z_index = -1
-	var left: float = ROOMS[room][1] + 34.0
-	var right: float = ROOMS[room][1] + ROOMS[room][2] - 34.0
+	var left: float = rooms[room][1] + 34.0
+	var right: float = rooms[room][1] + rooms[room][2] - 34.0
 	s.position = Vector2(left + 60.0, floor_y - 8.0)
 	add_child(s)
 	_bots.append({"s": s, "l": left, "r": right, "dir": 1.0})
@@ -143,8 +164,8 @@ func _process(delta: float) -> void:
 		return
 	_move_bots(hero, delta)
 	var x: float = hero.global_position.x
-	for i in ROOMS.size():
-		var r: Array = ROOMS[i]
+	for i in rooms.size():
+		var r: Array = rooms[i]
 		if x >= r[1] and x < r[1] + r[2]:
 			var light: Color = r[3]
 			if not r[4] and not powered:

@@ -87,6 +87,9 @@ const LEVEL_SCENES: Array[String] = [
 	"res://scenes/levels/level_28.tscn",
 	"res://scenes/levels/level_29.tscn",
 	"res://scenes/levels/level_30_boss.tscn",
+	"res://scenes/levels/level_31.tscn",
+	"res://scenes/levels/level_32.tscn",
+	"res://scenes/levels/level_33.tscn",
 ]
 
 const HP_UPGRADE_COSTS: Array[int] = [150, 300, 500]
@@ -782,7 +785,7 @@ func get_level_path(level_idx: int) -> String:
 func has_next_level() -> bool:
 	if current_level_index < LEVEL_SCENES.size():
 		return true
-	# Sector 30 still offers the lab story prototype until it has been finished.
+	# The last finished sector still leads into the lab story slice until it has been completed.
 	return current_level_index == LEVEL_SCENES.size() and not lab_prototype_seen
 
 
@@ -807,6 +810,10 @@ func go_to_level(level_idx: int) -> void:
 	if current_level_index == 21 and not metro_comic_seen:
 		get_tree().change_scene_to_file(METRO_COMIC_SCENE_PATH)
 		return
+	# First entry into the laboratory plays the arrival cutscene once.
+	if current_level_index == 31 and not lab_comic_seen:
+		get_tree().change_scene_to_file(LAB_ARRIVAL_SCENE_PATH)
+		return
 	get_tree().change_scene_to_file(get_level_path(current_level_index))
 
 
@@ -817,17 +824,7 @@ func go_to_metro_transition() -> void:
 	get_tree().change_scene_to_file(METRO_COMIC_SCENE_PATH)
 
 
-## Launch the post-Sector-30 lab story: arrival cutscene, then the maze prototype.
-func go_to_lab_story() -> void:
-	get_tree().paused = false
-	current_secret_stage = ""
-	if not lab_comic_seen:
-		get_tree().change_scene_to_file(LAB_ARRIVAL_SCENE_PATH)
-		return
-	go_to_lab_prototype()
-
-
-## Enter the story-only lab maze. Does not start the planned boss fight.
+## Enter the story slice behind Sector 33 (greenhouse to core). Does not start the planned boss fight.
 func go_to_lab_prototype() -> void:
 	get_tree().paused = false
 	current_secret_stage = ""
@@ -1216,6 +1213,9 @@ func load_progress() -> void:
 		for i in range(1, highest_unlocked_level):
 			completed_levels.append(i)
 	completed_levels.sort()
+	# New sectors open for saves that had already finished the last sector of an older build.
+	while highest_unlocked_level < LEVEL_SCENES.size() and highest_unlocked_level in completed_levels:
+		highest_unlocked_level += 1
 
 	bonus_max_hp = clampi(int(d.get("bonus_max_hp", 0)), 0, HP_UPGRADE_COSTS.size())
 	carbine_tier = clampi(int(d.get("carbine_tier", 1)), 1, 3)

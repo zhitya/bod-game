@@ -101,6 +101,7 @@ func _ready() -> void:
 
 	if secret_stage_id.is_empty():
 		PuzzleDirector.install(self)
+		LabSector.install(self)
 
 	# Secret code "grid": optional world-space tile overlay for screenshots / orientation.
 	GridOverlay.attach_to(self, level_bounds)
@@ -390,7 +391,7 @@ func _apply_new_year_season() -> void:
 	if world != null:
 		world.modulate = world.modulate.lerp(Color(0.84, 0.94, 1.10, 1.0), 0.45)
 
-	# 2. Gentle snowfall across open-air levels only: the metro (Sectors 21-30) is underground.
+	# 2. Gentle snowfall across open-air levels only: the metro and the lab (Sectors 21+) are underground.
 	if not _is_underground():
 		var snow := CPUParticles2D.new()
 		snow.name = "NewYearSnow"
@@ -804,8 +805,8 @@ func _on_next_level_requested() -> void:
 	if GameState.current_level_index == 20 and not GameState.metro_comic_seen:
 		GameState.go_to_metro_transition()
 		return
-	if GameState.current_level_index == 30 and not GameState.lab_prototype_seen:
-		GameState.go_to_lab_story()
+	if GameState.current_level_index == GameState.LEVEL_SCENES.size() and not GameState.lab_prototype_seen:
+		GameState.go_to_lab_prototype()
 		return
 	if GameState.has_next_level():
 		var next_idx: int = GameState.current_level_index + 1

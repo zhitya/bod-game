@@ -1,6 +1,6 @@
 extends CutsceneStage
 
-## Lab arrival cutscene after Sector 30, played once before the lab prototype. Eight animated shots:
+## Lab arrival cutscene after Sector 30, played once before Sector 31. Eight animated shots:
 ## the dead matriarch, the squad suit in a cocoon, the map, his memory
 ## of a figure at the far end of the corridor, the gallery where brick turns into panels, the doors that took a rocket, the control room and the corridor.
 
@@ -325,4 +325,4 @@ func _shot_maze() -> void:
 func _leave() -> void:
 	GameState.lab_comic_seen = true
 	GameState.save_progress()
-	GameState.go_to_lab_prototype.call_deferred()
+	GameState.go_to_level.call_deferred(31)

@@ -8,19 +8,24 @@ const WIDTH: float = 176.0
 
 var key: String = ""
 var style: int = 0
+## Story papers use a clipboard and a cold frame, so nobody takes them for a riddle.
+var is_log: bool = false
 var bounds: Rect2 = Rect2()
 var _box: PanelContainer = null
 var _text: Label = null
 
 
 func _ready() -> void:
-	PuzzlePiece.add_strip(self, "sign", 4, style, Vector2(0.0, -12.0))
+	if is_log:
+		LabKit.strip(self, "prop_clipboard", 1, 0, Vector2(0.0, -10.0))
+	else:
+		PuzzlePiece.add_strip(self, "sign", 4, style, Vector2(0.0, -12.0))
 	_box = PanelContainer.new()
 	_box.z_index = 12
 	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.05, 0.06, 0.08, 0.92)
-	sb.border_color = Color(0.78, 0.66, 0.38)
+	sb.border_color = Color(0.46, 0.66, 0.74) if is_log else Color(0.78, 0.66, 0.38)
 	sb.set_border_width_all(1)
 	sb.set_content_margin_all(5)
 	_box.add_theme_stylebox_override("panel", sb)

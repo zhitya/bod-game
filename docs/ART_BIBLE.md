@@ -86,3 +86,6 @@
 | `puzzle/*.png`, `player_hazmat.png` | `14×16`…`640×264` | 1–9 | `[v1.8]` | Реквізит загадок і лабораторії; герой у захисному костюмі |
 | `lab/{wall,floor}_{corridor,wetlab,tech,greenhouse,lock,modern,atrium,library,core}.png` | `250…710×264`, `×60` | 1 | `[v1.8 Lab]` | Дев'ять кімнат лабораторії в натуральну ширину. Світлі кімнати приглушені до `~0.74`, щоб герой і кулі читалися |
 | `lab/caretaker_bot.png` | `26×18`/к | 4 | `[v1.8 Lab]` | Робот-доглядач |
+| `assets/sprites/lab/wall_{reception,ward,xray,morgue,cryo,specimens,boiler,pumps,vents,control}.png`, `floor_*` | висота `264` / `60`, ширина кімнати | 1 | `[Biome 4, 31-33]` | Кожна кімната намальована цілком. Приглушені фіолетові прожилки на стінах позначають вакцинованих; яскравий фіолетовий лишається ворогам |
+| `assets/sprites/foes/lab_{orderly,porter,specimen,worker,drone}_0..2.png` | сітка `foes`, 18 кадрів | 18 | `[Biome 4, 31-33]` | Бліда шкіра, фіолетові вени й очі; дрон — жовтий, сірий або червоний корпус |
+| `assets/sprites/lab/prop_{emitter,drawer,capsule,nozzle,gauge,intercom,clipboard}.png`, `head_caretaker.png`, `block_*.png`, `ledge.png`, `ice.png` | див. файли | 1–6 | `[Biome 4, 31-33]` | Пастки, папери, Головний Доглядач `26×34`/6, плитки блоків `32×32` |

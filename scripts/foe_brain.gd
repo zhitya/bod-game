@@ -1,7 +1,7 @@
 class_name FoeBrain
 extends RefCounted
 
-## Shared look, animation and movement sense of Biome 1-2 enemies.
+## Shared look, animation and movement sense of Biome 1-2 enemies and the Biome 4 staff.
 ## Look: picks one of three sheets (18 frames: move 0-5, windup 6-7, attack 8-10, recover 11, hurt 12, death 13-15, crouch 16, air 17).
 ## Sense: hops gaps and low walls, climbs ladders, drops through one-way decks, sidesteps aimed fire and leads shots.
 ## Every trait scales with the enemy's strength through KINDS.skill (1 = rat, 5 = SBU).
@@ -67,7 +67,8 @@ func _init(p_body: CharacterBody2D, p_sprite: Sprite2D, kind: String) -> void:
 		return
 	# The look follows the spawn position, so a sector keeps its cast between retries.
 	var look: int = absi(int(body.global_position.x / 24.0) + int(body.global_position.y / 40.0)) % LOOKS
-	sprite.texture = load(SHEET_PATH % [kind, look])
+	# Biome 4 dresses the same bodies as laboratory staff through the "skin" meta.
+	sprite.texture = load(SHEET_PATH % [body.get_meta("skin", kind), look])
 	sprite.hframes = FRAMES
 	sprite.frame = 0
 	if not bool(k.get("fly", false)):

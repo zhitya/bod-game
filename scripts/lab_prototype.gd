@@ -1,23 +1,22 @@
 extends Node2D
 
-## Ground Zero lab after Sector 30: the riddles planned for Sectors 31-39 in one walk-through.
-## Rooms: laser and cabinet, cryo load, hazmat suit, toxic corridor, disinfection lock, energy formula,
+## Story slice behind Sector 33: the riddles planned for Sectors 34-39 in one walk-through.
+## Rooms: hazmat suit, toxic corridor, disinfection lock, energy formula,
 ## holo pendulum (optional), code door; then the cabinet and the disinfection tunnel,
 ## then a time-skip wander and a fall into the arena vista.
 ## The strongest boss fight is intentionally not started here.
 
-const BOUNDS := Rect2(0.0, 0.0, 3560.0, 360.0)
+const LEFT: float = 911.0
+const BOUNDS := Rect2(LEFT, 0.0, 2649.0, 360.0)
 const FLOOR_Y: float = 300.0
 const CEILING_Y: float = 36.0
-const SPAWN := Vector2(72.0, 292.0)
+const SPAWN := Vector2(944.0, 292.0)
 const DARK := Color(0.38, 0.38, 0.35, 1.0)
 
 const CABINET_SCRIPT: Script = preload("res://scripts/lab_cabinet.gd")
 const HAZMAT_TEX: Texture2D = preload("res://assets/sprites/player_hazmat.png")
 const LOOT_SCENE: PackedScene = preload("res://scenes/world/dark_zone_pickup.tscn")
-const DOOR_TEX: Texture2D = preload("res://assets/sprites/prop_lab_door.png")
 const TUNNEL_TEX: Texture2D = preload("res://assets/sprites/prop_lab_tunnel.png")
-const MAP_TEX: Texture2D = preload("res://assets/sprites/prop_lab_map.png")
 const ARENA_TEX: Texture2D = preload("res://assets/sprites/bg_lab_arena.png")
 
 @onready var player: CharacterBody2D = $Player
@@ -34,8 +33,6 @@ var _checkpoint: Vector2 = SPAWN
 var _foes: Node2D = null
 var _hp: Label = null
 var _zone_title: Label = null
-var _laser_on: bool = true
-var _laser: Line2D = null
 var gas: LabGasZone = null
 var zones: LabZones = null
 var pieces: Dictionary = {}
@@ -49,7 +46,7 @@ func _ready() -> void:
 	GameState.time_stop_active = false
 	GameState.current_secret_stage = ""
 	AudioManager.play_ambience("amb_metro")
-	AudioManager.play_music("bgm_biome3_metro", 0.8)
+	AudioManager.play_music("bgm_biome4_lab")
 
 	_build_maze()
 	_build_hud()
@@ -57,7 +54,7 @@ func _ready() -> void:
 
 	player.global_position = SPAWN
 	player.set_level_bounds(BOUNDS)
-	_attach_hero_light()
+	LabKit.hero_light(player)
 	GridOverlay.attach_to(self, BOUNDS)
 
 	if not Loc.language_changed.is_connected(_on_language_changed):
@@ -100,40 +97,17 @@ func _build_maze() -> void:
 	zones = LabZones.new()
 	add_child(zones)
 	zones.modulate_node = _modulate
-	_solid(Rect2(0, FLOOR_Y, BOUNDS.size.x, 60), Color.TRANSPARENT)
-	_solid(Rect2(0, 0, BOUNDS.size.x, CEILING_Y), Color(0.10, 0.11, 0.13, 1))
-	_solid(Rect2(0, 0, 16, 360), Color(0.12, 0.13, 0.15, 1))
-	_solid(Rect2(BOUNDS.size.x - 16, 0, 16, 360), Color(0.12, 0.13, 0.15, 1))
-	_prop(DOOR_TEX, Vector2(48, 228), -1)
-	_prop(MAP_TEX, Vector2(150, 284), -1)
+	_solid(Rect2(LEFT, FLOOR_Y, BOUNDS.size.x, 60), Color.TRANSPARENT)
+	_solid(Rect2(LEFT, 0, BOUNDS.size.x, CEILING_Y), Color(0.10, 0.11, 0.13, 1))
+	_solid(Rect2(LEFT, 0, 16, 360), Color(0.12, 0.13, 0.15, 1))
+	_solid(Rect2(BOUNDS.end.x - 16, 0, 16, 360), Color(0.12, 0.13, 0.15, 1))
 
-	# 1. Laser: the cabinet covers the sensor.
-	var d1 := _door(600.0)
-	_note("rz_lab_laser", 250.0)
-	var sensor_x: float = 454.0
-	var shelf := _cabinet(500.0)
-	_laser = Line2D.new()
-	_laser.width = 1.0
-	_laser.default_color = Color(1.0, 0.25, 0.3, 0.85)
-	_laser.points = PackedVector2Array([Vector2(sensor_x, CEILING_Y), Vector2(sensor_x, FLOOR_Y)])
-	add_child(_laser)
-	shelf.pushed.connect(func() -> void:
-		_laser_on = false
-		_laser.points = PackedVector2Array([Vector2(sensor_x, CEILING_Y), Vector2(sensor_x, FLOOR_Y - 36.0)])
-		d1.register_unlock())
-
-	# 2. Cryo container: carry it, set it down gently.
-	var d2 := _door(920.0)
-	_note("rz_lab_cryo", 640.0)
-	_piece("cryo", PuzzleWeight.new(), {"kind": 6, "cargo": Vector2(700, 298), "plate": Vector2(870, 300)}, d2)
-	_solid(Rect2(760, 276, 34, 24), Color(0.20, 0.24, 0.28, 1))
-
-	# 3. Suit room with a light board.
+	# 1. Suit room with a light board.
 	_note("rz_lab_suit", 960.0)
 	_suit_locker(Vector2(1030, 300))
 	_light_board(Vector2(1100, 300))
 
-	# 4. Toxic corridor: two valves, a wall that forces the climb, one spare filter.
+	# 2. Toxic corridor: two valves, a wall that forces the climb, one spare filter.
 	var d3 := _door(1900.0)
 	_note("rz_lab_gas", 1150.0)
 	_solid(Rect2(1181, CEILING_Y, 18, FLOOR_Y - 96.0 - CEILING_Y), Color(0.16, 0.19, 0.22, 1))
@@ -145,18 +119,18 @@ func _build_maze() -> void:
 	_piece("gas", gas, {"rect": Rect2(1190, CEILING_Y, 702, FLOOR_Y - CEILING_Y + 8.0), "canisters": [Vector2(1500, 300)], "valves": [Vector2(1400, 208), Vector2(1705, 188)]}, d3)
 	gas.solved.connect(func() -> void: _guards(["infected_soldier", "infected_man3"], 1800.0))
 
-	# 5. Disinfection lock.
+	# 3. Disinfection lock.
 	var d4 := _door(2280.0)
 	_note("rz_lab_clean", 1930.0)
 	_piece("clean", LabDisinfection.new(), {"zone": Rect2(2000, CEILING_Y, 270, FLOOR_Y - CEILING_Y + 8.0), "niche": Rect2(2110, 240, 44, 68), "console": Vector2(1972, 300), "door": d4}, null)
 
-	# 6. Energy formula.
+	# 4. Energy formula.
 	var d5 := _door(2640.0)
 	_note("rz_lab_energy", 2330.0)
 	_piece("energy", LabFormula.new(), {"plate": Vector2(2590, 300), "board": Vector2(2590, 226), "blocks": [Vector2(2380, 298), Vector2(2440, 298)]}, d5)
 	pieces["energy"].solved.connect(func() -> void: _guards(["infected_sbu"], 2500.0))
 
-	# 7. Holo pendulum, a bonus that never blocks the way.
+	# 5. Holo pendulum, a bonus that never blocks the way.
 	_note("rz_lab_pendulum", 2680.0)
 	_piece("pendulum", PuzzleTargets.new(), {"kind": "disc", "need": 125, "center": Vector2(2800, 200), "span": 120.0, "bell": Vector2(2720, 300)}, null)
 	pieces["pendulum"].solved.connect(func() -> void:
@@ -166,7 +140,7 @@ func _build_maze() -> void:
 			item.position = Vector2(2780.0 + 26.0 * i, 280.0)
 			add_child.call_deferred(item))
 
-	# 8. Code door.
+	# 6. Code door.
 	var d6 := _door(3240.0)
 	_note("rz_lab_code", 2920.0)
 	_piece("code", LabCode.new(), {"terminals": [Vector2(2960, 300), Vector2(3020, 300)], "buttons": [Vector2(3090, 300), Vector2(3140, 300), Vector2(3190, 300)]}, d6)
@@ -174,7 +148,7 @@ func _build_maze() -> void:
 	# The library starts behind an open arch.
 	_solid(Rect2(2881, CEILING_Y, 18, FLOOR_Y - 96.0 - CEILING_Y), Color(0.30, 0.21, 0.15, 1))
 
-	# 9. The old finale: cabinet and tunnel.
+	# 7. The old finale: cabinet and tunnel.
 	var cabinet := _cabinet(3380.0)
 	_prop(TUNNEL_TEX, Vector2(3440, 244), 1)
 	_tunnel_area = Area2D.new()
@@ -191,8 +165,8 @@ func _build_maze() -> void:
 	add_child(_tunnel_area)
 	cabinet.pushed.connect(_on_cabinet_pushed)
 
-	for x: float in [180.0, 760.0, 1040.0, 1960.0, 2500.0, 3060.0]:
-		_lamp(Vector2(x, 80))
+	for x: float in [1040.0, 1960.0, 2500.0, 3060.0]:
+		LabKit.light(self, Vector2(x, 80.0), Color(0.72, 0.62, 0.42))
 
 
 func _prop(tex: Texture2D, at: Vector2, z: int) -> void:
@@ -289,12 +263,10 @@ func _guards(names: Array, x: float) -> void:
 func _physics_process(_delta: float) -> void:
 	if _ending or player.is_dead:
 		return
-	for x: float in [620.0, 940.0, 1920.0, 2300.0, 2660.0, 3260.0]:
+	for x: float in [1920.0, 2300.0, 2660.0, 3260.0]:
 		if player.global_position.x > x and _checkpoint.x < x:
 			_checkpoint = Vector2(x + 14.0, FLOOR_Y - 8.0)
 			player.heal(2)
-	if _laser_on and absf(player.global_position.x - _laser.points[0].x) < 5.0:
-		player.take_damage(1.0, player.global_position + Vector2(8.0, 0.0), false)
 	_hp.text = "HP %d/%d" % [ceili(player.current_hp), player.max_hp]
 
 
@@ -329,40 +301,6 @@ func _solid(rect: Rect2, color: Color, one_way: bool = false) -> void:
 	poly.color = color
 	body.add_child(poly)
 	add_child(body)
-
-
-func _lamp(pos: Vector2) -> void:
-	var light := PointLight2D.new()
-	light.position = pos
-	light.energy = 0.55
-	light.texture = _light_texture()
-	light.texture_scale = 1.4
-	light.color = Color(0.72, 0.62, 0.42, 1)
-	add_child(light)
-
-
-func _attach_hero_light() -> void:
-	var light := PointLight2D.new()
-	light.name = "HeroLight"
-	light.position = Vector2(0, -8)
-	light.energy = 1.15
-	light.texture = _light_texture()
-	light.texture_scale = 1.8
-	light.color = Color(0.78, 0.86, 0.92, 1)
-	player.add_child(light)
-
-
-func _light_texture() -> Texture2D:
-	var grad := Gradient.new()
-	grad.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0)])
-	var tex := GradientTexture2D.new()
-	tex.gradient = grad
-	tex.width = 128
-	tex.height = 128
-	tex.fill = GradientTexture2D.FILL_RADIAL
-	tex.fill_from = Vector2(0.5, 0.5)
-	tex.fill_to = Vector2(0.5, 0.0)
-	return tex
 
 
 func _build_hud() -> void:

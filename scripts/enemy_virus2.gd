@@ -186,7 +186,7 @@ func _fire_acid_orb() -> void:
 		bullet.global_position = muzzle.global_position
 		bullet.setup(_aim_dir.rotated(a), projectile_speed, projectile_damage)
 		projectile_fired.emit(bullet)
-	AudioManager.play_sfx("virus2_spit", -5.0, 0.10, 60, true)
+	AudioManager.play_sfx("man3_pistol" if has_meta("skin") else "virus2_spit", -5.0, 0.10, 60, true)
 
 
 func _die() -> void:

@@ -1,9 +1,11 @@
 extends StaticBody2D
 
-## Movable lab cabinet. [E] slides it aside and reveals the disinfection tunnel.
+## Movable lab cabinet. [E] slides it aside and reveals the disinfection tunnel or covers a sensor.
 
 signal pushed
 
+## Slide distance; negative moves left.
+var shift: float = -46.0
 var pushed_aside: bool = false
 var _prompt: Label = null
 var _sprite: Sprite2D = null
@@ -65,5 +67,5 @@ func interact(_actor: Node2D) -> void:
 	_prompt.visible = false
 	AudioManager.play_sfx("gate_open", -6.0, 0.02)
 	var tween := create_tween()
-	tween.tween_property(self, "position:x", position.x - 46.0, 0.45)
+	tween.tween_property(self, "position:x", position.x + shift, 0.45)
 	pushed.emit()

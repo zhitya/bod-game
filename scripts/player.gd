@@ -114,6 +114,7 @@ var is_climbing: bool = false
 var ladder_jump_lockout: float = 0.0
 var slime_overlap_count: int = 0
 var water_overlap_count: int = 0
+var ice_overlap_count: int = 0
 var unsafe_ground_count: int = 0
 var slow_debuff_timer: float = 0.0
 var _space_jump_just_pressed: bool = false
@@ -880,10 +881,12 @@ func _physics_process(delta: float) -> void:
 				global_position.x = move_toward(global_position.x, overlapping_ladders[0].global_position.x, 90.0 * delta)
 	elif not is_dashing and hurt_anim_timer <= 0.08:
 		if input_dir != 0.0:
-			velocity.x = input_dir * eff_move_speed
+			# Ice: full speed takes time to build up and to lose.
+			var on_ice: bool = ice_overlap_count > 0 and is_on_floor()
+			velocity.x = move_toward(velocity.x, input_dir * eff_move_speed * 1.15, eff_move_speed * 2.6 * delta) if on_ice else input_dir * eff_move_speed
 			facing = sign(input_dir)
 		else:
-			velocity.x = move_toward(velocity.x, 0.0, eff_move_speed * 14.0 * delta)
+			velocity.x = move_toward(velocity.x, 0.0, eff_move_speed * (0.9 if ice_overlap_count > 0 and is_on_floor() else 14.0) * delta)
 
 	# 4. Jump and double jump (S+Space drops through one-way platforms; W/Up suppressed on ladder)
 	if space_pressed_now and Input.is_action_pressed("climb_down") and not is_climbing and _try_drop_through_platform():
