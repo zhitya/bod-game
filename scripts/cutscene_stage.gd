@@ -99,6 +99,11 @@ func _process(delta: float) -> void:
 	stage.position = Vector2(randi_range(-4, 4), randi_range(-3, 3)) if _shake > 0.0 else Vector2.ZERO
 
 
+## Shows the touch skip button. The finale hides it while the player decides.
+func can_skip() -> bool:
+	return not _finished
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if _finished:
 		return

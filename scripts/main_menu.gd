@@ -25,6 +25,7 @@ var _sfx_lbl: Label = null
 var _lang_lbl: Label = null
 var _intro_btn: Button = null
 var _credits_btn: Button = null
+var _touch_btn: Button = null
 var _endless_btn: Button = null
 var _save_icon: TextureRect = null
 var _sub_icon_l: TextureRect = null
@@ -54,6 +55,7 @@ func _ready() -> void:
 	_build_endless_button()
 	_build_intro_button()
 	_build_credits_button()
+	_build_touch_button()
 
 	if not Loc.language_changed.is_connected(_on_language_changed):
 		Loc.language_changed.connect(_on_language_changed)
@@ -195,6 +197,20 @@ func _build_credits_button() -> void:
 	add_child(_credits_btn)
 
 
+## Touch controls can be set up on any device, so a PC with a touch screen can use them too.
+func _build_touch_button() -> void:
+	_touch_btn = Button.new()
+	_touch_btn.name = "TouchBtn"
+	_touch_btn.add_theme_font_size_override("font_size", 9)
+	_touch_btn.position = Vector2(84.0, 332.0)
+	_touch_btn.custom_minimum_size = Vector2(70.0, 20.0)
+	_touch_btn.pressed.connect(func() -> void:
+		AudioManager.play_sfx("ui_click", -5.0)
+		TouchControls.open_settings()
+	)
+	add_child(_touch_btn)
+
+
 ## Build compact Music and SFX volume sliders saved directly into GameState.
 func _build_volume_bar() -> void:
 	var vbox := get_node_or_null("Center/Panel/Margin/VBox")
@@ -282,6 +298,8 @@ func _refresh_ui() -> void:
 		_sub_icon_r.visible = ny_active
 	shop_btn.text = Loc.t("menu_shop")
 	quit_btn.text = Loc.t("menu_quit")
+	if _touch_btn != null:
+		_touch_btn.text = Loc.t("touch_btn")
 	if _credits_btn != null:
 		_credits_btn.text = Loc.t("credits_btn")
 	if _intro_btn != null:

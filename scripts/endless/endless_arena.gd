@@ -108,6 +108,7 @@ func _ready() -> void:
 
 	_build_arena()
 	_spawn_player()
+	add_to_group("touch_modal")
 	_build_hud()
 	GridOverlay.attach_to(self, Rect2(0.0, 0.0, ARENA_W, ARENA_H))
 	_play_biome_music(false)
@@ -491,7 +492,10 @@ func _play_biome_music(is_boss: bool) -> void:
 func _process(delta: float) -> void:
 	if _reticle != null:
 		_reticle.visible = not run_ended and not _draft_active and not _pause_active and not _shop_active
-		if _reticle.visible:
+		if _reticle.visible and TouchControls.is_playing():
+			_reticle.visible = TouchControls.fire_held
+			_reticle.position = TouchControls.reticle_position()
+		elif _reticle.visible:
 			_reticle.position = get_viewport().get_mouse_position()
 
 	if _draft_active:
@@ -540,6 +544,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.physical_keycode == KEY_ESCAPE and not run_ended:
 			_set_paused(not _pause_active)
 			get_viewport().set_input_as_handled()
+
+
+func is_touch_modal() -> bool:
+	return _draft_active or _shop_active or run_ended
+
+
+func pause_for_background() -> void:
+	if not _pause_active and not run_ended:
+		_set_paused(true)
 
 
 func _set_paused(p: bool) -> void:

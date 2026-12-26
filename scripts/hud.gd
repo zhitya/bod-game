@@ -47,6 +47,7 @@ var _pause_resume_btn: Button = null
 var _pause_shop_btn: Button = null
 var _pause_retry_btn: Button = null
 var _pause_menu_btn: Button = null
+var _pause_touch_btn: Button = null
 var _pause_lang_lbl: Label = null
 var _pause_lang_btns: Dictionary = {}
 var _pause_mus_lbl: Label = null
@@ -72,6 +73,7 @@ func _ready() -> void:
 	if controls_hint == null:
 		controls_hint = get_node_or_null("HintLabel") as Label
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_to_group("touch_modal")
 	state_overlay.visible = false
 	delivery_label.visible = false
 	toast_label.visible = false
@@ -237,6 +239,15 @@ func _build_pause_menu() -> void:
 	)
 	vbox.add_child(_pause_menu_btn)
 
+	if TouchControls.is_enabled():
+		_pause_touch_btn = Button.new()
+		_pause_touch_btn.add_theme_font_size_override("font_size", 10)
+		_pause_touch_btn.pressed.connect(func() -> void:
+			AudioManager.play_sfx("ui_click", -5.0)
+			TouchControls.open_settings()
+		)
+		vbox.add_child(_pause_touch_btn)
+
 	# Music & SFX sliders inside Pause Menu
 	var vol_row := HBoxContainer.new()
 	vol_row.name = "PauseAudioRow"
@@ -277,6 +288,8 @@ func _refresh_localized_labels() -> void:
 		_pause_shop_btn.text = Loc.t("pause_shop")
 		_pause_retry_btn.text = Loc.t("pause_retry")
 		_pause_menu_btn.text = Loc.t("pause_menu")
+		if _pause_touch_btn != null:
+			_pause_touch_btn.text = Loc.t("touch_title")
 		_pause_lang_lbl.text = Loc.t("lbl_lang")
 		_pause_mus_lbl.text = Loc.t("lbl_music_short")
 		_pause_sfx_lbl.text = Loc.t("lbl_sfx_short")
@@ -312,6 +325,16 @@ func _unpause_clean() -> void:
 	get_tree().paused = false
 
 
+## Touch buttons are hidden under the victory and defeat screens.
+func is_touch_modal() -> bool:
+	return _overlay_active
+
+
+func pause_for_background() -> void:
+	if not _pause_active:
+		set_paused(true)
+
+
 func set_paused(paused: bool) -> void:
 	if _overlay_active:
 		return
@@ -337,7 +360,10 @@ func _exit_tree() -> void:
 
 func _process(delta: float) -> void:
 	reticle.visible = not _overlay_active and not _pause_active
-	if reticle.visible:
+	if reticle.visible and TouchControls.is_playing():
+		reticle.visible = TouchControls.fire_held
+		reticle.position = TouchControls.reticle_position()
+	elif reticle.visible:
 		reticle.position = get_viewport().get_mouse_position()
 	if _toast_timer > 0.0:
 		_toast_timer -= delta

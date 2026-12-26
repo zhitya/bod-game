@@ -19,6 +19,7 @@ var _choosing: bool = false
 var _to_choice: bool = false
 var _ending: String = ""
 var _picked: int = -1
+var _tapped: int = -1
 var _guard: float = 0.0
 var _cards: Array[Panel] = []
 
@@ -69,6 +70,10 @@ func _play(shot: Callable) -> void:
 func _process(delta: float) -> void:
 	super._process(delta)
 	_guard = maxf(0.0, _guard - delta)
+
+
+func can_skip() -> bool:
+	return super.can_skip() and not _choosing
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -172,6 +177,11 @@ func _card(i: int, title: String, line: String, tint: Color) -> Panel:
 	p.mouse_entered.connect(func() -> void: _highlight(i))
 	p.gui_input.connect(func(e: InputEvent) -> void:
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			# A finger has no hover: the first tap shows the choice, the second one makes it.
+			if TouchControls.is_enabled() and _tapped != i:
+				_tapped = i
+				_highlight(i)
+				return
 			_confirm(i))
 	return p
 

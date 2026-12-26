@@ -65,6 +65,10 @@ func _process(delta: float) -> void:
 	stage.position = Vector2(randi_range(-4, 4), randi_range(-3, 3)) if _shake > 0.0 else Vector2.ZERO
 
 
+func touch_context() -> int:
+	return TouchControls.Context.CUTSCENE
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()

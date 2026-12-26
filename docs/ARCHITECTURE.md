@@ -164,3 +164,12 @@
 - Лід: `LabIce` змінює `player.ice_overlap_count`.
 - Маршрут: Сектор 30 → `cutscene_lab_arrival` (раз) → 31 → … → 40 → `cutscene_finale` (щоразу) → магазин. `CutsceneFinale` перевизначає `_run()`: гілку кадрів обирає `_ending`, а не `_shots()`. Старі збереження з пройденим Сектором 30 відкривають Сектор 31 під час завантаження.
 - Вкладки магазину для Біомів 3 і 4 створює `_ensure_late_tab()`.
+
+## 10. Android і сенсорне керування `[Implemented]`
+- **Autoload `TouchControls`** (`scripts/touch/touch_controls.gd`, `CanvasLayer 60`). Кнопки надсилають ті самі події клавіш, що й клавіатура (`Input.parse_input_event`), тому сцени мають один шлях вводу. Виняток — приціл: `player.gd` питає `aim_for()` і `fire_held`.
+- **Контекст** (`PLAY`, `WALK`, `CUTSCENE`, `NONE`) визначається щокадру. Екран поверх гри без паузи додає себе до групи `touch_modal` і має `is_touch_modal()`. Сцена без `Player` повертає контекст із `touch_context()`.
+- Godot робить із дотику клік лівою кнопкою. У грі `TouchControls` гасить цей клік, а `player.gd` не читає мишу, поки `is_playing()`.
+- **Нова здібність:** запис в `ELEMENTS`, умова в `is_shown()`, рядок `touch_el_*` у `loc.gd`, іконка `assets/sprites/touch/touch_*.png` (`16×16`).
+- **Підказки клавіш:** `Loc._for_touch()` замінює `[E]` на назву кнопки й прибирає решту клавіш. Окремі речення — у `TOUCH_KEYS`.
+- **Android:** «Назад» = `Esc` (`go_back()`), у головному меню вихід зі збереженням. Згортання зберігає прогрес і ставить паузу. На ПК накладку вмикає «Кнопки на екрані: завжди».
+- **Експорт:** пресети `Android` і `Android Play`, пакет `com.zhitya.bod`, дозвіл лише `VIBRATE`.

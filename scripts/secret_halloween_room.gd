@@ -64,6 +64,10 @@ func _refresh_labels(_lang: String) -> void:
 	coins_label.text = Loc.tf("secret_coins", [total_coins])
 
 
+func touch_context() -> int:
+	return TouchControls.Context.WALK if phase == CutscenePhase.EXPLORE else TouchControls.Context.NONE
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if phase != CutscenePhase.EXPLORE:
 		return

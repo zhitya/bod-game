@@ -1334,6 +1334,63 @@ const STRINGS: Dictionary = {
 		"de": "Hanna Zhytnytska",
 		"uk": "Ганна Житницька",
 	},
+	# --- Touch controls (Android) ---
+	"touch_tag_use": {"en": "ACTION", "de": "AKTION", "uk": "ДІЯ"},
+	"touch_cutscene": {"en": "Tap: next", "de": "Tippen: weiter", "uk": "Торкнись: далі"},
+	"touch_cs16_accept": {"en": "1) Yes, I don't mind a friend", "de": "1) Ja, ein Freund hilft mir", "uk": "1) Так, я не проти друга"},
+	"touch_cs16_refuse": {"en": "2) No, I want to go alone", "de": "2) Nein, ich bleibe allein", "uk": "2) Ні, я не хочу ні з ким бути"},
+	"touch_finale": {"en": "Tap a card to read it, tap it again to decide", "de": "Karte antippen, zum Bestätigen noch einmal tippen", "uk": "Торкнись картки, щоб вибрати, і ще раз, щоб підтвердити"},
+	"touch_btn": {"en": "Controls", "de": "Steuerung", "uk": "Керування"},
+	"touch_title": {"en": "TOUCH CONTROLS", "de": "TOUCH-STEUERUNG", "uk": "СЕНСОРНЕ КЕРУВАННЯ"},
+	"touch_yes": {"en": "on", "de": "an", "uk": "так"},
+	"touch_no": {"en": "off", "de": "aus", "uk": "ні"},
+	"touch_mode": {"en": "Touch buttons", "de": "Touch-Tasten", "uk": "Кнопки на екрані"},
+	"touch_mode_auto": {"en": "on phones", "de": "auf Handys", "uk": "на телефоні"},
+	"touch_mode_on": {"en": "always", "de": "immer", "uk": "завжди"},
+	"touch_mode_off": {"en": "never", "de": "nie", "uk": "ніколи"},
+	"touch_aim": {"en": "Aiming", "de": "Zielen", "uk": "Прицілювання"},
+	"touch_aim_stick": {"en": "right stick", "de": "rechter Stick", "uk": "правий стік"},
+	"touch_aim_auto": {"en": "automatic", "de": "automatisch", "uk": "автоматичне"},
+	"touch_aim_tap": {"en": "tap the target", "de": "Ziel antippen", "uk": "торкнутися цілі"},
+	"touch_fire": {"en": "Fire", "de": "Feuer", "uk": "Вогонь"},
+	"touch_fire_hold": {"en": "while held", "de": "solange gehalten", "uk": "поки тримаєш"},
+	"touch_fire_toggle": {"en": "tap on / tap off", "de": "Tippen an / aus", "uk": "торк вмикає / вимикає"},
+	"touch_assist": {"en": "Aim help", "de": "Zielhilfe", "uk": "Допомога прицілу"},
+	"touch_move": {"en": "Movement", "de": "Bewegung", "uk": "Рух"},
+	"touch_move_fixed": {"en": "fixed stick", "de": "fester Stick", "uk": "нерухомий стік"},
+	"touch_move_floating": {"en": "stick under thumb", "de": "Stick am Daumen", "uk": "стік під пальцем"},
+	"touch_move_dpad": {"en": "D-pad", "de": "Steuerkreuz", "uk": "хрестовина"},
+	"touch_stick_jump": {"en": "Stick up jumps", "de": "Stick hoch springt", "uk": "Стік угору — стрибок"},
+	"touch_left_handed": {"en": "Left-handed", "de": "Linkshänder", "uk": "Для лівші"},
+	"touch_vibration": {"en": "Vibration", "de": "Vibration", "uk": "Вібрація"},
+	"touch_sensitivity": {"en": "Aim sensitivity", "de": "Zielempfindlichkeit", "uk": "Чутливість прицілу"},
+	"touch_dead_zone": {"en": "Stick dead zone", "de": "Totzone des Sticks", "uk": "Мертва зона стіка"},
+	"touch_opacity": {"en": "Opacity", "de": "Deckkraft", "uk": "Непрозорість"},
+	"touch_presets": {"en": "Layout:", "de": "Layout:", "uk": "Розкладка:"},
+	"touch_preset_compact": {"en": "Compact", "de": "Kompakt", "uk": "Компактна"},
+	"touch_preset_standard": {"en": "Standard", "de": "Standard", "uk": "Звичайна"},
+	"touch_preset_large": {"en": "Large", "de": "Groß", "uk": "Велика"},
+	"touch_edit": {"en": "Move buttons", "de": "Tasten verschieben", "uk": "Перемістити кнопки"},
+	"touch_reset": {"en": "Reset all", "de": "Zurücksetzen", "uk": "Скинути все"},
+	"touch_reset_sure": {"en": "Tap again to reset", "de": "Nochmals tippen", "uk": "Торкнись ще раз"},
+	"touch_done": {"en": "Done", "de": "Fertig", "uk": "Готово"},
+	"touch_edit_hint": {"en": "Drag a button. Size and opacity apply to the selected one.", "de": "Taste ziehen. Größe und Deckkraft gelten für die gewählte.", "uk": "Перетягни кнопку. Розмір і непрозорість — для вибраної."},
+	"touch_test_hint": {"en": "Test: press the buttons and move the sticks.", "de": "Test: Tasten drücken und Sticks bewegen.", "uk": "Проба: натискай кнопки й рухай стіки."},
+	"touch_test": {"en": "Test", "de": "Testen", "uk": "Проба"},
+	"touch_test_stop": {"en": "Stop test", "de": "Test beenden", "uk": "Кінець проби"},
+	"touch_size": {"en": "Size", "de": "Größe", "uk": "Розмір"},
+	"touch_hide": {"en": "Hide", "de": "Ausblenden", "uk": "Сховати"},
+	"touch_show": {"en": "Show", "de": "Einblenden", "uk": "Показати"},
+	"touch_el_move": {"en": "Movement", "de": "Bewegung", "uk": "Рух"},
+	"touch_el_aim": {"en": "Aim and fire", "de": "Zielen und Feuern", "uk": "Приціл і вогонь"},
+	"touch_el_jump": {"en": "Jump", "de": "Sprung", "uk": "Стрибок"},
+	"touch_el_dash": {"en": "Dash", "de": "Dash", "uk": "Ривок"},
+	"touch_el_jetpack": {"en": "Jetpack", "de": "Jetpack", "uk": "Джетпак"},
+	"touch_el_slow": {"en": "Bullet-Time", "de": "Zeitlupe", "uk": "Уповільнення часу"},
+	"touch_el_use": {"en": "Action", "de": "Aktion", "uk": "Дія"},
+	"touch_el_weapon": {"en": "Next weapon", "de": "Nächste Waffe", "uk": "Наступна зброя"},
+	"touch_el_pause": {"en": "Pause", "de": "Pause", "uk": "Пауза"},
+	"credits_privacy": {"en": "Privacy policy", "de": "Datenschutz", "uk": "Політика приватності"},
 	"credits_close": {
 		"en": "Back",
 		"de": "Zurück",
@@ -3188,14 +3245,47 @@ func set_language(lang: String, save_now: bool = true) -> void:
 	language_changed.emit(clean)
 
 
+## Texts that need a different sentence on a touch screen.
+const TOUCH_KEYS: Dictionary = {
+	"cutscene_skip": "touch_cutscene",
+	"cs16_opt_accept": "touch_cs16_accept",
+	"cs16_opt_refuse": "touch_cs16_refuse",
+	"fin_keys": "touch_finale",
+}
+const KEY_HINT_PATTERN: String = "( \\| | or | oder | або )?(\\[(Q|C|S|ESC|Esc|B|B / ESC|Space|Leertaste|Пробіл|1-4|1 / 2 / 3|Shift/[^\\]]+)\\] ?|\\bESC\\b( Pause| Пауза)?)"
+
+var touch_hints: bool = false
+var _key_hint: RegEx = null
+
+
 ## Translate a key into the active language (falling back cleanly to English).
 func t(key: String) -> String:
 	if not STRINGS.has(key):
 		return key
+	if touch_hints and TOUCH_KEYS.has(key):
+		key = TOUCH_KEYS[key]
 	var entry: Dictionary = STRINGS[key]
-	if entry.has(current_language):
-		return str(entry[current_language])
-	return str(entry.get("en", key))
+	return _for_touch(str(entry.get(current_language, entry.get("en", key))))
+
+
+## Phones have no keys: [E] becomes the name of the touch button, all other key hints go away.
+func _for_touch(text: String) -> String:
+	if not touch_hints or not ("[" in text or "ESC" in text or text.begins_with("A/D")):
+		return text
+	if text.begins_with("A/D"):
+		return ""
+	var act: String = str(STRINGS["touch_tag_use"][current_language])
+	text = text.replace("[E]", "[%s]" % act).replace("[E:", "[%s:" % act)
+	return _key_hint.sub(text, "", true).strip_edges()
+
+
+func set_touch_hints(on: bool) -> void:
+	if touch_hints == on:
+		return
+	touch_hints = on
+	if _key_hint == null:
+		_key_hint = RegEx.create_from_string(KEY_HINT_PATTERN)
+	language_changed.emit(current_language)
 
 
 ## Translate a format string key with % arguments.
@@ -3253,7 +3343,7 @@ func get_level_hint(level_idx: int, objective_type: int) -> String:
 	elif level_idx >= 11:
 		key = "default_b2"
 	var entry: Dictionary = HINTS.get(key, HINTS["default_b1"])
-	return str(entry.get(current_language, entry["en"]))
+	return _for_touch(str(entry.get(current_language, entry["en"])))
 
 
 ## Return localized HUD title for secret stages ("hell_1".."hell_3", etc.).

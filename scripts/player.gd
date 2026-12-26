@@ -244,10 +244,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.physical_keycode in [KEY_S, KEY_DOWN]:
 			_try_drop_through_one_way()
 	elif event is InputEventMouseButton and event.pressed:
-		if event.button_index == MOUSE_BUTTON_WHEEL_UP and owned_weapons.size() > 1:
-			_equip_weapon((weapon_index + 1) % owned_weapons.size())
-		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and owned_weapons.size() > 1:
-			_equip_weapon((weapon_index - 1 + owned_weapons.size()) % owned_weapons.size())
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			cycle_weapon(1)
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			cycle_weapon(-1)
+
+
+func cycle_weapon(step: int) -> void:
+	if owned_weapons.size() > 1:
+		_equip_weapon(posmod(weapon_index + step, owned_weapons.size()))
 
 
 func activate_bullet_time() -> bool:
@@ -766,7 +771,10 @@ func _physics_process(delta: float) -> void:
 		dash_changed.emit(dash_cd <= 0.0, 1.0 - (dash_cd / d_max), GameState.dash_level)
 
 	var is_dashing: bool = dash_timer > 0.0
-	var wants_shoot: bool = (Input.is_action_pressed("shoot") or force_shoot_held) and not weapons_locked
+	# A touch also counts as a left click in Godot, so on phones only the overlay decides about fire.
+	var touch_play: bool = TouchControls.is_playing()
+	var trigger_held: bool = TouchControls.fire_held if touch_play else Input.is_action_pressed("shoot")
+	var wants_shoot: bool = (trigger_held or force_shoot_held) and not weapons_locked
 
 	# 0.75. Magazine reload countdown and weapon movement-root check (Minigun)
 	if weapon != null and weapon.mag_size > 0:
@@ -915,9 +923,14 @@ func _physics_process(delta: float) -> void:
 		velocity.y *= 0.55
 
 	# 5. Aiming (LMB = 360-degree mouse aim, keyboard = horizontal facing)
-	var mouse_shooting: bool = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	var mouse_shooting: bool = not touch_play and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 	var origin_global: Vector2 = global_position + MUZZLE_ORIGIN
-	if mouse_shooting:
+	var touch_aim: Vector2 = TouchControls.aim_for(self, origin_global) if touch_play else Vector2.ZERO
+	if touch_aim != Vector2.ZERO:
+		aim_direction = touch_aim
+		if abs(aim_direction.x) > 0.05:
+			facing = sign(aim_direction.x)
+	elif mouse_shooting:
 		var to_mouse: Vector2 = get_global_mouse_position() - origin_global
 		if to_mouse.length_squared() > 1.0:
 			aim_direction = to_mouse.normalized()
