@@ -10,6 +10,7 @@ const DOORWAY: float = 96.0
 const CABINET_SCRIPT: Script = preload("res://scripts/lab_cabinet.gd")
 const BEACON_SCENE: PackedScene = preload("res://scenes/world/checkpoint_beacon.tscn")
 const LOOT_SCENE: PackedScene = preload("res://scenes/world/dark_zone_pickup.tscn")
+const HAZMAT_TEX: Texture2D = preload("res://assets/sprites/player_hazmat.png")
 const LOOT: Dictionary = {"heart": 0, "armor": 1, "coins": 2}
 const GUARD_VIOLET := Color(0.78, 0.38, 0.95)
 ## The vaccinated staff is quicker and tougher than the infected people upstairs.
@@ -19,6 +20,12 @@ const CAST: Dictionary = {
 	"specimen": {"scene": "enemy_infected_man1", "skin": "lab_specimen", "set": {"max_hp": 11, "chase_speed": 112.0, "lunge_speed": 185.0, "coin_reward": 24}},
 	"worker": {"scene": "enemy_infected_man3", "skin": "lab_worker", "set": {"max_hp": 18, "coin_reward": 32}},
 	"rat": {"scene": "enemy_proto_rat", "skin": "", "set": {}},
+	"clone": {"scene": "enemy_infected_soldier", "skin": "lab_clone", "set": {"coin_reward": 40}},
+	"clone_guard": {"scene": "enemy_infected_sbu", "skin": "lab_clone_guard", "set": {"coin_reward": 60}},
+	"drone_small": {"scene": "enemy_virus2", "skin": "lab_drone", "set": {"max_hp": 14, "coin_reward": 34, "projectile_speed": 170.0}},
+	"snapper": {"script": "enemy_lab_plant", "skin": "", "set": {}},
+	"mortar": {"script": "enemy_lab_plant", "skin": "", "set": {"mortar": true, "max_hp": 20, "coin_reward": 32}},
+	"robot": {"script": "enemy_lab_robot", "skin": "", "set": {}},
 	"drone": {"scene": "enemy_virus2", "skin": "lab_drone", "set": {"max_hp": 60, "coin_reward": 90, "shoot_cooldown": 1.15, "projectile_speed": 190.0, "move_speed": 84.0, "detect_radius": 360.0}},
 }
 
@@ -29,6 +36,8 @@ var pieces: Dictionary = {}
 var zones: LabZones = null
 var intercom: LabIntercom = null
 var sensor: LabLaser = null
+var gas: LabGasZone = null
+var sweep: LabSweep = null
 var _bounds: Rect2 = Rect2()
 var _wave_left: int = -1
 var _voice_done: Dictionary = {}
@@ -90,7 +99,7 @@ func _shell() -> void:
 	add_child(zones)
 	zones.modulate_node = tint
 	var title := Label.new()
-	title.position = Vector2(120.0, 92.0)
+	title.position = Vector2(120.0, 116.0)
 	title.size = Vector2(400.0, 40.0)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 11)
@@ -132,6 +141,29 @@ func _hazards() -> void:
 		drawer.position = Vector2(d[0], CEILING_Y + 237.0 - 42.0 * d[1])
 		drawer.setup(d[2])
 		drawer.opened.connect(_on_drawer.bind(drawer.position))
+	for v: Array in data.get("vines", []):
+		var vine := LabVine.new()
+		add_child(vine)
+		vine.position = Vector2(v[0], FLOOR_Y)
+		vine.setup(FLOOR_Y - CEILING_Y, v[1], v[2])
+	if data.has("weeds"):
+		var weeds := LabWeeds.new()
+		add_child(weeds)
+		weeds.position.y = FLOOR_Y
+		weeds.setup(data["weeds"][0], data["weeds"][1], data["weeds"][2])
+	if data.has("sweep"):
+		sweep = LabSweep.new()
+		add_child(sweep)
+		sweep.setup(data["sweep"]["rect"], data["sweep"]["niches"], data["sweep"]["pause"])
+	for q: Array in data.get("pools", []):
+		var pool := LabPool.new()
+		add_child(pool)
+		pool.position = Vector2(q[0] + q[1] * 0.5, FLOOR_Y)
+		pool.setup(level, q[1])
+	for c: Array in data.get("claws", []):
+		var claw := LabClaw.new()
+		add_child(claw)
+		claw.setup(c[0], c[1], c[2], CEILING_Y + 34.0, c[3], c[4])
 
 
 func _laser(x: float) -> LabLaser:
@@ -185,6 +217,40 @@ func _riddles() -> void:
 		_piece("valves", LabValves.new(), data["valves"], "valves").solved.connect(func() -> void:
 			for jet in jets:
 				jet.shut_down())
+	if data.has("gas"):
+		gas = LabGasZone.new()
+		_piece("gas", gas, data["gas"], "gas")
+	if data.has("suit"):
+		_suit_locker(data["suit"])
+	if data.has("spray"):
+		var spray := PuzzleOrbs.new()
+		# The orb sheet has frames for the first three biomes; the beacon look fits a sprinkler head.
+		spray.style = 2
+		add_child(spray)
+		spray.setup(data["spray"])
+		pieces["spray"] = spray
+		spray.solved.connect(_open.bind("spray"))
+	if data.has("clean"):
+		var clean := LabDisinfection.new()
+		clean.style = 3
+		add_child(clean)
+		var def: Dictionary = (data["clean"] as Dictionary).duplicate()
+		def["door"] = doors["clean"]
+		clean.setup(def)
+		pieces["clean"] = clean
+	if data.has("airlocks"):
+		var locks := LabAirlocks.new()
+		locks.style = 3
+		add_child(locks)
+		locks.setup({"doors": (data["airlocks"]["doors"] as Array).map(func(id: String) -> LabDoor: return doors[id]), "consoles": data["airlocks"]["consoles"]})
+		pieces["airlocks"] = locks
+	if data.has("energy"):
+		_piece("energy", LabFormula.new(), data["energy"], "energy")
+	if data.has("vats"):
+		var vats := LabVats.new()
+		_piece("vats", vats, data["vats"], "vats")
+		vats.may_spawn = func() -> bool: return get_tree().get_nodes_in_group("lab_clones").size() < 2
+		vats.clone_ready.connect(func(at: Vector2) -> void: spawn("clone", at + Vector2(0.0, -10.0), true).add_to_group("lab_clones"))
 
 
 func _piece(id: String, piece: PuzzlePiece, def: Dictionary, door: String) -> PuzzlePiece:
@@ -212,6 +278,23 @@ func _sensor(def: Dictionary) -> void:
 			return
 		sensor.shut_down()
 		_open("laser"))
+
+
+func _suit_locker(at: Vector2) -> void:
+	var s := PuzzleSwitch.new()
+	s.prompt_key = "lab_take_suit"
+	s.prompt_offset = Vector2(0.0, -60.0)
+	add_child(s)
+	s.position = at
+	s.strip = PuzzlePiece.add_strip(s, "suit_locker", 2, 0, Vector2(0.0, -23.0))
+	s.used.connect(func(_i: int) -> void:
+		s.live = false
+		s.strip.frame = 1
+		gas.has_suit = true
+		(level.get("player").get_node("Sprite2D") as Sprite2D).texture = HAZMAT_TEX
+		AudioManager.play_sfx("shield_ready", -2.0, 0.03)
+		level.get("hud").show_toast(Loc.t("lab_hint_suit"), Color(0.96, 0.92, 0.5), 3.0)
+		_open("suit"))
 
 
 func _light_board(at: Vector2) -> void:
@@ -250,8 +333,30 @@ func _story() -> void:
 		_loot(l[0], l[1])
 	intercom = LabIntercom.new()
 	add_child(intercom)
+	if data.has("npc"):
+		_gardener(data["npc"])
 	for v: Array in data["voice"]:
 		LabKit.strip(self, "prop_intercom", 2, 0, Vector2(v[0] + 60.0, 176.0)).z_index = -2
+
+
+## A vaccinated woman who only wants to water her plants. She talks, one line per question.
+func _gardener(def: Dictionary) -> void:
+	var s := PuzzleSwitch.new()
+	s.prompt_key = "lab_talk"
+	add_child(s)
+	s.position = def["at"]
+	s.strip = LabKit.strip(s, "gardener", 4, 0, Vector2(0.0, -15.0))
+	var idle := create_tween().set_loops()
+	for f in 4:
+		idle.tween_callback(func() -> void: s.strip.frame = f)
+		idle.tween_interval(0.28)
+	var lines: Array = def["lines"]
+	var told: Array[int] = [0]
+	s.used.connect(func(_i: int) -> void:
+		if intercom.is_talking():
+			return
+		intercom.say("voice_gardener", lines[told[0]])
+		told[0] = mini(told[0] + 1, lines.size() - 1))
 
 
 func _speak(pair: Array) -> void:
@@ -268,6 +373,8 @@ func _physics_process(_delta: float) -> void:
 			intercom.say(v[1], v[2])
 			if data.has("keeper") and data["keeper"]["at"] == v[0]:
 				_show_keeper(data["keeper"])
+	if pieces.has("vats") and p.global_position.x > 1110.0:
+		(pieces["vats"] as LabVats).awake = true
 	if data.has("wave") and _wave_left < 0 and p.global_position.x > data["wave"]["x"]:
 		_start_wave()
 
@@ -316,7 +423,7 @@ func _behind_hero() -> Vector2:
 ## optional foes come from traps and mistakes; they never count towards the sector total.
 func spawn(kind: String, at: Vector2, optional: bool = false) -> Node2D:
 	var c: Dictionary = CAST[kind]
-	var e: Node2D = load("res://scenes/%s.tscn" % c["scene"]).instantiate()
+	var e: Node2D = load("res://scripts/lab/%s.gd" % c["script"]).new() if c.has("script") else load("res://scenes/%s.tscn" % c["scene"]).instantiate()
 	for key: String in c["set"]:
 		e.set(key, c["set"][key])
 	if not str(c["skin"]).is_empty():

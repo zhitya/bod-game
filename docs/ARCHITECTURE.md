@@ -144,7 +144,7 @@
 - **`scripts/world/puzzle/`:** `PuzzleDirector.install(level)` викликає `level.gd::_ready()`. Дані лише в `puzzle_data.gd`. Ключ `gate` додає замок наявним воротам (`required_unlocks + 1`), `new_gate` створює ворота `riddle_<x>`. Базовий клас `PuzzlePiece`: сигнали `solved`, `failed`, `lifted`.
 - **`HeavyCargo`:** використовує `player.carried_cargo`; `player.gd` перевіряє тип для швидкості, стрибка, ривка й джетпака. Доставка (`DELIVERY`) зараховує тільки `active_cargo`.
 - **`dark_subroom.gd`:** `resize(center, size)`, `light_up()`, `flicker`.
-- **`scripts/lab/`:** `LabGasZone`, `LabDisinfection`, `LabFormula`, `LabCode`, `LabDoor`; збирає `lab_prototype.gd`.
+- **`scripts/lab/`:** `LabGasZone`, `LabDisinfection`, `LabFormula` (Сектори 34–36), `LabCode` (`lab_prototype.gd`), `LabDoor`.
 - Ефекти ворогів додаються поруч із контейнером `Entities/Enemies`, у ньому лежать тільки вороги.
 
 ## 8. Анімовані катсцени: `cutscene_stage.gd` `[Implemented]`
@@ -154,9 +154,13 @@
 - Усі виходи йдуть через `_finish()`: захист від повторного входу, далі `_leave()` пише прапорець (`intro_seen`, `biome2_comic_seen`, `metro_comic_seen`, `lab_comic_seen`) і відкладено міняє сцену. Імена прапорців не змінено, щоб збереження гравців лишилися чинними.
 
 ## 9. Сектори Біому 4 `[Implemented]`
-- Сцени `level_31..33.tscn` містять лише корінь `level.gd`, героя, вихід і HUD. Решту будує `LabSector.install()` (`scripts/lab/lab_sector.gd`) за даними `LabSectorData`: кімнати, стіни, двері, пастки, загадки, вороги, папери, репліки.
+- Сцени `level_31..36.tscn` містять лише корінь `level.gd`, героя, вихід і HUD. Решту будує `LabSector.install()` (`scripts/lab/lab_sector.gd`) за даними `LabSectorData`: кімнати, стіни, двері, пастки, загадки, вороги, папери, репліки.
 - Новий сектор = новий запис у `LabSectorData.SECTORS`, сцена та рядок у `GameState.LEVEL_SCENES`. `LabZones` малює кімнати, світло й підписи як тут, так і в `lab_prototype.gd`; спільні дрібниці лежать у `LabKit`.
 - Вигляд персоналу: `set_meta("skin", ...)` до додавання в дерево, `FoeBrain` бере аркуш за цим ім'ям.
+- Ключі даних Секторів 34–36: `suit`, `vines`, `weeds`, `spray`, `gas`, `clean`, `sweep`, `airlocks`, `energy`, `pools`, `claws`, `vats`, `npc`. Класи: `LabVine`, `LabWeeds`, `LabSweep`, `LabAirlocks`, `LabClaw`, `LabPool`, `LabVats`, `LabSeed`.
+- Нові вороги `EnemyLabPlant` і `EnemyLabRobot` створюються зі скрипта без сцени: у `CAST` стоїть `script` замість `scene`.
+- `LabPool` сам пам'ятає сухий берег, бо `last_safe_position` героя може вказувати на рухомий ящик.
+- `AudioManager.play_music()` за відсутнього треку пише попередження й грає `FALLBACK_TRACK`.
 - Лід: `LabIce` змінює `player.ice_overlap_count`.
-- Маршрут: Сектор 30 → `cutscene_lab_arrival` (раз) → 31 → 32 → 33 → `lab_prototype` (доки `lab_prototype_seen` хибний) → магазин. Старі збереження з пройденим Сектором 30 відкривають Сектор 31 під час завантаження.
+- Маршрут: Сектор 30 → `cutscene_lab_arrival` (раз) → 31 → … → 36 → `lab_prototype` (доки `lab_prototype_seen` хибний) → магазин. Старі збереження з пройденим Сектором 30 відкривають Сектор 31 під час завантаження.
 - Вкладки магазину для Біомів 3 і 4 створює `_ensure_late_tab()`.

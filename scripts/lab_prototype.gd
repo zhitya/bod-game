@@ -1,20 +1,18 @@
 extends Node2D
 
-## Story slice behind Sector 33: the riddles planned for Sectors 34-39 in one walk-through.
-## Rooms: hazmat suit, toxic corridor, disinfection lock, energy formula,
-## holo pendulum (optional), code door; then the cabinet and the disinfection tunnel,
+## Story slice behind Sector 36: the riddles planned for Sectors 37-39 in one walk-through.
+## Rooms: holo pendulum (optional), code door; then the cabinet and the disinfection tunnel,
 ## then a time-skip wander and a fall into the arena vista.
 ## The strongest boss fight is intentionally not started here.
 
-const LEFT: float = 911.0
-const BOUNDS := Rect2(LEFT, 0.0, 2649.0, 360.0)
+const LEFT: float = 2631.0
+const BOUNDS := Rect2(LEFT, 0.0, 929.0, 360.0)
 const FLOOR_Y: float = 300.0
 const CEILING_Y: float = 36.0
-const SPAWN := Vector2(944.0, 292.0)
+const SPAWN := Vector2(2664.0, 292.0)
 const DARK := Color(0.38, 0.38, 0.35, 1.0)
 
 const CABINET_SCRIPT: Script = preload("res://scripts/lab_cabinet.gd")
-const HAZMAT_TEX: Texture2D = preload("res://assets/sprites/player_hazmat.png")
 const LOOT_SCENE: PackedScene = preload("res://scenes/world/dark_zone_pickup.tscn")
 const TUNNEL_TEX: Texture2D = preload("res://assets/sprites/prop_lab_tunnel.png")
 const ARENA_TEX: Texture2D = preload("res://assets/sprites/bg_lab_arena.png")
@@ -33,7 +31,6 @@ var _checkpoint: Vector2 = SPAWN
 var _foes: Node2D = null
 var _hp: Label = null
 var _zone_title: Label = null
-var gas: LabGasZone = null
 var zones: LabZones = null
 var pieces: Dictionary = {}
 var _end_ready: bool = false
@@ -46,7 +43,7 @@ func _ready() -> void:
 	GameState.time_stop_active = false
 	GameState.current_secret_stage = ""
 	AudioManager.play_ambience("amb_metro")
-	AudioManager.play_music("bgm_biome4_lab")
+	AudioManager.play_music("bgm_biome4_clean")
 
 	_build_maze()
 	_build_hud()
@@ -102,35 +99,7 @@ func _build_maze() -> void:
 	_solid(Rect2(LEFT, 0, 16, 360), Color(0.12, 0.13, 0.15, 1))
 	_solid(Rect2(BOUNDS.end.x - 16, 0, 16, 360), Color(0.12, 0.13, 0.15, 1))
 
-	# 1. Suit room with a light board.
-	_note("rz_lab_suit", 960.0)
-	_suit_locker(Vector2(1030, 300))
-	_light_board(Vector2(1100, 300))
-
-	# 2. Toxic corridor: two valves, a wall that forces the climb, one spare filter.
-	var d3 := _door(1900.0)
-	_note("rz_lab_gas", 1150.0)
-	_solid(Rect2(1181, CEILING_Y, 18, FLOOR_Y - 96.0 - CEILING_Y), Color(0.16, 0.19, 0.22, 1))
-	_solid(Rect2(1420, 210, 20, 90), Color(0.18, 0.21, 0.25, 1))
-	for r: Rect2 in [Rect2(1310, 252, 60, 8), Rect2(1370, 208, 70, 8), Rect2(1560, 238, 80, 8), Rect2(1660, 188, 90, 8)]:
-		_ledge(r)
-	gas = LabGasZone.new()
-	gas.style = 3
-	_piece("gas", gas, {"rect": Rect2(1190, CEILING_Y, 702, FLOOR_Y - CEILING_Y + 8.0), "canisters": [Vector2(1500, 300)], "valves": [Vector2(1400, 208), Vector2(1705, 188)]}, d3)
-	gas.solved.connect(func() -> void: _guards(["infected_soldier", "infected_man3"], 1800.0))
-
-	# 3. Disinfection lock.
-	var d4 := _door(2280.0)
-	_note("rz_lab_clean", 1930.0)
-	_piece("clean", LabDisinfection.new(), {"zone": Rect2(2000, CEILING_Y, 270, FLOOR_Y - CEILING_Y + 8.0), "niche": Rect2(2110, 240, 44, 68), "console": Vector2(1972, 300), "door": d4}, null)
-
-	# 4. Energy formula.
-	var d5 := _door(2640.0)
-	_note("rz_lab_energy", 2330.0)
-	_piece("energy", LabFormula.new(), {"plate": Vector2(2590, 300), "board": Vector2(2590, 226), "blocks": [Vector2(2380, 298), Vector2(2440, 298)]}, d5)
-	pieces["energy"].solved.connect(func() -> void: _guards(["infected_sbu"], 2500.0))
-
-	# 5. Holo pendulum, a bonus that never blocks the way.
+	# 1. Holo pendulum, a bonus that never blocks the way.
 	_note("rz_lab_pendulum", 2680.0)
 	_piece("pendulum", PuzzleTargets.new(), {"kind": "disc", "need": 125, "center": Vector2(2800, 200), "span": 120.0, "bell": Vector2(2720, 300)}, null)
 	pieces["pendulum"].solved.connect(func() -> void:
@@ -140,7 +109,7 @@ func _build_maze() -> void:
 			item.position = Vector2(2780.0 + 26.0 * i, 280.0)
 			add_child.call_deferred(item))
 
-	# 6. Code door.
+	# 2. Code door.
 	var d6 := _door(3240.0)
 	_note("rz_lab_code", 2920.0)
 	_piece("code", LabCode.new(), {"terminals": [Vector2(2960, 300), Vector2(3020, 300)], "buttons": [Vector2(3090, 300), Vector2(3140, 300), Vector2(3190, 300)]}, d6)
@@ -148,7 +117,7 @@ func _build_maze() -> void:
 	# The library starts behind an open arch.
 	_solid(Rect2(2881, CEILING_Y, 18, FLOOR_Y - 96.0 - CEILING_Y), Color(0.30, 0.21, 0.15, 1))
 
-	# 7. The old finale: cabinet and tunnel.
+	# 3. The old finale: cabinet and tunnel.
 	var cabinet := _cabinet(3380.0)
 	_prop(TUNNEL_TEX, Vector2(3440, 244), 1)
 	_tunnel_area = Area2D.new()
@@ -165,7 +134,7 @@ func _build_maze() -> void:
 	add_child(_tunnel_area)
 	cabinet.pushed.connect(_on_cabinet_pushed)
 
-	for x: float in [1040.0, 1960.0, 2500.0, 3060.0]:
+	for x: float in [2740.0, 3060.0]:
 		LabKit.light(self, Vector2(x, 80.0), Color(0.72, 0.62, 0.42))
 
 
@@ -214,56 +183,11 @@ func _cabinet(x: float) -> StaticBody2D:
 	return c
 
 
-func _ledge(r: Rect2) -> void:
-	_solid(r, Color(0.36, 0.42, 0.46, 1), true)
-
-
-func _suit_locker(at: Vector2) -> void:
-	var s := PuzzleSwitch.new()
-	s.prompt_key = "lab_take_suit"
-	s.prompt_offset = Vector2(0.0, -60.0)
-	add_child(s)
-	s.position = at
-	s.strip = PuzzlePiece.add_strip(s, "suit_locker", 2, 0, Vector2(0.0, -23.0))
-	s.used.connect(func(_i: int) -> void:
-		s.live = false
-		s.strip.frame = 1
-		gas.has_suit = true
-		(player.get_node("Sprite2D") as Sprite2D).texture = HAZMAT_TEX
-		AudioManager.play_sfx("shield_ready", -2.0, 0.03)
-		_hint.text = Loc.t("lab_hint_suit"))
-
-
-func _light_board(at: Vector2) -> void:
-	var s := PuzzleSwitch.new()
-	s.prompt_key = "pz_light_on"
-	add_child(s)
-	s.position = at
-	s.strip = PuzzlePiece.add_strip(s, "breaker", 6, 2, Vector2(0.0, -15.0))
-	s.used.connect(func(_i: int) -> void:
-		s.live = false
-		s.strip.frame = 3
-		AudioManager.play_sfx("lever_clunk", 0.0, 0.03)
-		zones.powered = true)
-
-
-func _guards(names: Array, x: float) -> void:
-	for i in names.size():
-		var e: Node2D = load("res://scenes/enemy_%s.tscn" % names[i]).instantiate()
-		e.position = Vector2(x - 40.0 * i, FLOOR_Y - 4.0)
-		if absf(e.position.x - player.global_position.x) < 70.0:
-			e.position.x -= 160.0
-		if e.has_signal("projectile_fired"):
-			e.connect("projectile_fired", func(b: Node2D) -> void: add_child(b))
-		PuzzlePiece.burst(self, e.position, Color(0.78, 0.38, 0.95), 14)
-		_foes.add_child.call_deferred(e)
-
-
 ## Rooms start right behind each door; the hero returns to the last one he reached.
 func _physics_process(_delta: float) -> void:
 	if _ending or player.is_dead:
 		return
-	for x: float in [1920.0, 2300.0, 2660.0, 3260.0]:
+	for x: float in [3260.0]:
 		if player.global_position.x > x and _checkpoint.x < x:
 			_checkpoint = Vector2(x + 14.0, FLOOR_Y - 8.0)
 			player.heal(2)
@@ -277,7 +201,6 @@ func _on_player_died() -> void:
 	for e in _foes.get_children():
 		e.queue_free()
 	player.revive_at_checkpoint(_checkpoint)
-	gas.filter_left = LabGasZone.FILTER_SEC
 	_hint.text = Loc.t("lab_hint")
 
 

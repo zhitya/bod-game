@@ -8,6 +8,7 @@ extends Node
 const SFX_POOL_SIZE: int = 16
 const SFX_BASE_PATH: String = "res://assets/audio/sfx/"
 const MUSIC_BASE_PATH: String = "res://assets/audio/music/"
+const FALLBACK_TRACK: String = "bgm_biome3_metro"
 const AMB_BASE_PATH: String = "res://assets/audio/ambience/"
 
 var _sfx_pool: Array[AudioStreamPlayer] = []
@@ -256,6 +257,10 @@ func play_music(track_id: String, pitch: float = 1.0, fade_sec: float = 0.85) ->
 	if stream == null:
 		# Allow optional user-supplied .ogg override!
 		stream = _load_looping_stream(MUSIC_BASE_PATH + track_id + ".ogg")
+	if stream == null:
+		# A track that has not been imported yet must not leave a level silent.
+		push_warning("Music track is missing: %s" % track_id)
+		stream = _load_looping_stream(MUSIC_BASE_PATH + FALLBACK_TRACK + ".wav")
 	if stream == null:
 		return
 	_current_music_id = track_id

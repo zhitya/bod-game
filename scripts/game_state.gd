@@ -90,6 +90,9 @@ const LEVEL_SCENES: Array[String] = [
 	"res://scenes/levels/level_31.tscn",
 	"res://scenes/levels/level_32.tscn",
 	"res://scenes/levels/level_33.tscn",
+	"res://scenes/levels/level_34.tscn",
+	"res://scenes/levels/level_35.tscn",
+	"res://scenes/levels/level_36.tscn",
 ]
 
 const HP_UPGRADE_COSTS: Array[int] = [150, 300, 500]
@@ -824,7 +827,7 @@ func go_to_metro_transition() -> void:
 	get_tree().change_scene_to_file(METRO_COMIC_SCENE_PATH)
 
 
-## Enter the story slice behind Sector 33 (greenhouse to core). Does not start the planned boss fight.
+## Enter the story slice behind Sector 36 (atrium to core). Does not start the planned boss fight.
 func go_to_lab_prototype() -> void:
 	get_tree().paused = false
 	current_secret_stage = ""

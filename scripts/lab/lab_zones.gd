@@ -1,16 +1,12 @@
 class_name LabZones
 extends Node2D
 
-## Painted lab rooms with their own light, title and small living details. ROOMS is the slice behind Sector 33;
-## Sectors 31-33 pass their own list.
+## Painted lab rooms with their own light, title and small living details. ROOMS is the slice behind Sector 36;
+## the sectors pass their own list.
 ## World rule: the deeper the hero goes, the cleaner it gets, because the caretaker bots never stopped working.
 
 ## id, left edge, width, light colour, true = lit by its own power (no light board needed)
 const ROOMS: Array = [
-	["tech", 920.0, 270.0, Color(1.0, 0.92, 0.80), false],
-	["greenhouse", 1190.0, 710.0, Color(0.88, 1.0, 0.88), true],
-	["lock", 1900.0, 380.0, Color(0.92, 0.98, 1.0), true],
-	["modern", 2280.0, 360.0, Color(1.0, 1.0, 1.0), true],
 	["atrium", 2640.0, 250.0, Color(0.86, 0.94, 1.0), true],
 	["library", 2890.0, 350.0, Color(1.0, 0.92, 0.78), true],
 	["core", 3240.0, 320.0, Color(1.0, 1.0, 1.0), true],
@@ -60,16 +56,16 @@ func _decorate(i: int, ceiling_y: float, floor_y: float) -> void:
 			_drip(left + width * 0.66, ceiling_y + 14.0)
 		"morgue", "cryo":
 			_dust(center + Vector2(0.0, 70.0), Vector2(half.x, 26.0), 34, Color(0.80, 0.93, 1.0, 0.45), 5.0)
-		"tech", "boiler", "pumps":
+		"boiler", "pumps":
 			_steam(Vector2(left + 24.0, ceiling_y + 130.0))
 			_steam(Vector2(left + width - 26.0, ceiling_y + 130.0))
-		"greenhouse":
+		"potting", "tropics", "desert", "fungus":
 			_dust(center, half, 40, Color(0.96, 0.84, 0.42, 0.55), 5.0)
 		"atrium":
 			_dust(center, half, 24, Color(0.50, 0.92, 1.0, 0.6), 4.0)
 		"library":
 			_dust(center, half, 18, Color(1.0, 0.86, 0.56, 0.45), 4.0)
-	if rooms[i][0] in ["modern", "library", "core", "control"]:
+	if rooms[i][0] in ["modern", "library", "core", "control", "scan", "gene"]:
 		_add_bot(i, floor_y)
 
 

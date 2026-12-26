@@ -17,9 +17,9 @@ var current_language: String = DEFAULT_LANGUAGE
 const STRINGS: Dictionary = {
 	# --- Main Menu ---
 	"menu_subtitle": {
-		"en": "Post-Virus Pixel Action Platformer (Biomes 1-4 | Sectors 1-33)",
-		"de": "Post-Virus Pixel-Action-Plattformer (Biome 1-4 | Sektoren 1-33)",
-		"uk": "Поствірусний піксельний екшн-платформер (Біоми 1-4 | Сектори 1-33)",
+		"en": "Post-Virus Pixel Action Platformer (Biomes 1-4 | Sectors 1-36)",
+		"de": "Post-Virus Pixel-Action-Plattformer (Biome 1-4 | Sektoren 1-36)",
+		"uk": "Поствірусний піксельний екшн-платформер (Біоми 1-4 | Сектори 1-36)",
 	},
 	"menu_subtitle_ny": {
 		"en": "Post-Virus Action Platformer | WINTER HOLIDAY EVENT",
@@ -162,9 +162,9 @@ const STRINGS: Dictionary = {
 		"uk": "Усі пройдені сектори, зброя, апгрейди та параметри героя зберігаються автоматично.",
 	},
 	"menu_fresh_footer": {
-		"en": "Sectors 1-33 (Wilds + Infected City + Dump Metro + Laboratory)",
-		"de": "Sektoren 1-33 (Wildnis + Infizierte Stadt + Müll-Metro + Labor)",
-		"uk": "Сектори 1-33 (Природа + Заражене місто + Метро-звалище + Лабораторія)",
+		"en": "Sectors 1-36 (Wilds + Infected City + Dump Metro + Laboratory)",
+		"de": "Sektoren 1-36 (Wildnis + Infizierte Stadt + Müll-Metro + Labor)",
+		"uk": "Сектори 1-36 (Природа + Заражене місто + Метро-звалище + Лабораторія)",
 	},
 	"lbl_music": {"en": "Music:", "de": "Musik:", "uk": "Музика:"},
 	"lbl_sfx": {"en": "SFX:", "de": "Effekte:", "uk": "Ефекти:"},
@@ -1776,9 +1776,9 @@ const STRINGS: Dictionary = {
 		"uk": "БІОМ 4 (після Боса 3)",
 	},
 	"sectors_b4_hdr": {
-		"en": "BIOME 4 — GROUND ZERO LAB (SECTORS 31-33, MORE TO COME):",
-		"de": "BIOM 4 — LABOR NULL (SEKTOREN 31-33, FORTSETZUNG FOLGT):",
-		"uk": "БІОМ 4 — ЛАБОРАТОРІЯ «НУЛЬ» (СЕКТОРИ 31-33, ДАЛІ БУДЕ):",
+		"en": "BIOME 4 — GROUND ZERO LAB (SECTORS 31-36, MORE TO COME):",
+		"de": "BIOM 4 — LABOR NULL (SEKTOREN 31-36, FORTSETZUNG FOLGT):",
+		"uk": "БІОМ 4 — ЛАБОРАТОРІЯ «НУЛЬ» (СЕКТОРИ 31-36, ДАЛІ БУДЕ):",
 	},
 	"lab_cut_power": {
 		"en": "[E] Cut the power",
@@ -2031,6 +2031,273 @@ const STRINGS: Dictionary = {
 		"uk": "Кава в чашці ще гаряча.",
 	},
 
+	# --- Biome 4: Sectors 34-36 ---
+	"lab_grow_light": {
+		"en": "[E] Grow lamp",
+		"de": "[E] Pflanzenlampe",
+		"uk": "[E] Фітолампа",
+	},
+	"lab_airlock": {
+		"en": "[E] Next airlock",
+		"de": "[E] Nächste Schleuse",
+		"uk": "[E] Наступний шлюз",
+	},
+	"lab_talk": {
+		"en": "[E] Talk",
+		"de": "[E] Reden",
+		"uk": "[E] Поговорити",
+	},
+	"voice_gardener": {
+		"en": "GARDENER",
+		"de": "GÄRTNERIN",
+		"uk": "САДІВНИЦЯ",
+	},
+	"rz_lab_vines": {
+		"en": "The curtain fears violet light. The lamp does not burn long, so run.",
+		"de": "Der Vorhang fürchtet violettes Licht. Die Lampe brennt nicht lange, also lauf.",
+		"uk": "Завіса боїться фіолетового світла. Лампа горить недовго, тож біжи.",
+	},
+	"rz_lab_spray": {
+		"en": "Three dry sprinklers hang above the sand. Hit all of them within eight seconds and it will rain.",
+		"de": "Drei trockene Sprenger hängen über dem Sand. Triff alle in acht Sekunden, dann regnet es.",
+		"uk": "Над піском висять три сухі розпилювачі. Влуч у всі за вісім секунд, і піде дощ.",
+	},
+	"rz_lab_sweep": {
+		"en": "The light walks from left to right and does not look into the yellow niches.",
+		"de": "Das Licht wandert von links nach rechts und schaut nicht in die gelben Nischen.",
+		"uk": "Світло йде зліва направо і не зазирає в жовті ніші.",
+	},
+	"rz_lab_robot": {
+		"en": "Its plate stops bullets. After a burst it overheats and opens its vents. Shoot then, or from behind.",
+		"de": "Seine Platte hält Kugeln ab. Nach einer Salve überhitzt er und öffnet die Lüfter. Dann schießen, oder von hinten.",
+		"uk": "Його щит тримає кулі. Після черги він перегрівається й відкриває решітки. Бий тоді або ззаду.",
+	},
+	"rz_lab_claws": {
+		"en": "The solvent eats boots, not crates. Ride with the manipulators.",
+		"de": "Das Lösungsmittel frisst Stiefel, keine Kisten. Fahr mit den Greifern.",
+		"uk": "Розчинник їсть чоботи, а не ящики. Їдь разом із маніпуляторами.",
+	},
+	"rz_lab_vats": {
+		"en": "Each vat grows a soldier in nine seconds. Every switch you throw is one enemy less.",
+		"de": "Jeder Tank züchtet in neun Sekunden einen Soldaten. Jeder Schalter spart dir einen Gegner.",
+		"uk": "Кожен чан вирощує солдата за дев'ять секунд. Кожен рубильник забирає в тебе одного ворога.",
+	},
+	"gard34_1": {
+		"en": "Please do not shoot. I am only watering the plants.",
+		"de": "Bitte nicht schießen. Ich gieße nur die Pflanzen.",
+		"uk": "Не стріляйте, прошу. Я просто поливаю.",
+	},
+	"gard34_2": {
+		"en": "I was dying when he gave me the injection. Now I am seventy and can lift this table with one hand.",
+		"de": "Ich lag im Sterben, als er mir die Spritze gab. Heute bin ich siebzig und hebe diesen Tisch mit einer Hand.",
+		"uk": "Я помирала, коли він зробив мені укол. Тепер мені сімдесят, і я піднімаю цей стіл однією рукою.",
+	},
+	"gard34_3": {
+		"en": "He is kind. But he has stopped asking whether people want it.",
+		"de": "Er ist gütig. Aber er fragt nicht mehr, ob die Menschen es wollen.",
+		"uk": "Він добрий. Але він перестав питати, чи люди цього хочуть.",
+	},
+	"vox34_garden": {
+		"en": "Our food grows here, and half of our medicine. Please keep off the beds.",
+		"de": "Hier wächst unser Essen und die Hälfte unserer Medizin. Bitte nicht auf die Beete treten.",
+		"uk": "Тут росте наша їжа й половина наших ліків. Прошу, не топчіть грядок.",
+	},
+	"vox34_dry": {
+		"en": "We learned to live without your world. We even make our own rain.",
+		"de": "Wir haben gelernt, ohne Ihre Welt zu leben. Sogar den Regen machen wir selbst.",
+		"uk": "Ми навчилися жити без вашого світу. Навіть дощ робимо самі.",
+	},
+	"vox34_spores": {
+		"en": "These spores kill an ordinary human within a minute. To us they do not even smell.",
+		"de": "Diese Sporen töten einen gewöhnlichen Menschen in einer Minute. Wir riechen sie nicht einmal.",
+		"uk": "Ці спори вбивають звичайну людину за хвилину. Для нас вони навіть не пахнуть.",
+	},
+	"vox35_light": {
+		"en": "Ultraviolet burns everything foreign. It only keeps us warm.",
+		"de": "Ultraviolett verbrennt alles Fremde. Uns wärmt es nur.",
+		"uk": "Ультрафіолет випалює все чуже. Нас він лише гріє.",
+	},
+	"vox35_wait": {
+		"en": "We do not let the disease out. We are waiting until the people above are ready for the cure.",
+		"de": "Wir lassen die Seuche nicht hinaus. Wir warten, bis die Menschen oben für das Heilmittel bereit sind.",
+		"uk": "Ми не випускаємо заразу. Ми чекаємо, доки люди нагорі будуть готові до ліків.",
+	},
+	"vox35_robots": {
+		"en": "The robots see a threat in you. Convince me that they are wrong.",
+		"de": "Die Roboter sehen in Ihnen eine Bedrohung. Überzeugen Sie mich, dass sie irren.",
+		"uk": "Роботи бачать у вас загрозу. Переконайте мене, що вони помиляються.",
+	},
+	"vox35_wave": {
+		"en": "You shoot well. Imagine what you could do after a single injection.",
+		"de": "Sie schießen gut. Stellen Sie sich vor, was Sie nach einer einzigen Spritze könnten.",
+		"uk": "Ви влучно стріляєте. Уявіть, що ви зможете після одного уколу.",
+	},
+	"vox36_cells": {
+		"en": "You came for an answer. It is here, in every cell of my people.",
+		"de": "Sie kamen wegen einer Antwort. Sie ist hier, in jeder Zelle meiner Leute.",
+		"uk": "Ви прийшли по відповідь. Вона тут, у кожній клітині моїх людей.",
+	},
+	"vox36_squad": {
+		"en": "A squad once came down here. A few drops of blood were left. We gave them bodies again. Not yet the memory.",
+		"de": "Einst kam ein Trupp herunter. Ein paar Tropfen Blut blieben. Wir gaben ihnen wieder Körper. Noch keine Erinnerung.",
+		"uk": "Колись сюди спускався загін. Лишилося кілька крапель крові. Тіла ми повернули. Пам'ять поки що ні.",
+	},
+	"vox36_window": {
+		"en": "Look through the window. That is the future. It sleeps and fears nobody.",
+		"de": "Schauen Sie durch das Fenster. Das ist die Zukunft. Sie schläft und fürchtet niemanden.",
+		"uk": "Погляньте у вікно. Це майбутнє. Воно спить і нікого не боїться.",
+	},
+	"vox36_wave": {
+		"en": "There is an ampoule on the table. I will not force you. Not yet.",
+		"de": "Auf dem Tisch liegt eine Ampulle. Ich zwinge Sie nicht. Noch nicht.",
+		"uk": "На столі лежить ампула. Я вас не змушую. Поки що.",
+	},
+	"log34_a": {
+		"en": "A child's drawing. Dad, Mum and me. Everybody is violet. The sun is yellow.",
+		"de": "Eine Kinderzeichnung. Papa, Mama und ich. Alle sind violett. Die Sonne ist gelb.",
+		"uk": "Дитячий малюнок. Тато, мама і я. Усі фіолетові. Сонце жовте.",
+	},
+	"log34_b": {
+		"en": "Someone spilled batch 7 on bed four. Bed four now bites.",
+		"de": "Jemand hat Charge 7 auf Beet vier verschüttet. Beet vier beißt jetzt.",
+		"uk": "Хтось пролив склад № 7 на четверту грядку. Тепер четверта грядка кусається.",
+	},
+	"log34_c": {
+		"en": "There are 118 of us now. The harvest is enough for 300. The Caretaker says: grow more.",
+		"de": "Wir sind jetzt 118. Die Ernte reicht für 300. Der Aufseher sagt: mehr anbauen.",
+		"uk": "Нас уже 118. Урожаю вистачить на 300. Доглядач каже: садіть більше.",
+	},
+	"log35_a": {
+		"en": "Airlock rule 1: nobody goes up except the Caretaker. Rule 2: do not ask him about it.",
+		"de": "Schleusenregel 1: Niemand geht hinauf außer dem Aufseher. Regel 2: Frag ihn nicht danach.",
+		"uk": "Правило шлюзу 1: нагору не виходить ніхто, крім Доглядача. Правило 2: не питайте його про це.",
+	},
+	"log35_b": {
+		"en": "The guard robots will not fire at children. We checked it twice.",
+		"de": "Die Wachroboter schießen nicht auf Kinder. Wir haben es zweimal geprüft.",
+		"uk": "Охоронні роботи не стріляють у дітей. Ми перевірили двічі.",
+	},
+	"log35_c": {
+		"en": "Vote: take the vaccine to the surface. For: 71. Against: 46. The Caretaker: for everyone.",
+		"de": "Abstimmung: den Impfstoff nach oben bringen. Dafür: 71. Dagegen: 46. Der Aufseher: für alle.",
+		"uk": "Голосування: нести вакцину нагору. За: 71. Проти: 46. Доглядач: за всіх.",
+	},
+	"log36_a": {
+		"en": "Batch 7, final report. Mortality: 0 %. Side effect: us.",
+		"de": "Charge 7, Abschlussbericht. Sterblichkeit: 0 %. Nebenwirkung: wir.",
+		"uk": "Склад № 7, підсумок. Смертність: 0 %. Побічна дія: ми.",
+	},
+	"log36_b": {
+		"en": "Clone 12 asked what his name was. We had no answer.",
+		"de": "Klon 12 fragte, wie er heiße. Wir hatten keine Antwort.",
+		"uk": "Клон № 12 спитав, як його звати. Ми не мали відповіді.",
+	},
+	"log36_c": {
+		"en": "The hundredth child was born today. We named her Hope.",
+		"de": "Heute wurde das hundertste Kind geboren. Wir nannten sie Hoffnung.",
+		"uk": "Сьогодні народилася сота дитина. Назвали Надією.",
+	},
+	"labz_potting": {
+		"en": "Potting room",
+		"de": "Pflanzraum",
+		"uk": "Розсадник",
+	},
+	"labz_potting_line": {
+		"en": "Someone lives here and is not hiding.",
+		"de": "Hier lebt jemand und versteckt sich nicht.",
+		"uk": "Тут хтось живе й не ховається.",
+	},
+	"labz_tropics": {
+		"en": "Tropical house",
+		"de": "Tropenhaus",
+		"uk": "Тропічна теплиця",
+	},
+	"labz_tropics_line": {
+		"en": "The plants turn their heads after you.",
+		"de": "Die Pflanzen drehen sich nach dir um.",
+		"uk": "Рослини повертають голови тобі вслід.",
+	},
+	"labz_desert": {
+		"en": "Dry house",
+		"de": "Trockenhaus",
+		"uk": "Посушлива теплиця",
+	},
+	"labz_desert_line": {
+		"en": "No drop for three years. By design.",
+		"de": "Seit drei Jahren kein Tropfen. Mit Absicht.",
+		"uk": "Три роки ні краплі. Так задумано.",
+	},
+	"labz_fungus": {
+		"en": "Mushroom house",
+		"de": "Pilzhaus",
+		"uk": "Грибниця",
+	},
+	"labz_fungus_line": {
+		"en": "Do not breathe in.",
+		"de": "Nicht einatmen.",
+		"uk": "Не вдихай.",
+	},
+	"labz_uvhall": {
+		"en": "Ultraviolet hall",
+		"de": "Ultravioletthalle",
+		"uk": "Зала ультрафіолету",
+	},
+	"labz_uvhall_line": {
+		"en": "Even dust does not survive here.",
+		"de": "Hier überlebt nicht einmal Staub.",
+		"uk": "Тут не виживає навіть пил.",
+	},
+	"labz_scan": {
+		"en": "Airlock chain",
+		"de": "Schleusenkette",
+		"uk": "Ланцюг шлюзів",
+	},
+	"labz_scan_line": {
+		"en": "The door behind closes first.",
+		"de": "Zuerst schließt die Tür hinter dir.",
+		"uk": "Спершу зачиняються двері за спиною.",
+	},
+	"labz_guard": {
+		"en": "Guard room",
+		"de": "Wachraum",
+		"uk": "Вартова",
+	},
+	"labz_guard_line": {
+		"en": "Half of the lockers are empty.",
+		"de": "Die Hälfte der Schränke ist leer.",
+		"uk": "Половина шаф порожня.",
+	},
+	"labz_arms": {
+		"en": "Manipulator hall",
+		"de": "Greiferhalle",
+		"uk": "Зала маніпуляторів",
+	},
+	"labz_arms_line": {
+		"en": "The machines never take a break.",
+		"de": "Die Maschinen machen nie Pause.",
+		"uk": "Машини не роблять перерв.",
+	},
+	"labz_clones": {
+		"en": "Clone hall",
+		"de": "Klonhalle",
+		"uk": "Зала клонів",
+	},
+	"labz_clones_line": {
+		"en": "The same face eleven times.",
+		"de": "Elfmal dasselbe Gesicht.",
+		"uk": "Одне обличчя одинадцять разів.",
+	},
+	"labz_gene": {
+		"en": "Genetics and nursery",
+		"de": "Genetik und Säuglingsstation",
+		"uk": "Генетика й дитяча",
+	},
+	"labz_gene_line": {
+		"en": "Quiet, please. They are asleep.",
+		"de": "Bitte leise. Sie schlafen.",
+		"uk": "Тихіше, будь ласка. Вони сплять.",
+	},
+
 	# --- Secret New Year Level ---
 	"secret_coins": {"en": "COINS: %d", "de": "MÜNZEN: %d", "uk": "КОЇНИ: %d"},
 	"secret_prompt": {
@@ -2243,6 +2510,7 @@ const SECTOR_SHORT_NAMES: Dictionary = {
 		"21: Mouth", "22: Holes", "23: Train", "24: Flood", "25: Pumps",
 		"26: Web Gate", "27: Cocoon", "28: Convoy", "29: Last", "30: BOSS 3",
 		"31: Reception", "32: Morgue", "33: Boilers",
+		"34: Greenhouse", "35: Airlocks", "36: Clones",
 	],
 	"de": [
 		"1: Ausgang", "2: Ratte", "3: Heilung", "4: Virus2", "5: Wolf",
@@ -2252,6 +2520,7 @@ const SECTOR_SHORT_NAMES: Dictionary = {
 		"21: Mund", "22: Löcher", "23: Zug", "24: Flut", "25: Pumpen",
 		"26: Netztor", "27: Kokon", "28: Konvoi", "29: Letzte", "30: BOSS 3",
 		"31: Empfang", "32: Leichen", "33: Kessel",
+		"34: Treibhaus", "35: Schleusen", "36: Klone",
 	],
 	"uk": [
 		"1: Вихід", "2: Щур", "3: Ліки", "4: Virus2", "5: Вовк",
@@ -2261,10 +2530,11 @@ const SECTOR_SHORT_NAMES: Dictionary = {
 		"21: Вхід", "22: Нори", "23: Потяг", "24: Повінь", "25: Насосна",
 		"26: Брама", "27: Кокон", "28: Конвой", "29: Остання", "30: БОС 3",
 		"31: Приймальня", "32: Морг", "33: Котельня",
+		"34: Теплиці", "35: Шлюзи", "36: Клони",
 	],
 }
 
-## Full HUD sector titles for Sectors 1..33 in all 3 languages
+## Full HUD sector titles for Sectors 1..36 in all 3 languages
 const SECTOR_TITLES: Dictionary = {
 	"en": [
 		"Sector 1 — Infected Outskirts", "Sector 2 — Proto Rat Den", "Sector 3 — Bio-Cure Run",
@@ -2280,6 +2550,7 @@ const SECTOR_TITLES: Dictionary = {
 		"Sector 27 — Wolf Rails", "Sector 28 — Dump Convoy", "Sector 29 — Last Platform",
 		"Sector 30 — BOSS 3: Broodmother",
 		"Sector 31 — Lab: Reception", "Sector 32 — Morgue and Old Labs", "Sector 33 — Boilers and Vents",
+		"Sector 34 — Greenhouses", "Sector 35 — Disinfection Belt", "Sector 36 — Genetic Labs",
 	],
 	"de": [
 		"Sektor 1 — Infizierter Waldrand", "Sektor 2 — Rattenbau", "Sektor 3 — Heilmittel-Lieferung",
@@ -2295,6 +2566,7 @@ const SECTOR_TITLES: Dictionary = {
 		"Sektor 27 — Wolfsschienen", "Sektor 28 — Müllkonvoi", "Sektor 29 — Letzter Bahnsteig",
 		"Sektor 30 — BOSS 3: Brutmutter",
 		"Sektor 31 — Labor: Empfang", "Sektor 32 — Leichenhalle und Altlabore", "Sektor 33 — Kessel und Schächte",
+		"Sektor 34 — Gewächshäuser", "Sektor 35 — Desinfektionsgürtel", "Sektor 36 — Genlabore",
 	],
 	"uk": [
 		"Сектор 1 — Заражена околиця", "Сектор 2 — Лігво Щура", "Сектор 3 — Доставка ліків",
@@ -2310,6 +2582,7 @@ const SECTOR_TITLES: Dictionary = {
 		"Сектор 27 — Вовчі рейки", "Сектор 28 — Конвой звалища", "Сектор 29 — Остання платформа",
 		"Сектор 30 — БОС 3: Матка",
 		"Сектор 31 — Лабораторія: приймальне відділення", "Сектор 32 — Морг і старі лабораторії", "Сектор 33 — Котельня й вентиляція",
+		"Сектор 34 — Теплиці", "Сектор 35 — Дезінфекційний пояс", "Сектор 36 — Генетичні лабораторії",
 	],
 }
 
@@ -2400,6 +2673,21 @@ const HINTS: Dictionary = {
 		"de": "Dampf zischt vor dem Ausbruch | Ventile von hoch nach niedrig | Unter dem Schacht durch",
 		"uk": "Пара шипить перед ударом | Закривай вентилі від високого тиску до низького | Лізь під коробом",
 	},
+	"s34": {
+		"en": "Put on the suit | Violet lamps open the vines | Plants open up before they bite",
+		"de": "Anzug anziehen | Violette Lampen öffnen die Ranken | Pflanzen öffnen sich vor dem Biss",
+		"uk": "Одягни костюм | Фітолампи відкривають завіси | Рослина розкривається перед укусом",
+	},
+	"s35": {
+		"en": "Hide in the niches | Consoles open the next airlock | Shoot robots when their vents glow",
+		"de": "In Nischen verstecken | Konsolen öffnen die nächste Schleuse | Roboter bei offenen Lüftern treffen",
+		"uk": "Ховайся в нішах | Пульт відчиняє наступний шлюз | Бий робота, коли світяться решітки",
+	},
+	"s36": {
+		"en": "Read the formula | Ride the crates over the solvent | Switch the vats off quickly",
+		"de": "Formel lesen | Auf Kisten über das Lösungsmittel | Tanks schnell abschalten",
+		"uk": "Прочитай формулу | Їдь на ящиках над розчинником | Швидше вимикай чани",
+	},
 	"boss3": {
 		"en": "BOSS 3: Shoot the abdomen weakspot, dodge web volleys, clear spawned insects!",
 		"de": "BOSS 3: Triff den Hinterleib, weiche Netzsalven aus, räume Insekten!",
@@ -2445,7 +2733,7 @@ func tf(key: String, args: Array) -> String:
 	return t(key) % args
 
 
-## Return localized short button label for Sector 1..33.
+## Return localized short button label for Sector 1..36.
 func get_sector_short_name(level_idx: int) -> String:
 	var arr: Array = SECTOR_SHORT_NAMES.get(current_language, SECTOR_SHORT_NAMES["en"])
 	if level_idx >= 1 and level_idx <= arr.size():
@@ -2453,7 +2741,7 @@ func get_sector_short_name(level_idx: int) -> String:
 	return "%d" % level_idx
 
 
-## Return localized full HUD title for Sector 1..33.
+## Return localized full HUD title for Sector 1..36.
 func get_sector_title(level_idx: int, fallback: String = "") -> String:
 	var arr: Array = SECTOR_TITLES.get(current_language, SECTOR_TITLES["en"])
 	if level_idx >= 1 and level_idx <= arr.size():
