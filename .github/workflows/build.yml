@@ -1,0 +1,177 @@
+# Builds the Web and Windows versions of B.O.D.
+#
+#  push to main, pull request   both builds appear under "Artifacts" of the run, nothing is published
+#  tag vX.Y.Z                   also puts the Web build on GitHub Pages and B.O.D.exe into Releases
+#  "Run workflow" button        builds any branch; tick "publish_web" to update the online version
+#
+# Before a tag: set the same version in project.godot (config/version) and export_presets.cfg (file_version, product_version).
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish_web:
+        description: "Publish the Web build to GitHub Pages"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# A newer push replaces the unfinished build of the same branch. Releases are never interrupted.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  GODOT_VERSION: "4.8"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check that the tag matches the game version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          want="${GITHUB_REF_NAME#v}"
+          game="$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)"
+          exe="$(sed -n 's/^application\/file_version="\(.*\)"/\1/p' export_presets.cfg)"
+          if [ "$game" != "$want" ] || [ "$exe" != "$want.0" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME, but project.godot says '$game' and export_presets.cfg says '$exe' (expected '$want' and '$want.0')"
+            exit 1
+          fi
+
+      - name: Cache Godot and export templates
+        id: godot
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-stable-web-win64
+
+      - name: Download Godot and export templates
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          url="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          engine="Godot_v${GODOT_VERSION}-stable_linux.x86_64"
+          templates="Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          dest=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          mkdir -p ~/godot "$dest"
+          cd "$(mktemp -d)"
+          for f in "$engine.zip" "$templates" SHA512-SUMS.txt; do
+            curl -fsSL --retry 3 -O "$url/$f"
+          done
+          grep -F -e "  $engine.zip" -e "  $templates" SHA512-SUMS.txt | sha512sum --check --strict
+          unzip -q "$engine.zip"
+          mv "$engine" ~/godot/godot
+          unzip -jqo "$templates" 'templates/version.txt' 'templates/web_nothreads_*' 'templates/windows_*x86_64*' -d "$dest"
+
+      - name: Import assets
+        run: |
+          ~/godot/godot --headless --import --path . 2>&1 | tee "$RUNNER_TEMP/import.log"
+          if grep -E "SCRIPT ERROR|Parse Error" "$RUNNER_TEMP/import.log"; then exit 1; fi
+
+      - name: Open every sector once
+        timeout-minutes: 5
+        run: |
+          cat > "$RUNNER_TEMP/smoke.gd" <<'GD'
+          extends SceneTree
+          func _initialize() -> void:
+          	run()
+          func run() -> void:
+          	await process_frame
+          	var state: Node = root.get_node("GameState")
+          	var paths: Array = Array(state.LEVEL_SCENES)
+          	for i in paths.size():
+          		state.current_level_index = i + 1
+          		change_scene_to_file(paths[i])
+          		for f in 20:
+          			await physics_frame
+          		if current_scene == null or current_scene.scene_file_path != paths[i]:
+          			print("SMOKE FAILED ", paths[i])
+          	print("SMOKE DONE ", paths.size())
+          	quit()
+          GD
+          ~/godot/godot --headless --path . --fixed-fps 60 --script "$RUNNER_TEMP/smoke.gd" 2>&1 | tee "$RUNNER_TEMP/smoke.log"
+          if grep -E "SCRIPT ERROR|Parse Error|SMOKE FAILED" "$RUNNER_TEMP/smoke.log"; then exit 1; fi
+          grep "SMOKE DONE" "$RUNNER_TEMP/smoke.log"
+
+      - name: Export Web and Windows
+        run: |
+          mkdir -p build/web build/windows
+          touch build/.gdignore
+          ~/godot/godot --headless --path . --export-release "Web" build/web/index.html 2>&1 | tee "$RUNNER_TEMP/web.log"
+          ~/godot/godot --headless --path . --export-release "Windows Desktop" build/windows/B.O.D.exe 2>&1 | tee "$RUNNER_TEMP/win.log"
+          if grep -E "SCRIPT ERROR|Parse Error" "$RUNNER_TEMP/web.log" "$RUNNER_TEMP/win.log"; then exit 1; fi
+          for f in build/web/index.html build/web/index.wasm build/web/index.pck build/windows/B.O.D.exe; do test -s "$f"; done
+          touch build/web/.nojekyll
+          du -h build/web/index.pck build/windows/B.O.D.exe
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: BOD-web
+          path: build/web
+          include-hidden-files: true
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: BOD-windows
+          path: build/windows/B.O.D.exe
+          if-no-files-found: error
+
+  publish-web:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish_web)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: gh-pages
+      - name: Remove the old Web build
+        run: git rm -rq --ignore-unmatch . && git clean -fdxq
+      - uses: actions/download-artifact@v8
+        with:
+          name: BOD-web
+          path: .
+      - name: Push to gh-pages
+        run: |
+          test -s index.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -qm "Deploy B.O.D. ${GITHUB_REF_NAME} Web build"
+          git push origin HEAD:gh-pages
+
+  release-windows:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: BOD-windows
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || \
+            gh release create "$GITHUB_REF_NAME" --title "B.O.D. $GITHUB_REF_NAME" --generate-notes
+          gh release upload "$GITHUB_REF_NAME" B.O.D.exe --clobber
