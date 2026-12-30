@@ -79,6 +79,8 @@ func _find_visible_enemy() -> Node2D:
 	for child in enemies_container.get_children():
 		if not is_instance_valid(child) or not (child is Node2D):
 			continue
+		if child.has_method("is_talking") and child.is_talking():
+			continue
 		if "hp" in child and float(child.get("hp")) <= 0.0:
 			continue
 		var aim_pt: Vector2 = child.global_position + Vector2(0.0, -12.0)

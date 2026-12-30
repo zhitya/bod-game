@@ -1313,6 +1313,7 @@ func load_progress() -> void:
 
 
 func reset_progress() -> void:
+	StoryBeat.forget()
 	banked_coins = 0
 	run_coins = 0
 	difficulty = Difficulty.NORMAL

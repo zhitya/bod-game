@@ -250,7 +250,11 @@ func _player() -> CharacterBody2D:
 
 
 func _find_context() -> Context:
-	if not is_enabled() or is_settings_open() or get_tree().paused:
+	if not is_enabled() or is_settings_open():
+		return Context.NONE
+	if StoryBeat.current != null:
+		return Context.CUTSCENE
+	if get_tree().paused:
 		return Context.NONE
 	var scene: Node = get_tree().current_scene
 	if scene == null:

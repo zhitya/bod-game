@@ -67,6 +67,8 @@ func _find_nearest_enemy() -> Node2D:
 	for child in enemies_container.get_children():
 		if not is_instance_valid(child) or not (child is Node2D):
 			continue
+		if child.has_method("is_talking") and child.is_talking():
+			continue
 		if "hp" in child and float(child.get("hp")) <= 0.0:
 			continue
 		var d: float = global_position.distance_to(child.global_position)

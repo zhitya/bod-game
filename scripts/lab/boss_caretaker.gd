@@ -110,6 +110,11 @@ func drop_shield() -> void:
 	_enter(State.TIRED, 2.6)
 
 
+## Companions hold their fire while he speaks.
+func is_talking() -> bool:
+	return state == State.TALK
+
+
 func start_fight() -> void:
 	if state == State.TALK:
 		_enter(State.WALK, 0.8)
