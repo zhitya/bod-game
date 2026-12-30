@@ -1,10 +1,16 @@
-# Builds the Web and Windows versions of B.O.D.
+# Builds the Web, Windows and Android versions of B.O.D.
 #
-#  push to main, pull request   both builds appear under "Artifacts" of the run, nothing is published
-#  tag vX.Y.Z                   also puts the Web build on GitHub Pages and B.O.D.exe into Releases
-#  "Run workflow" button        builds any branch; tick "publish_web" to update the online version
+#  push to main, pull request   all builds appear under "Artifacts" of the run, nothing is published
+#  tag vX.Y.Z                   also puts the Web build on GitHub Pages, and B.O.D.exe and BOD.apk into Releases
+#  "Run workflow" button        builds any branch; the options publish the Web build or prepare Google Play
 #
-# Before a tag: set the same version in project.godot (config/version) and export_presets.cfg (file_version, product_version).
+# Before a tag: set the same version in project.godot (config/version) and export_presets.cfg (file_version, product_version),
+# and write the release text to docs/releases/vX.Y.Z.md.
+#
+# Android secrets (Settings > Secrets and variables > Actions), see docs/ANDROID_RELEASE.md:
+#  ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_USER, ANDROID_KEYSTORE_PASSWORD   the owner's signing key
+#  PLAY_SERVICE_ACCOUNT_JSON                                                   optional, only for uploads to Google Play
+# Without the key the APK is signed with a temporary one: fine for a test, so it stays under "Artifacts" and out of Releases.
 name: Build
 
 on:
@@ -18,6 +24,15 @@ on:
         description: "Publish the Web build to GitHub Pages"
         type: boolean
         default: false
+      bundle:
+        description: "Android: also build the AAB for Google Play"
+        type: boolean
+        default: false
+      play_track:
+        description: "Android: send the AAB to this Google Play track as a draft"
+        type: choice
+        options: ["none", "internal", "alpha"]
+        default: "none"
 
 permissions:
   contents: read
@@ -33,6 +48,7 @@ defaults:
 
 env:
   GODOT_VERSION: "4.8"
+  PACKAGE_NAME: com.zhitya.bod
 
 jobs:
   build:
@@ -132,6 +148,165 @@ jobs:
           path: build/windows/B.O.D.exe
           if-no-files-found: error
 
+  android:
+    # This image ships JDK 17, build-tools 36.1.0 and platform 36, which Godot 4.8 needs.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    outputs:
+      owner_key: ${{ steps.key.outputs.owner_key }}
+    env:
+      ASK_BUNDLE: ${{ github.event_name == 'workflow_dispatch' && (inputs.bundle || inputs.play_track != 'none') }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the ad settings
+        run: |
+          cfg=addons/AdmobPlugin/android_export.cfg
+          unit="$(sed -n 's/^const REWARDED_AD_UNIT_ID: String = "\(.*\)"/\1/p' scripts/ads/ads.gd)"
+          if [ ! -f addons/AdmobPlugin/Admob.gd ]; then
+            echo "::notice::The AdMob plugin is not installed: this build has no ads."
+            if [ -n "$unit" ]; then echo "::error::A real ad unit is set, but the plugin is missing"; exit 1; fi
+            exit 0
+          fi
+          grep -q "res://addons/AdmobPlugin/plugin.cfg" project.godot || { echo "::error::The AdMob plugin is not enabled in project.godot"; exit 1; }
+          test -f "$cfg" || { echo "::error::$cfg is missing, the app would crash at start"; exit 1; }
+          if [ -z "$unit" ]; then
+            echo "::warning::Test ads only. Good for testing, but they earn nothing."
+            grep -q "^is_real *= *false" "$cfg"
+          else
+            # 3940256099942544 is Google's test account.
+            release="$(sed -n '/\[Release\]/,$p' "$cfg")"
+            if [[ "$unit" == *3940256099942544* ]] || ! grep -q "^is_real *= *true" "$cfg" || [[ "$release" == *3940256099942544* ]]; then
+              echo "::error::Real ad unit, but $cfg still has test values"
+              exit 1
+            fi
+          fi
+
+      - name: Prepare Java, Android SDK and the version code
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          test -x "$JAVA_HOME_17_X64/bin/java"
+          for p in platform-tools/adb build-tools/36.1.0/apksigner platforms/android-36/android.jar; do
+            if [ ! -e "$ANDROID_HOME/$p" ]; then
+              yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "build-tools;36.1.0" "platforms;android-36" >/dev/null
+              break
+            fi
+          done
+          test -x "$ANDROID_HOME/build-tools/36.1.0/apksigner"
+          # Google Play accepts every version code only once. The run number always grows.
+          code=$((100 + GITHUB_RUN_NUMBER))
+          sed -i "s/^version\/code=.*/version\/code=$code/" export_presets.cfg
+          echo "VERSION_CODE=$code" >> "$GITHUB_ENV"
+
+      - name: Prepare the signing key
+        id: key
+        env:
+          KEY_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEY_USER: ${{ secrets.ANDROID_KEYSTORE_USER }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          key="$RUNNER_TEMP/upload.keystore"
+          if [ -n "$KEY_BASE64" ]; then
+            printf '%s' "$KEY_BASE64" | base64 --decode --ignore-garbage > "$key"
+            echo "owner_key=true" >> "$GITHUB_OUTPUT"
+          elif [ "$ASK_BUNDLE" = "true" ]; then
+            echo "::error::The AAB needs the secrets ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_USER and ANDROID_KEYSTORE_PASSWORD"
+            exit 1
+          else
+            echo "::warning::No signing secrets: the APK gets a temporary key and is not added to the release. Uninstall the previous test version before installing it."
+            KEY_USER=temporary
+            KEY_PASSWORD=temporary
+            keytool -genkeypair -keystore "$key" -alias "$KEY_USER" -storepass "$KEY_PASSWORD" -keypass "$KEY_PASSWORD" \
+              -keyalg RSA -keysize 2048 -validity 30 -dname "CN=BOD temporary test key"
+          fi
+          keytool -list -keystore "$key" -alias "$KEY_USER" -storepass "$KEY_PASSWORD" >/dev/null
+          {
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$key"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=$KEY_USER"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
+      - name: Cache Godot and the Android templates
+        id: godot
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-stable-android
+
+      - name: Download Godot and the Android templates
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          url="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          engine="Godot_v${GODOT_VERSION}-stable_linux.x86_64"
+          templates="Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          dest=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          mkdir -p ~/godot "$dest"
+          cd "$(mktemp -d)"
+          for f in "$engine.zip" "$templates" SHA512-SUMS.txt; do
+            curl -fsSL --retry 3 -O "$url/$f"
+          done
+          grep -F -e "  $engine.zip" -e "  $templates" SHA512-SUMS.txt | sha512sum --check --strict
+          unzip -q "$engine.zip"
+          mv "$engine" ~/godot/godot
+          unzip -jqo "$templates" 'templates/version.txt' 'templates/android_*' -d "$dest"
+
+      - name: Import assets
+        run: |
+          mkdir -p build/android
+          touch build/.gdignore
+          ~/godot/godot --headless --import --path . 2>&1 | tee "$RUNNER_TEMP/import.log"
+          if grep -E "SCRIPT ERROR|Parse Error" "$RUNNER_TEMP/import.log"; then exit 1; fi
+
+      - name: Export the APK
+        run: |
+          ~/godot/godot --headless --path . --export-release "Android" build/android/BOD.apk 2>&1 | tee "$RUNNER_TEMP/apk.log"
+          if grep -E "SCRIPT ERROR|Parse Error" "$RUNNER_TEMP/apk.log"; then exit 1; fi
+          tools="$ANDROID_HOME/build-tools/36.1.0"
+          "$tools/apksigner" verify --verbose build/android/BOD.apk
+          "$tools/zipalign" -c -P 16 4 build/android/BOD.apk
+          "$tools/aapt2" dump badging build/android/BOD.apk | tee "$RUNNER_TEMP/badging.txt" | grep -E "^package|dkVersion|uses-permission"
+          grep -q "name='$PACKAGE_NAME' versionCode='$VERSION_CODE'" "$RUNNER_TEMP/badging.txt"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: BOD-android-apk
+          path: build/android/BOD.apk
+          if-no-files-found: error
+
+      - name: Export the AAB for Google Play
+        if: env.ASK_BUNDLE == 'true' || (startsWith(github.ref, 'refs/tags/v') && steps.key.outputs.owner_key == 'true')
+        run: |
+          ~/godot/godot --headless --path . --install-android-build-template --export-release "Android Play" build/android/BOD.aab 2>&1 | tee "$RUNNER_TEMP/aab.log"
+          if grep -E "SCRIPT ERROR|Parse Error|BUILD FAILED" "$RUNNER_TEMP/aab.log"; then exit 1; fi
+          test -s build/android/BOD.aab
+          jarsigner -verify build/android/BOD.aab | tee "$RUNNER_TEMP/jar.txt"
+          grep -q "jar verified" "$RUNNER_TEMP/jar.txt"
+          unzip -l build/android/BOD.aab | grep -E "base/lib/(arm64-v8a|armeabi-v7a)/libgodot_android.so"
+
+      - uses: actions/upload-artifact@v7
+        if: env.ASK_BUNDLE == 'true' || (startsWith(github.ref, 'refs/tags/v') && steps.key.outputs.owner_key == 'true')
+        with:
+          name: BOD-android-aab
+          path: build/android/BOD.aab
+          if-no-files-found: error
+
+      # The very first AAB has to be uploaded by hand in Play Console. After that this step can do it.
+      - name: Send the AAB to Google Play as a draft
+        if: github.event_name == 'workflow_dispatch' && inputs.play_track != 'none'
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ env.PACKAGE_NAME }}
+          releaseFiles: build/android/BOD.aab
+          track: ${{ inputs.play_track }}
+          status: draft
+
+      - name: Delete the signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.keystore"
+
   publish-web:
     needs: build
     if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish_web)
@@ -157,21 +332,56 @@ jobs:
           git diff --cached --quiet || git commit -qm "Deploy B.O.D. ${GITHUB_REF_NAME} Web build"
           git push origin HEAD:gh-pages
 
-  release-windows:
-    needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
+  release:
+    needs: [build, android]
+    # A failed Android build must not hold back the Windows release.
+    if: ${{ !cancelled() && needs.build.result == 'success' && startsWith(github.ref, 'refs/tags/v') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: docs/releases
       - uses: actions/download-artifact@v8
         with:
           name: BOD-windows
+          path: files
+      - uses: actions/download-artifact@v8
+        if: needs.android.result == 'success' && needs.android.outputs.owner_key == 'true'
+        with:
+          name: BOD-android-apk
+          path: files
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || \
-            gh release create "$GITHUB_REF_NAME" --title "B.O.D. $GITHUB_REF_NAME" --generate-notes
-          gh release upload "$GITHUB_REF_NAME" B.O.D.exe --clobber
+          text="$RUNNER_TEMP/notes.md"
+          title="B.O.D. $GITHUB_REF_NAME"
+          source="docs/releases/$GITHUB_REF_NAME.md"
+          if [ -s "$source" ]; then
+            # The first line of the file is the title of the release.
+            title="$(sed -n '1s/^# //p' "$source")"
+            sed '1d' "$source" > "$text"
+          else
+            echo "::warning::$source is missing"
+            echo "New version of the game." > "$text"
+          fi
+          {
+            echo
+            echo "## Downloads"
+            echo "- **Browser:** https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/"
+            echo "- **Windows:** \`B.O.D.exe\`, no installation needed"
+            if [ -f files/BOD.apk ]; then
+              echo "- **Android 7.0 or newer:** \`BOD.apk\`. Your phone will ask you to allow installation from this source"
+            else
+              echo "- **Android:** the build follows later"
+            fi
+          } >> "$text"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" --title "$title" --notes-file "$text"
+          else
+            gh release create "$GITHUB_REF_NAME" --verify-tag --title "$title" --notes-file "$text"
+          fi
+          gh release upload "$GITHUB_REF_NAME" files/* --clobber
