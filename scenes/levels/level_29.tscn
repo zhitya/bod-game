@@ -202,7 +202,7 @@ position = Vector2(1400, 300)
 texture = ExtResource("lamp")
 
 [node name="Stall4" type="Sprite2D" parent="World/PropsBG"]
-position = Vector2(1860, 302)
+position = Vector2(1852, 302)
 texture = ExtResource("stall")
 
 [node name="Dump4" type="Sprite2D" parent="World/PropsBG"]

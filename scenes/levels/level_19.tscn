@@ -116,7 +116,7 @@ texture = ExtResource("12_r")
 hframes = 2
 frame = 0
 [node name="Prop_5" type="Sprite2D" parent="World/PropsBG"]
-position = Vector2(928, 308)
+position = Vector2(904, 308)
 texture = ExtResource("13_r")
 [node name="Prop_6" type="Sprite2D" parent="World/PropsBG"]
 position = Vector2(1088, 313)
@@ -277,16 +277,6 @@ pit_style = 1
 [node name="PitFill_2" parent="World/Mechanics" instance=ExtResource("99_pitfill")]
 position = Vector2(2152, 352)
 width_tiles = 3
-pit_style = 1
-
-[node name="PitFill_3" parent="World/Mechanics" instance=ExtResource("99_pitfill")]
-position = Vector2(2752, 352)
-width_tiles = 4
-pit_style = 1
-
-[node name="PitFill_1" parent="World/Mechanics" instance=ExtResource("99_pitfill")]
-position = Vector2(1568, 352)
-width_tiles = 4
 pit_style = 1
 
 [node name="PitFill_3" parent="World/Mechanics" instance=ExtResource("99_pitfill")]

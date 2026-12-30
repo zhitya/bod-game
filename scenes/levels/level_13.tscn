@@ -114,7 +114,7 @@ texture = ExtResource("13_r")
 position = Vector2(1088, 308)
 texture = ExtResource("14_r")
 [node name="Prop_6" type="Sprite2D" parent="World/PropsBG"]
-position = Vector2(1264, 307)
+position = Vector2(1328, 307)
 texture = ExtResource("15_r")
 hframes = 2
 frame = 0
@@ -144,9 +144,9 @@ position = Vector2(500, 320)
 [node name="Amb_insects_3" parent="World/AmbientActors" instance=ExtResource("17_r")]
 position = Vector2(500, 276)
 [node name="Amb_city_lamp_4" parent="World/AmbientActors" instance=ExtResource("16_r")]
-position = Vector2(820, 320)
+position = Vector2(836, 320)
 [node name="Amb_insects_5" parent="World/AmbientActors" instance=ExtResource("17_r")]
-position = Vector2(820, 276)
+position = Vector2(836, 276)
 [node name="Amb_city_lamp_6" parent="World/AmbientActors" instance=ExtResource("16_r")]
 position = Vector2(1140, 320)
 [node name="Amb_insects_7" parent="World/AmbientActors" instance=ExtResource("17_r")]
@@ -209,11 +209,6 @@ pit_style = 1
 [node name="PitFill_2" parent="World/Mechanics" instance=ExtResource("99_pitfill")]
 position = Vector2(1624, 352)
 width_tiles = 3
-pit_style = 1
-
-[node name="PitFill_1" parent="World/Mechanics" instance=ExtResource("99_pitfill")]
-position = Vector2(1216, 352)
-width_tiles = 4
 pit_style = 1
 
 [node name="Ladder_0" parent="World/Mechanics" instance=ExtResource("26_r")]
