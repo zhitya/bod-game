@@ -56,6 +56,6 @@ func _enter(s: State, time: float) -> void:
 
 
 func on_death() -> void:
-	AudioManager.play_sfx("cargo_destroyed", -9.0, 0.12, 40, true)
+	AudioManager.play_sfx("robot_break", -9.0, 0.12, 40, true)
 	PuzzlePiece.burst(get_parent(), global_position + Vector2(0.0, -8.0), Color(1.0, 0.7, 0.3), 14)
 	queue_free()

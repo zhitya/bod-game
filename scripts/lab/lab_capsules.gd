@@ -67,7 +67,7 @@ func _on_shot(cap: ShootNode, _from: Vector2) -> void:
 				cap.strip.frame = 0)
 		return
 	cap.strip.frame = 2
-	AudioManager.play_sfx("web_cut", 0.0, 0.05)
+	AudioManager.play_sfx("glass_break", -5.0, 0.05)
 	burst(self, cap.global_position + Vector2(0.0, -46.0), Color(0.56, 0.94, 0.82), 26)
 	broken.emit(cap.global_position)
 	_close(cap)

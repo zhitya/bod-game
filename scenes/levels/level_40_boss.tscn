@@ -21,7 +21,7 @@ level_bounds = Rect2(0, 0, 800, 360)
 completion_coin_bonus = 500
 
 bgm_track_id = "bgm_boss4_caretaker"
-ambience_id = "amb_metro"
+ambience_id = "amb_lab"
 
 [node name="World" type="Node2D" parent="."]
 

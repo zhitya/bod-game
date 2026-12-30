@@ -105,7 +105,7 @@ func drop_shield() -> void:
 	if not shielded:
 		return
 	shielded = false
-	AudioManager.play_sfx("web_cut", 0.0, 0.03)
+	AudioManager.play_sfx("glass_break", -5.0, 0.03)
 	PuzzlePiece.burst(get_parent(), global_position + Vector2(0.0, -24.0), Color(0.82, 0.5, 1.0), 40)
 	_enter(State.TIRED, 2.6)
 
@@ -136,7 +136,7 @@ func take_damage(amount: int, _source_position: Vector2 = Vector2.ZERO) -> void:
 	if phase < 3:
 		phase += 1
 		_enter(State.CHANGE, 2.2)
-		AudioManager.play_sfx("boss2_warn", -3.0, 0.02)
+		AudioManager.play_sfx("lab_warn", -3.0, 0.02)
 		phase_ended.emit(phase)
 	else:
 		_enter(State.DOWN, 0.0)
@@ -310,7 +310,7 @@ func _walk_human(d: Vector2) -> void:
 	else:
 		_shots = 0
 		_enter(State.DASH_TELL, 0.62)
-		AudioManager.play_sfx("boss2_warn", -9.0, 0.05)
+		AudioManager.play_sfx("lab_warn", -9.0, 0.05)
 
 
 func _walk_mutant(d: Vector2) -> void:
@@ -323,7 +323,7 @@ func _walk_mutant(d: Vector2) -> void:
 		AudioManager.play_sfx("man1_lunge", -4.0, 0.05)
 	elif absf(d.x) > 110.0 or d.y < -40.0:
 		_enter(State.LEAP_TELL, 0.55)
-		AudioManager.play_sfx("boss2_warn", -8.0, 0.05)
+		AudioManager.play_sfx("lab_warn", -8.0, 0.05)
 
 
 ## Three syringes in the first form, five in the second. The gaps stay wide enough for one hero.

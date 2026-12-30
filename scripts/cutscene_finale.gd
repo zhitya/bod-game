@@ -25,7 +25,7 @@ var _cards: Array[Panel] = []
 
 
 func _ready() -> void:
-	AudioManager.play_ambience("amb_metro")
+	AudioManager.play_ambience("amb_lab")
 	AudioManager.stop_music(1.5)
 	super._ready()
 
@@ -130,6 +130,7 @@ func _table() -> Sprite2D:
 
 
 func _shot_table() -> void:
+	AudioManager.play_music("bgm_finale_dark")
 	_table()
 	_say("fin_table")
 	await _fade_to(0.0, 0.8)
@@ -139,7 +140,7 @@ func _shot_table() -> void:
 
 
 func _shot_choice() -> void:
-	AudioManager.play_music("bgm_biome4_clean", 0.7)
+	AudioManager.play_music("bgm_finale_dark")
 	_table()
 	_rect(Rect2(-10.0, -10.0, 660.0, 380.0), Color(0.02, 0.01, 0.04, 0.42))
 	_cards = [_card(0, "fin_destroy", "fin_destroy_line", Color(1.0, 0.62, 0.36)), _card(1, "fin_offer", "fin_offer_line", Color(0.84, 0.56, 1.0))]
@@ -246,7 +247,7 @@ func _shot_smash() -> void:
 	for n: Node2D in [plain, vial, hand]:
 		n.visible = false
 	floor_pic.visible = true
-	_sfx("web_cut", 3.0)
+	_sfx("glass_break", -2.0)
 	_shake = 0.25
 	var glass := _fx(Vector2(230.0, 170.0), 34, 0.8, Vector2(0.0, -1.0), 190.0, 2.6, Color(0.86, 0.72, 1.0, 1.0), Vector2(20.0, 8.0))
 	glass.gravity = Vector2(0.0, 420.0)
@@ -275,7 +276,7 @@ func _shot_smash() -> void:
 
 
 func _shot_farewell() -> void:
-	AudioManager.play_music("bgm_biome4_clean", 0.7)
+	AudioManager.play_music("bgm_finale_light")
 	_pic("exit")
 	_glow(Vector2(320.0, 200.0), Color(1.0, 0.72, 0.40, 0.45), false)
 	# They stand along the walls. Nobody blocks the way.
@@ -301,6 +302,7 @@ func _shot_farewell() -> void:
 
 
 func _shot_dawn() -> void:
+	AudioManager.play_ambience("amb_nature")
 	_sky()
 	_pic("hill", Vector2(0.0, 224.0))
 	var kid := _pic("child", Vector2(500.0, 176.0), 2)
@@ -345,6 +347,7 @@ func _shot_case() -> void:
 
 
 func _shot_clinic() -> void:
+	AudioManager.play_ambience("amb_metro")
 	_pic("clinic")
 	for x: float in [130.0, 320.0, 510.0]:
 		_glow(Vector2(x, 120.0), Color(1.0, 0.78, 0.42, 0.28))
@@ -375,6 +378,7 @@ func _shot_clinic() -> void:
 
 
 func _shot_roof() -> void:
+	AudioManager.play_ambience("amb_city")
 	_sky()
 	_pic("ledge", Vector2(0.0, 224.0))
 	var pack := Node2D.new()
@@ -406,6 +410,7 @@ func _sky() -> void:
 
 
 func _shot_credits() -> void:
+	AudioManager.play_ambience("")
 	_rect(Rect2(-10.0, -10.0, 660.0, 380.0), Color(0.02, 0.015, 0.03))
 	_text("B.O.D.", Rect2(0.0, 60.0, 640.0, 40.0), 30, Color(1.0, 0.78, 0.32))
 	for i in 2:

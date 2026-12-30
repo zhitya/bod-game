@@ -137,6 +137,7 @@ func _biome_config() -> Dictionary:
 				"ladder_style": 1,
 				"bgm": "bgm_biome1_nature",
 				"boss_bgm": "bgm_boss1_intervirus",
+				"amb": "amb_nature",
 				"boss_scene": "res://scenes/boss_inter_virus.tscn",
 				"boss_name": Loc.t("boss1_name"),
 				"enemies_early": ["res://scenes/enemy_virus.tscn", "res://scenes/enemy_proto_rat.tscn"],
@@ -149,8 +150,9 @@ func _biome_config() -> Dictionary:
 				"tiles": "res://resources/tiles_lab.tres",
 				"bg": "res://assets/sprites/endless/bg_endless_lab.png",
 				"ladder_style": 2,
-				"bgm": "bgm_biome2_city",
-				"boss_bgm": "bgm_boss1_intervirus",
+				"bgm": "bgm_biome4_lab",
+				"boss_bgm": "bgm_boss4_caretaker",
+				"amb": "amb_lab",
 				"boss_scene": "res://scenes/endless/boss_lab_mutant.tscn",
 				"boss_name": Loc.t("boss_lab_name"),
 				"enemies_early": ["res://scenes/enemy_virus2.tscn", "res://scenes/endless/enemy_lab_drone.tscn"],
@@ -179,6 +181,7 @@ func _biome_config() -> Dictionary:
 				"ladder_style": 3,
 				"bgm": "bgm_biome2_city",
 				"boss_bgm": "bgm_boss2_apc",
+				"amb": "amb_city",
 				"boss_scene": "res://scenes/boss_military_apc.tscn",
 				"boss_name": Loc.t("boss2_name"),
 				"enemies_early": ["res://scenes/enemy_infected_man2.tscn", "res://scenes/enemy_infected_man3.tscn"],
@@ -487,6 +490,7 @@ func _make_hud_lbl(sz: int, col: Color) -> Label:
 func _play_biome_music(is_boss: bool) -> void:
 	var cfg: Dictionary = _biome_config()
 	AudioManager.play_music(str(cfg["boss_bgm"] if is_boss else cfg["bgm"]))
+	AudioManager.play_ambience(str(cfg.get("amb", "")))
 
 
 func _process(delta: float) -> void:

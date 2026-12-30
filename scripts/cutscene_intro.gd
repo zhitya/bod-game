@@ -52,7 +52,7 @@ func _shot_outbreak() -> void:
 	_shake = 0.25
 	await _wait(0.8)
 	tube.frame = 1
-	_sfx("web_cut", 0.0)
+	_sfx("glass_break", -4.0)
 	_still(left, 2)
 	_still(right, 2)
 	AudioManager.stop_music(0.6)
