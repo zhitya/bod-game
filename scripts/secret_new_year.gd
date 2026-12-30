@@ -67,6 +67,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			_return_to_sector_9()
 
 
+func touch_escape_exits() -> bool:
+	return not _transitioning
+
+
 func _try_help_friend() -> void:
 	if not GameState.try_spend_total_coins(100):
 		AudioManager.play_sfx("shop_denied", -3.0, 0.04)

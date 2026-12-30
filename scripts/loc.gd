@@ -1389,6 +1389,8 @@ const STRINGS: Dictionary = {
 	"touch_el_slow": {"en": "Bullet-Time", "de": "Zeitlupe", "uk": "Уповільнення часу"},
 	"touch_el_use": {"en": "Action", "de": "Aktion", "uk": "Дія"},
 	"touch_el_weapon": {"en": "Next weapon", "de": "Nächste Waffe", "uk": "Наступна зброя"},
+	"touch_leave_again": {"en": "Press again to leave", "de": "Zum Verlassen nochmals drücken", "uk": "Натисни ще раз, щоб вийти"},
+	"touch_rotate": {"en": "Turn your phone sideways", "de": "Dreh dein Handy quer", "uk": "Поверни телефон горизонтально"},
 	"touch_el_pause": {"en": "Pause", "de": "Pause", "uk": "Пауза"},
 	"credits_ad_choices": {"en": "Ad privacy choices", "de": "Werbe-Einstellungen", "uk": "Налаштування реклами"},
 	"ad_offer": {"en": "Watch a video ad: +%d coins", "de": "Werbevideo ansehen: +%d Münzen", "uk": "Подивитися рекламу: +%d коїнів"},
@@ -3244,7 +3246,7 @@ func set_language(lang: String, save_now: bool = true) -> void:
 	if gs != null:
 		gs.set("language", clean)
 		if save_now:
-			gs.call("save_progress")
+			gs.call("save_settings")
 	language_changed.emit(clean)
 
 
@@ -3254,6 +3256,7 @@ const TOUCH_KEYS: Dictionary = {
 	"cs16_opt_accept": "touch_cs16_accept",
 	"cs16_opt_refuse": "touch_cs16_refuse",
 	"fin_keys": "touch_finale",
+	"settle_next": "touch_cutscene",
 }
 const KEY_HINT_PATTERN: String = "( \\| | or | oder | або )?(\\[(Q|C|S|ESC|Esc|B|B / ESC|Space|Leertaste|Пробіл|1-4|1 / 2 / 3|Shift/[^\\]]+)\\] ?|\\bESC\\b( Pause| Пауза)?)"
 

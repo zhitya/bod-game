@@ -146,7 +146,7 @@ func set_volume(bus_name: String, linear_val: float, save_now: bool = false) -> 
 			"SFX": gs.set("vol_sfx", v)
 			"Ambience": gs.set("vol_ambience", v)
 		if save_now:
-			gs.call("save_progress")
+			gs.call("save_settings")
 
 
 func get_volume(bus_name: String) -> float:

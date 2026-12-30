@@ -22,6 +22,8 @@ const HELL_SCENES: Array[String] = [
 
 const SAVE_VERSION: int = 2
 const SAVE_PATH: String = "user://save_bod.json"
+## Volume and language belong to the device, not to a playthrough: "New game" keeps them.
+const SETTINGS_PATH: String = "user://settings_bod.json"
 const SAVE_BACKUP_PATH: String = "user://save_bod.json.bak"
 const SAVE_TEMP_PATH: String = "user://save_bod.json.tmp"
 const MAIN_MENU_SCENE_PATH: String = "res://scenes/main_menu.tscn"
@@ -1205,6 +1207,7 @@ func load_progress() -> void:
 		# Automatic corruption recovery from .bak!
 		d = _read_save_dict(SAVE_BACKUP_PATH)
 	if d.is_empty():
+		_load_settings()
 		return
 
 	last_saved_at = str(d.get("saved_at", ""))
@@ -1307,6 +1310,28 @@ func load_progress() -> void:
 	lab_comic_seen = bool(d.get("lab_comic_seen", false))
 	lab_ending = str(d.get("lab_ending", ""))
 	endless_banked_coins = max(0, int(d.get("endless_banked_coins", 0)))
+	_load_settings()
+
+
+## The campaign save keeps the same keys for older builds. This file wins when it exists.
+func save_settings() -> void:
+	var f := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
+	if f == null:
+		push_warning("Settings were not saved: %s" % error_string(FileAccess.get_open_error()))
+		return
+	f.store_string(JSON.stringify({
+		"vol_master": vol_master, "vol_music": vol_music, "vol_sfx": vol_sfx, "vol_ambience": vol_ambience,
+		"language": language,
+	}, "\t"))
+
+
+func _load_settings() -> void:
+	var d: Dictionary = _read_save_dict(SETTINGS_PATH)
+	for key in ["vol_master", "vol_music", "vol_sfx", "vol_ambience"]:
+		if d.get(key) is float:
+			set(key, clampf(d[key], 0.0, 1.0))
+	if d.get("language") in ["en", "de", "uk"]:
+		language = d["language"]
 	var loc_node: Node = get_node_or_null("/root/Loc")
 	if loc_node != null:
 		loc_node.set("current_language", language)
@@ -1365,6 +1390,7 @@ func reset_progress() -> void:
 	campaign_run_is_replay = false
 	current_secret_stage = ""
 	pending_hell_teleport = false
+	save_settings()
 	for p in [SAVE_PATH, SAVE_BACKUP_PATH, SAVE_TEMP_PATH]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))

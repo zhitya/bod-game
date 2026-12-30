@@ -242,14 +242,13 @@ func _build_pause_menu() -> void:
 	)
 	vbox.add_child(_pause_menu_btn)
 
-	if TouchControls.is_enabled():
-		_pause_touch_btn = Button.new()
-		_pause_touch_btn.add_theme_font_size_override("font_size", 10)
-		_pause_touch_btn.pressed.connect(func() -> void:
-			AudioManager.play_sfx("ui_click", -5.0)
-			TouchControls.open_settings()
-		)
-		vbox.add_child(_pause_touch_btn)
+	_pause_touch_btn = Button.new()
+	_pause_touch_btn.add_theme_font_size_override("font_size", 10)
+	_pause_touch_btn.pressed.connect(func() -> void:
+		AudioManager.play_sfx("ui_click", -5.0)
+		TouchControls.open_settings()
+	)
+	vbox.add_child(_pause_touch_btn)
 
 	# Music & SFX sliders inside Pause Menu
 	var vol_row := HBoxContainer.new()
@@ -332,6 +331,7 @@ func _refresh_localized_labels() -> void:
 		_pause_menu_btn.text = Loc.t("pause_menu")
 		if _pause_touch_btn != null:
 			_pause_touch_btn.text = Loc.t("touch_title")
+			_pause_touch_btn.visible = TouchControls.is_enabled()
 		_pause_lang_lbl.text = Loc.t("lbl_lang")
 		_pause_mus_lbl.text = Loc.t("lbl_music_short")
 		_pause_sfx_lbl.text = Loc.t("lbl_sfx_short")
