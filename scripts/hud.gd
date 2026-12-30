@@ -74,6 +74,8 @@ var _home: Dictionary = {}
 var _arena: bool = false
 var _sector_title: String = ""
 var _hint_tween: Tween = null
+## Last values of the ability line: its key hints change with the language and with touch mode.
+var _ability_args: Dictionary = {}
 
 
 func _ready() -> void:
@@ -353,6 +355,8 @@ func _refresh_localized_labels() -> void:
 	if not _cached_weapon.is_empty():
 		update_weapon(_cached_weapon)
 	update_enemy_counter(_cached_killed, _cached_total)
+	for method: String in _ability_args:
+		callv(method, _ability_args[method])
 	_refresh_ability_label()
 	if _pause_active and _pause_stats_label != null:
 		_pause_stats_label.text = Loc.tf("pause_stats", [
@@ -582,6 +586,7 @@ func update_shield(ready: bool, ratio: float, lvl: int) -> void:
 
 func update_bullet_time(active: bool, ratio: float, _lvl: int) -> void:
 	TouchControls.set_charge("slow", ratio)
+	_ability_args["update_bullet_time"] = [active, ratio, _lvl]
 	if _slowmo_vignette != null:
 		_slowmo_vignette.visible = active
 	if active:
@@ -594,6 +599,7 @@ func update_bullet_time(active: bool, ratio: float, _lvl: int) -> void:
 
 
 func update_time_stop(active: bool, ratio: float, unlocked: bool) -> void:
+	_ability_args["update_time_stop"] = [active, ratio, unlocked]
 	if _slowmo_vignette != null and active:
 		_slowmo_vignette.visible = true
 		_slowmo_vignette.color = Color(0.72, 0.78, 0.95, 0.22)
@@ -620,6 +626,7 @@ func update_regen(ratio: float) -> void:
 
 func update_dash(ready: bool, ratio: float, lvl: int) -> void:
 	TouchControls.set_charge("dash", 1.0 if ready else ratio)
+	_ability_args["update_dash"] = [ready, ratio, lvl]
 	if lvl <= 0:
 		_dash_text = ""
 	elif ready:
