@@ -4,16 +4,18 @@ extends PuzzlePiece
 ## Code riddle: two terminals tell how many people there were and how many survived.
 ## The answer button is the difference; the buttons sleep until both terminals are read.
 
+## Canon, so these are not random: 43 on shift (log31_a), 18 survived, 18 + 100 children = 118 (log34_c, log36_c).
+const WAS: int = 43
+const ALIVE: int = 18
+
 var _read: Dictionary = {}
 var _buttons: Array[PuzzleSwitch] = []
 var _answer: int = 0
 
 
 func setup(def: Dictionary) -> void:
-	var was: int = randi_range(41, 96)
-	var alive: int = randi_range(6, 32)
-	_answer = was - alive
-	var facts: Array = [["lab_code_was", was], ["lab_code_alive", alive]]
+	_answer = WAS - ALIVE
+	var facts: Array = [["lab_code_was", WAS], ["lab_code_alive", ALIVE]]
 	for i in 2:
 		var t := PuzzleSwitch.new()
 		t.prompt_key = "lab_read"
@@ -28,7 +30,7 @@ func setup(def: Dictionary) -> void:
 			_read[i] = true
 			AudioManager.play_sfx("lever_clunk", -5.0, 0.05))
 	# Wrong answers are the sum and a slip in tens, not random noise.
-	var options: Array[int] = [_answer, was + alive, _answer + (10 if _answer < 70 else -10)]
+	var options: Array[int] = [_answer, WAS + ALIVE, _answer + (10 if randf() < 0.5 else -10)]
 	options.shuffle()
 	for i in 3:
 		var b := PuzzleSwitch.new()

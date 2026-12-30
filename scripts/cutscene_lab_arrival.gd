@@ -1,7 +1,7 @@
 extends CutsceneStage
 
 ## Lab arrival cutscene after Sector 30, played once before Sector 31. Eight animated shots:
-## the dead matriarch, the squad suit in a cocoon, the map, his memory
+## the dead matriarch, the squad suit in a cocoon, the map, its owner's memory
 ## of a figure at the far end of the corridor, the gallery where brick turns into panels, the doors that took a rocket, the control room and the corridor.
 
 const DIR: String = "res://assets/sprites/lab_arrival/"

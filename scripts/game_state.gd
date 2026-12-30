@@ -43,6 +43,17 @@ const METRO_STORY_SETTLEMENT: int = 2
 const METRO_STORY_DONE: int = 3
 ## Survivors grant this permanent Max HP after the Sector 27 sting.
 const METRO_SETTLEMENT_HP: int = 2
+## Sector 29 buy-back of the weapon the settlement kept: Loc label -> [coins, weapon_id]. About half of the shop price.
+const METRO_BUY_BACK: Dictionary = {
+	"settle_wpn_minigun": [500, "minigun"],
+	"settle_wpn_rpg": [150, "festive_rpg"],
+	"settle_wpn_rail3": [475, "rail_rifle_lv3"],
+	"settle_wpn_rail2": [350, "rail_rifle_lv2"],
+	"settle_wpn_rail1": [275, "rail_rifle_lv1"],
+	"settle_wpn_shotgun": [175, "bio_shotgun_lv1"],
+	"settle_wpn_carbine3": [200, "uv_carbine_lv3"],
+	"settle_wpn_carbine2": [110, "uv_carbine_lv2"],
+}
 const HALLOWEEN_ROOM_PATH: String = "res://scenes/secret_halloween_room.tscn"
 const GOBLIN_LAIR_PATH: String = "res://scenes/levels/secret_goblin_lair.tscn"
 const HORSEMAN_ARENA_PATH: String = "res://scenes/levels/secret_horseman_arena.tscn"
@@ -164,6 +175,7 @@ var metro_settlement_hp: int = 0
 var metro_help_applied: bool = false
 var metro_settlement_room: int = -1
 var metro_weapon_removed_label: String = ""
+var metro_weapon_returned: bool = false
 
 ## Secret codes & Easter-egg progression
 var sguvno_mode: bool = false
@@ -926,6 +938,12 @@ func mark_horseman_defeated() -> void:
 	upgrades_changed.emit()
 
 
+## The line as it reads with the companion around, where such a version (<key>_ally) exists.
+func story_key(key: String) -> String:
+	var own: String = key + "_ally"
+	return own if ally_companion_recruited and Loc.STRINGS.has(own) else key
+
+
 func set_ally_recruited(val: bool) -> void:
 	ally_companion_recruited = val
 	save_progress()
@@ -1002,6 +1020,46 @@ func apply_metro_settlement_help() -> void:
 	equipped_weapon_index = 0
 	save_progress()
 	upgrades_changed.emit()
+
+
+func get_buy_back_cost() -> int:
+	return int(METRO_BUY_BACK.get(metro_weapon_removed_label, [0, ""])[0])
+
+
+func get_buy_back_weapon_id() -> String:
+	return str(METRO_BUY_BACK.get(metro_weapon_removed_label, [0, ""])[1])
+
+
+## False once it is returned, and also when the shop has already sold the same or a better tier.
+func can_buy_back() -> bool:
+	if metro_weapon_returned or not METRO_BUY_BACK.has(metro_weapon_removed_label):
+		return false
+	match metro_weapon_removed_label:
+		"settle_wpn_minigun": return not minigun_unlocked
+		"settle_wpn_rpg": return not festive_rpg_unlocked
+		"settle_wpn_shotgun": return not shotgun_unlocked
+	var tier: int = int(metro_weapon_removed_label.right(1))
+	return tier > (rail_rifle_tier if metro_weapon_removed_label.begins_with("settle_wpn_rail") else carbine_tier)
+
+
+## The label stays: the commander names the weapon again when Sector 27 is replayed.
+func buy_back_metro_weapon() -> bool:
+	if not can_buy_back() or not spend_coins(get_buy_back_cost()):
+		return false
+	match metro_weapon_removed_label:
+		"settle_wpn_minigun": minigun_unlocked = true
+		"settle_wpn_rpg": festive_rpg_unlocked = true
+		"settle_wpn_shotgun": shotgun_unlocked = true
+		_:
+			var tier: int = int(metro_weapon_removed_label.right(1))
+			if metro_weapon_removed_label.begins_with("settle_wpn_rail"):
+				rail_rifle_tier = tier
+			else:
+				carbine_tier = tier
+	metro_weapon_returned = true
+	save_progress()
+	upgrades_changed.emit()
+	return true
 
 
 func finish_metro_settlement() -> void:
@@ -1104,6 +1162,7 @@ func save_progress() -> void:
 		"metro_help_applied": metro_help_applied,
 		"metro_settlement_room": metro_settlement_room,
 		"metro_weapon_removed_label": metro_weapon_removed_label,
+		"metro_weapon_returned": metro_weapon_returned,
 		"sguvno_mode": sguvno_mode,
 		"platon_code_active": platon_code_active,
 		"secret_friend_helped": secret_friend_helped,
@@ -1247,6 +1306,7 @@ func load_progress() -> void:
 	metro_help_applied = bool(d.get("metro_help_applied", false))
 	metro_settlement_room = int(d.get("metro_settlement_room", -1))
 	metro_weapon_removed_label = str(d.get("metro_weapon_removed_label", ""))
+	metro_weapon_returned = bool(d.get("metro_weapon_returned", false))
 	sguvno_mode = bool(d.get("sguvno_mode", false))
 	platon_code_active = bool(d.get("platon_code_active", false))
 	secret_friend_helped = bool(d.get("secret_friend_helped", false))
@@ -1339,6 +1399,7 @@ func reset_progress() -> void:
 	metro_help_applied = false
 	metro_settlement_room = -1
 	metro_weapon_removed_label = ""
+	metro_weapon_returned = false
 	sguvno_mode = false
 	platon_code_active = false
 	secret_friend_helped = false

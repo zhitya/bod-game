@@ -308,11 +308,12 @@ func _shot_dawn() -> void:
 	var hero := _spr(HERO_BACK, Vector2(330.0, 200.0), 5)
 	_animate(hero, 0, 4, 0.19)
 	_tw().tween_property(hero, "position", Vector2(214.0, 160.0), 4.2)
-	_say("fin_dawn")
+	_say("fin_radio")
 	await _fade_to(0.0, 1.0)
 	await _wait(3.4)
 	_still(hero, 4)
-	await _wait(0.8)
+	_say("fin_dawn")
+	await _wait(4.2)
 	# The first child of the laboratory to see the real sun.
 	kid.visible = true
 	kid.modulate.a = 0.0

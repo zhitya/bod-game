@@ -72,7 +72,7 @@ const STRINGS: Dictionary = {
 		"de": "Noch keine Endlos-Rekorde — wähle ein Biom und überlebe!",
 		"uk": "Рекордів ще немає — обери біом і витримай якомога більше хвиль!",
 	},
-	"endless_biome_hell": {"en": "Hell", "de": "Hölle", "uk": "Ад"},
+	"endless_biome_hell": {"en": "Hell", "de": "Hölle", "uk": "Пекло"},
 	"endless_biome_jungle": {"en": "Jungle", "de": "Dschungel", "uk": "Джунглі"},
 	"endless_biome_lab": {"en": "Laboratory", "de": "Labor", "uk": "Лабораторія"},
 	"endless_biome_dungeon": {"en": "Dungeon", "de": "Kerker", "uk": "Данжеон"},
@@ -93,7 +93,7 @@ const STRINGS: Dictionary = {
 	},
 	"endless_records_hdr": {"en": "BIOME RECORDS (BEST WAVE / KILLS):", "de": "BIOM-REKORDE (BESTE WELLE / KILLS):", "uk": "РЕКОРДИ ПО БІОМАХ (ХВИЛЯ / ВБИТО):"},
 	"endless_btn_biomes": {"en": "Biomes", "de": "Biome", "uk": "Біоми"},
-	"boss_lab_name": {"en": "PATIENT ZERO", "de": "PATIENT NULL", "uk": "ПАЦІЄНТ НУЛЬ"},
+	"boss_lab_name": {"en": "BATCH 3 PATIENT", "de": "PATIENT DER CHARGE 3", "uk": "ПАЦІЄНТ СКЛАДУ № 3"},
 	"boss_dungeon_name": {"en": "BONE WARDEN", "de": "KNOCHENWÄCHTER", "uk": "КІСТЯНИЙ ВАРТОВИЙ"},
 	# --- 5 Rarity Tiers (35% / 15% / 7% / 1% / 0.5%) & 15 Endless Upgrades ---
 	"rar_normal": {"en": "NORMAL (35.00%)", "de": "NORMAL (35.00%)", "uk": "НОРМАЛЬНА (35.00%)"},
@@ -356,7 +356,7 @@ const STRINGS: Dictionary = {
 	"hell_title_3": {
 		"en": "HELL III — Skull Throne (HELL LORD)",
 		"de": "HÖLLE III — Schädelthron (HÖLLENLORD)",
-		"uk": "ПЕКЛО III — Трон Черепів (ЛОРД АДА)",
+		"uk": "ПЕКЛО III — Трон Черепів (ЛОРД ПЕКЛА)",
 	},
 	"hell_hint_1": {
 		"en": "HELL I: Watch for fast Dagger Imps and boiling lava pits! Reach the portal!",
@@ -371,22 +371,22 @@ const STRINGS: Dictionary = {
 	"hell_hint_3": {
 		"en": "HELL LORD: Jump over sword waves, dodge falling magma & glowing lava geysers!",
 		"de": "HÖLLENLORD: Spring über Schwertwellen, weiche Magma & Lavageysiren aus!",
-		"uk": "ЛОРД АДА: Перестрибуй хвилі меча, ухиляйся від магми й лавових гейзерів!",
+		"uk": "ЛОРД ПЕКЛА: Перестрибуй хвилі меча, ухиляйся від магми й лавових гейзерів!",
 	},
 	"obj_hell_boss": {
 		"en": "HELL BOSS: DEFEAT THE HELL LORD",
 		"de": "HÖLLENBOSS: BESIEGE DEN HÖLLENLORD",
-		"uk": "БОС ПЕКЛА: ПЕРЕМОГТИ ЛОРДА АДА",
+		"uk": "БОС ПЕКЛА: ПЕРЕМОГТИ ЛОРДА",
 	},
 	"win_hell_boss": {
 		"en": "HELL LORD DEFEATED! HALLOWEEN ROOM UNLOCKED!",
 		"de": "HÖLLENLORD BESIEGT! HALLOWEEN-RAUM FREIGESCHALTET!",
-		"uk": "ЛОРДА АДА ПЕРЕМОЖЕНО! ВІДКРИТО ГЕЛЛОВІН-КІМНАТУ!",
+		"uk": "ЛОРДА ПЕКЛА ПЕРЕМОЖЕНО! ВІДКРИТО ГЕЛЛОВІН-КІМНАТУ!",
 	},
 	"boss_hell_name": {
 		"en": "HELL LORD",
 		"de": "HÖLLENLORD",
-		"uk": "ЛОРД АДА",
+		"uk": "ЛОРД ПЕКЛА",
 	},
 	"hell_warn_cleave": {
 		"en": "[!] FLAMING GREATSWORD CLEAVE!",
@@ -396,7 +396,7 @@ const STRINGS: Dictionary = {
 	"hell_warn_hover": {
 		"en": "[!] HELL LORD TAKES FLIGHT — MAGMA RAIN!",
 		"de": "[!] HÖLLENLORD FLIEGT — MAGMAREGEN!",
-		"uk": "[!] ЛОРД АДА ЗЛІТАЄ — ДОЩ ІЗ МАГМИ!",
+		"uk": "[!] ЛОРД ПЕКЛА ЗЛІТАЄ — ДОЩ ІЗ МАГМИ!",
 	},
 	"hell_warn_geysers": {
 		"en": "[!] LAVA GEYSERS ERUPTING — MOVE!",
@@ -562,18 +562,18 @@ const STRINGS: Dictionary = {
 	"hud_saved": {"en": "Progress Saved", "de": "Gespeichert", "uk": "Прогрес збережено"},
 	"obj_reach_exit": {"en": "GOAL: REACH THE BEACON", "de": "ZIEL: LEUCHTFEUER ERREICHEN", "uk": "МЕТА: ДІЙТИ ДО МАЯКА"},
 	"obj_eliminate": {"en": "GOAL: CLEAR THE SECTOR", "de": "ZIEL: SEKTOR SÄUBERN", "uk": "МЕТА: ЗАЧИСТИТИ СЕКТОР"},
-	"obj_delivery": {"en": "GOAL: DELIVER CURE TO BEACON", "de": "ZIEL: HEILMITTEL ABLIEFERN", "uk": "МЕТА: ДОСТАВИТИ ЛІКИ ДО МАЯКА"},
+	"obj_delivery": {"en": "GOAL: DELIVER MEDICINE TO BEACON", "de": "ZIEL: ARZNEI ABLIEFERN", "uk": "МЕТА: ДОСТАВИТИ ЛІКИ ДО МАЯКА"},
 	"obj_boss1": {"en": "BIOME 1 BOSS: DESTROY INTER VIRUS", "de": "BIOM 1 BOSS: INTER VIRUS BESIEGEN", "uk": "БОС БІОМУ 1: ЗНИЩИТИ INTER VIRUS"},
 	"obj_boss2": {"en": "BIOME 2 BOSS: DESTROY ARMORED APC", "de": "BIOM 2 BOSS: PANZERWAGEN ZERSTÖREN", "uk": "БОС БІОМУ 2: ЗНИЩИТИ БРОНЕМАШИНУ"},
-	"obj_boss3": {"en": "BIOME 3 BOSS: DESTROY THE BROODMOTHER", "de": "BIOM 3 BOSS: BRUTMUTTER ZERSTOEREN", "uk": "БОС БІОМУ 3: ЗНИЩИТИ МАТКУ"},
+	"obj_boss3": {"en": "BIOME 3 BOSS: DESTROY THE BROODMOTHER", "de": "BIOM 3 BOSS: BRUTMUTTER ZERSTÖREN", "uk": "БОС БІОМУ 3: ЗНИЩИТИ МАТКУ"},
 	"win_sector": {"en": "SECTOR CLEARED", "de": "SEKTOR GESCHAFFT", "uk": "СЕКТОР ПРОЙДЕНО"},
 	"win_boss1": {"en": "BIOME 1 CLEARED! INTER VIRUS DEFEATED!", "de": "BIOM 1 GESCHAFFT! INTER VIRUS BESIEGT!", "uk": "БІОМ 1 ЗАВЕРШЕНО! БОС INTER VIRUS ЗНИЩЕНИЙ!"},
 	"win_boss2": {"en": "BIOME 2 CLEARED! ARMORED APC DESTROYED!", "de": "BIOM 2 GESCHAFFT! PANZERWAGEN ZERSTÖRT!", "uk": "БІОМ 2 ЗАВЕРШЕНО! ВІЙСЬКОВУ БРОНЕМАШИНУ ЗНИЩЕНО!"},
-	"win_boss3": {"en": "BIOME 3 CLEARED! BROODMOTHER DESTROYED!", "de": "BIOM 3 GESCHAFFT! BRUTMUTTER ZERSTOERT!", "uk": "БІОМ 3 ЗАВЕРШЕНО! МАТКУ ЗНИЩЕНО!"},
+	"win_boss3": {"en": "BIOME 3 CLEARED! BROODMOTHER DESTROYED!", "de": "BIOM 3 GESCHAFFT! BRUTMUTTER ZERSTÖRT!", "uk": "БІОМ 3 ЗАВЕРШЕНО! МАТКУ ЗНИЩЕНО!"},
 	"gameover_title": {"en": "FATAL INFECTION", "de": "TÖDLICHE INFEKTION", "uk": "ЗАРАЖЕННЯ ФАТАЛЬНЕ"},
 	"gameover_delivery": {
-		"en": "CURE DESTROYED TWICE — MISSION FAILED",
-		"de": "HEILMITTEL 2x ZERSTÖRT — FEHLGESCHLAGEN",
+		"en": "MEDICINE DESTROYED TWICE — MISSION FAILED",
+		"de": "ARZNEI 2x ZERSTÖRT — FEHLGESCHLAGEN",
 		"uk": "ВАНТАЖ ЗНИЩЕНО ДВІЧІ — МІСІЮ ПРОВАЛЕНО",
 	},
 	"win_details": {
@@ -590,13 +590,13 @@ const STRINGS: Dictionary = {
 	"btn_base_shop": {"en": "Base / Upgrades", "de": "Basis / Upgrades", "uk": "База / Апгрейди"},
 	"btn_retry": {"en": "Retry (R)", "de": "Nochmal (R)", "uk": "Повторити (R)"},
 	"deliv_carried": {
-		"en": "CURE ON BACK (%d/%d HP | Tries: %d)  %s BEACON (%dm) [E: drop]",
-		"de": "HEILMITTEL (%d/%d HP | Versuche: %d)  %s ZIEL (%dm) [E: ablegen]",
+		"en": "MEDICINE ON BACK (%d/%d HP | Tries: %d)  %s BEACON (%dm) [E: drop]",
+		"de": "ARZNEI (%d/%d HP | Versuche: %d)  %s ZIEL (%dm) [E: ablegen]",
 		"uk": "ЛІКИ НА СПИНІ (%d/%d HP | Спроб: %d)  %s ДО МАЯКА (%dм) [E: поставити]",
 	},
 	"deliv_ground": {
-		"en": "CURE ON GROUND (%d/%d HP | Tries: %d)  %s CARGO (%dm)",
-		"de": "HEILMITTEL AM BODEN (%d/%d HP | Versuche: %d)  %s KISTE (%dm)",
+		"en": "MEDICINE ON GROUND (%d/%d HP | Tries: %d)  %s CARGO (%dm)",
+		"de": "ARZNEI AM BODEN (%d/%d HP | Versuche: %d)  %s KISTE (%dm)",
 		"uk": "ЛІКИ НА ЗЕМЛІ (%d/%d HP | Спроб: %d)  %s ВАНТАЖ (%dм)",
 	},
 	"toast_checkpoint": {
@@ -645,24 +645,29 @@ const STRINGS: Dictionary = {
 		"uk": "ПАВУТИННУ БРАМУ ЗНЯТО — ВИХІД ВІДКРИТО",
 	},
 	"field_log_1": {
-		"en": "LOG #01: 'Bunker sealed 50 yrs ago. Zero bodies inside. Where did everyone go?' (+25 coins)",
-		"de": "LOG #01: 'Bunker vor 50 J. versiegelt. Keine Leichen drin. Wo sind alle?' (+25 Münzen)",
-		"uk": "ЗАПИС #01: «Бункер закрили 50 р. тому. Всередині жодного тіла. Куди всі зникли?» (+25 коїнів)",
+		"en": "LOG #01: 'Bunker sealed 50 yrs ago. Zero bodies inside. Where did everyone go?'",
+		"de": "LOG #01: 'Bunker vor 50 J. versiegelt. Keine Leichen drin. Wo sind alle?'",
+		"uk": "ЗАПИС #01: «Бункер закрили 50 р. тому. Всередині жодного тіла. Куди всі зникли?»",
 	},
 	"field_log_2": {
-		"en": "LOG #02: 'Operative Lena felt a tiny prick on her sleeve. Suit scan showed 0% breach...' (+25 coins)",
-		"de": "LOG #02: 'Soldatin Lena spürte einen winzigen Stich am Ärmel. Scan zeigte 0% Leck...' (+25 Münzen)",
-		"uk": "ЗАПИС #02: «Боєць відчула ледь помітний укол на рукаві. Сканер показав цілісність...» (+25 коїнів)",
+		"en": "LOG #02: 'Operative Lena felt a tiny prick on her sleeve. Suit scan showed 0% breach...'",
+		"de": "LOG #02: 'Soldatin Lena spürte einen winzigen Stich am Ärmel. Scan zeigte 0% Leck...'",
+		"uk": "ЗАПИС #02: «Боєць Лена відчула легкий укол на рукаві. Сканер показав цілісність...»",
 	},
 	"field_log_3": {
-		"en": "LOG #03 (Zaporizhzhia): 'DniproHES cordon failed. Immune survivors regrouping near the bridge.' (+25 coins)",
-		"de": "LOG #03 (Saporischschja): 'DniproHES-Sperre fiel. Immune sammeln sich an der Brücke.' (+25 Münzen)",
-		"uk": "ЗАПИС #03 (Запоріжжя): «Кордон біля ДніпроГЕС прорвано. Імунні тримаються біля мосту.» (+25 коїнів)",
+		"en": "LOG #03 (Zaporizhzhia): 'DniproHES cordon failed. Immune survivors regrouping near the bridge.'",
+		"de": "LOG #03 (Saporischschja): 'DniproHES-Sperre fiel. Immune sammeln sich an der Brücke.'",
+		"uk": "ЗАПИС #03 (Запоріжжя): «Кордон біля ДніпроГЕС прорвано. Імунні тримаються біля мосту.»",
 	},
 	"field_log_4": {
-		"en": "LOG #04: 'Lab immunity formula still active inside Vault-0. Keep pushing past the APC!' (+25 coins)",
-		"de": "LOG #04: 'Immunitätsformel noch aktiv in Sektor 0. Durchbrich den Panzerwagen!' (+25 Münzen)",
-		"uk": "ЗАПИС #04: «Секрет імунітету досі в Сховищі-0. Пробивайся повз Бронемашину!» (+25 коїнів)",
+		"en": "LOG #04: 'Bridge lost. We are going down into the metro. The formula is still in lab BIO-04.'",
+		"de": "LOG #04: 'Brücke verloren. Wir gehen in die Metro. Die Formel liegt noch in Labor BIO-04.'",
+		"uk": "ЗАПИС #04: «Міст утрачено. Ідемо вниз, у метро. Формула досі в лабораторії БІО-04.»",
+	},
+	"toast_log_reward": {
+		"en": "+%d coins",
+		"de": "+%d Münzen",
+		"uk": "+%d коїнів",
 	},
 	"prompt_radio": {
 		"en": "[E] Field Log",
@@ -670,8 +675,8 @@ const STRINGS: Dictionary = {
 		"uk": "[E] Запис",
 	},
 	"toast_need_cargo": {
-		"en": "PICK UP THE CURE CONTAINER FIRST!",
-		"de": "HEBE ZUERST DAS HEILMITTEL AUF!",
+		"en": "PICK UP THE MEDICINE CONTAINER FIRST!",
+		"de": "HEBE ZUERST DIE ARZNEI AUF!",
 		"uk": "СПОЧАТКУ ПІДБЕРИ КОНТЕЙНЕР ІЗ ЛІКАМИ!",
 	},
 	"toast_cargo_respawn": {
@@ -692,7 +697,7 @@ const STRINGS: Dictionary = {
 
 	# --- Bosses & Warnings ---
 	"boss1_name": {"en": "INTER VIRUS (BIOME 1)", "de": "INTER VIRUS (BIOM 1)", "uk": "INTER VIRUS (БІОМ 1)"},
-	"boss2_name": {"en": "ARMORED APC (BIOME 2)", "de": "PANZERWAGEN APC (BIOM 2)", "uk": "ARMORED APC (БІОМ 2)"},
+	"boss2_name": {"en": "ARMORED APC (BIOME 2)", "de": "PANZERWAGEN (BIOM 2)", "uk": "БРОНЕМАШИНА (БІОМ 2)"},
 	"boss3_name": {"en": "BROODMOTHER (BIOME 3)", "de": "BRUTMUTTER (BIOM 3)", "uk": "МАТКА (БІОМ 3)"},
 	"boss3_warn_web": {
 		"en": "[!] BROODMOTHER SPITS WEBS — KEEP MOVING!",
@@ -825,8 +830,8 @@ const STRINGS: Dictionary = {
 		"uk": "ЛІНІЯ ПОПЕРЕДУ",
 	},
 	"settle_map_28": {
-		"en": "28 — Convoy\ncarry the cure",
-		"de": "28 — Konvoi\nHeilmittel tragen",
+		"en": "28 — Convoy\ncarry the medicine",
+		"de": "28 — Konvoi\nArznei tragen",
 		"uk": "28 — Конвой\nдонеси ліки",
 	},
 	"settle_map_29": {
@@ -863,6 +868,11 @@ const STRINGS: Dictionary = {
 		"en": "It was Commander Taras who cut you out. He is down at the market. Thank him.",
 		"de": "Kommandant Taras hat dich herausgeschnitten. Er ist unten auf dem Markt. Dank ihm.",
 		"uk": "Витягнув тебе командир Тарас. Він унизу, на ринку. Подякуй йому.",
+	},
+	"npc_medic_3_ally": {
+		"en": "Your friend Nazar ran here through the tunnels and called us. Commander Taras cut you out. He is down at the market. Thank him.",
+		"de": "Dein Freund Nazar kam durch die Tunnel gerannt und holte uns. Kommandant Taras hat dich herausgeschnitten. Er ist unten auf dem Markt. Dank ihm.",
+		"uk": "Твій друг Назар прибіг сюди тунелями й покликав нас. А витягнув тебе командир Тарас. Він унизу, на ринку. Подякуй йому.",
 	},
 	"npc_commander_name": {
 		"en": "Taras, commander",
@@ -921,7 +931,7 @@ const STRINGS: Dictionary = {
 	},
 	"npc_trader_name": {
 		"en": "Zoya, trader",
-		"de": "Soja, Händlerin",
+		"de": "Zoja, Händlerin",
 		"uk": "Зоя, торговка",
 	},
 	"npc_trader_1": {
@@ -1053,6 +1063,31 @@ const STRINGS: Dictionary = {
 		"en": "Route read? Then go. The airlock is open. Come back alive.",
 		"de": "Route gelesen? Dann geh. Die Schleuse ist offen. Komm lebend zurück.",
 		"uk": "Маршрут прочитав? Тоді йди. Шлюз відкрито. Повертайся живим.",
+	},
+	"npc_guard_open_ally": {
+		"en": "Route read? Then go. Nazar is already waiting outside. Come back alive, both of you.",
+		"de": "Route gelesen? Dann geh. Nazar wartet schon draußen. Kommt beide lebend zurück.",
+		"uk": "Маршрут прочитав? Тоді йди. Назар уже чекає за шлюзом. Повертайтеся живими.",
+	},
+	"guard29_hello": {
+		"en": "The gate is still standing. Your gun did that. Take it back, I only need the price of the rounds.",
+		"de": "Das Tor steht noch, dank deiner Waffe. Nimm sie zurück, ich brauche nur das Geld für die Munition.",
+		"uk": "Брама стоїть, і це завдяки твоїй зброї. Забирай її, мені треба лише на набої.",
+	},
+	"guard29_prompt": {
+		"en": "[E] Buy back (%d coins)",
+		"de": "[E] Zurückkaufen (%d Münzen)",
+		"uk": "[E] Відкупити (%d коїнів)",
+	},
+	"guard29_sold": {
+		"en": "Yours again: %s. She is one stop away. Aim at the egg sac.",
+		"de": "Wieder deine: %s. Sie ist eine Station entfernt. Ziel auf den Eiersack.",
+		"uk": "Знову твоя зброя: %s. Матка за одну станцію. Цілься в мішок із яйцями.",
+	},
+	"guard29_poor": {
+		"en": "Not enough coins: %d needed. I will keep it oiled for you.",
+		"de": "Zu wenig Münzen: %d nötig. Ich halte sie so lange in Schuss.",
+		"uk": "Бракує коїнів: треба %d. Поки що догляну її для тебе.",
 	},
 	"pz_lift": {
 		"en": "[E] Lift",
@@ -1338,7 +1373,7 @@ const STRINGS: Dictionary = {
 	"touch_tag_use": {"en": "ACTION", "de": "AKTION", "uk": "ДІЯ"},
 	"touch_cutscene": {"en": "Tap: next", "de": "Tippen: weiter", "uk": "Торкнись: далі"},
 	"touch_cs16_accept": {"en": "1) Yes, I don't mind a friend", "de": "1) Ja, ein Freund hilft mir", "uk": "1) Так, я не проти друга"},
-	"touch_cs16_refuse": {"en": "2) No, I want to go alone", "de": "2) Nein, ich bleibe allein", "uk": "2) Ні, я не хочу ні з ким бути"},
+	"touch_cs16_refuse": {"en": "2) No, I want to go alone", "de": "2) Nein, ich gehe allein", "uk": "2) Ні, я піду сам"},
 	"touch_finale": {"en": "Tap a card to read it, tap it again to decide", "de": "Karte antippen, zum Bestätigen noch einmal tippen", "uk": "Торкнись картки, щоб вибрати, і ще раз, щоб підтвердити"},
 	"touch_btn": {"en": "Controls", "de": "Steuerung", "uk": "Керування"},
 	"touch_title": {"en": "TOUCH CONTROLS", "de": "TOUCH-STEUERUNG", "uk": "СЕНСОРНЕ КЕРУВАННЯ"},
@@ -1492,7 +1527,7 @@ const STRINGS: Dictionary = {
 	"settle_speech": {
 		"en": "\"We cut you free. Rest. The tunnels still need you.\"",
 		"de": "\"Wir haben dich befreit. Ruh dich aus. Die Tunnel brauchen dich.\"",
-		"uk": "\"Ми тебе витягли. Відпочинь. Тунелі ще потребують тебе.\"",
+		"uk": "«Ми тебе витягли. Відпочинь. Тунелі ще потребують тебе.»",
 	},
 	"settle_details": {
 		"en": "Survivors took your strongest weapon: %s. Extra protection: +%d Max HP.",
@@ -1542,23 +1577,23 @@ const STRINGS: Dictionary = {
 	"cs16_ally_greet": {
 		"en": "\"Hey friend! Need help saving the world?\"",
 		"de": "\"Hallo Freund! Brauchst du Hilfe, um die Welt zu retten?\"",
-		"uk": "«Привіт, друже! Треба допомога у врятуванні світу.»",
+		"uk": "«Привіт, друже! Допомогти тобі врятувати світ?»",
 	},
 	"cs16_prompt": {"en": "Choose your reply:", "de": "Wähle deine Antwort:", "uk": "Обери відповідь героя:"},
 	"cs16_opt_accept": {
 		"en": "1) Yes, I don't mind a friend — press [E]",
 		"de": "1) Ja, ein Freund hilft mir — drücke [E]",
-		"uk": "1) Так, я не проти друга — натисніть [E]",
+		"uk": "1) Так, я не проти друга — натисни [E]",
 	},
 	"cs16_opt_refuse": {
 		"en": "2) No, I want to go alone — press [Q]",
-		"de": "2) Nein, ich bleibe allein — drücke [Q]",
-		"uk": "2) Ні, я не хочу ні з ким бути — натисніть [Q]",
+		"de": "2) Nein, ich gehe allein — drücke [Q]",
+		"uk": "2) Ні, я піду сам — натисни [Q]",
 	},
 	"cs16_hero_accept": {
 		"en": "\"Yes, I'd be glad to have a friend's help!\"",
 		"de": "\"Ja, gegen einen Freund als Hilfe habe ich nichts!\"",
-		"uk": "«Так, я не проти друга в допомогу!»",
+		"uk": "«Так, друг мені не завадить!»",
 	},
 	"cs16_hero_refuse": {
 		"en": "\"No, I don't trust strangers.\"",
@@ -1566,15 +1601,15 @@ const STRINGS: Dictionary = {
 		"uk": "«Ні, я незнайомим не довіряю.»",
 	},
 	"cs16_ally_deal": {
-		"en": "\"Deal! I've got your back.\"",
-		"de": "\"Abgemacht! Ich gebe dir Rückendeckung.\"",
-		"uk": "«Домовились! Прикрию твою спину.»",
+		"en": "\"Deal! I'm Nazar. I've got your back.\"",
+		"de": "\"Abgemacht! Ich bin Nazar. Ich gebe dir Rückendeckung.\"",
+		"uk": "«Домовились! Я Назар. Прикрию твою спину.»",
 	},
 	"cs16_done_title": {"en": "SECTOR 16 CLEARED!", "de": "SEKTOR 16 GESCHAFFT!", "uk": "СЕКТОР 16 ПРОЙДЕНО!"},
 	"cs16_done_accept": {
-		"en": "Your new ally joined the squad and will fight alongside you!\n(Coin Bank: %d)",
-		"de": "Dein neuer Gefährte kämpft ab jetzt an deiner Seite!\n(Münzbank: %d)",
-		"uk": "Напарник приєднався! Він допомагатиме тобі у наступних секторах.\n(Банк коїнів: %d)",
+		"en": "Nazar joined the squad and will fight alongside you!\n(Coin Bank: %d)",
+		"de": "Nazar kämpft ab jetzt an deiner Seite!\n(Münzbank: %d)",
+		"uk": "Назар приєднався! Він допомагатиме тобі в наступних секторах.\n(Банк коїнів: %d)",
 	},
 	"cs16_done_refuse": {
 		"en": "You left alone — the stranger stayed in the house.\n(Replay Sector 16 anytime to change your choice | Bank: %d)",
@@ -1648,8 +1683,8 @@ const STRINGS: Dictionary = {
 	},
 	"intro_woke": {
 		"en": "What woke up was Patient Zero.",
-		"de": "Aufgewacht ist Patient Null.",
-		"uk": "Прокинувся вже нульовий пацієнт.",
+		"de": "Aufgewacht ist Patientin Null.",
+		"uk": "Прокинулася вже нульова пацієнтка.",
 	},
 	"intro_fall": {
 		"en": "The cities went dark one after another.",
@@ -1662,9 +1697,9 @@ const STRINGS: Dictionary = {
 		"uk": "Вірус оминув лише одиниці людей і кількох звірів.",
 	},
 	"intro_mission": {
-		"en": "The answer still lies in that same laboratory. Go and get it.",
-		"de": "Die Antwort liegt noch immer in jenem Labor. Hol sie dir.",
-		"uk": "Відповідь досі лежить у тій самій лабораторії. Дійди до неї.",
+		"en": "You are one of the few. The answer still lies in that laboratory. Go and get it.",
+		"de": "Du bist einer von ihnen. Die Antwort liegt noch immer in jenem Labor. Hol sie dir.",
+		"uk": "Ти один із них. Відповідь досі лежить у тій самій лабораторії. Дійди до неї.",
 	},
 
 	# --- Road to the city and lab arrival cutscenes ---
@@ -1724,8 +1759,8 @@ const STRINGS: Dictionary = {
 		"uk": "Місто, яке стріляє першим",
 	},
 	"lab_nest": {
-		"en": "The matriarch falls. The metro goes quiet.",
-		"de": "Die Matriarchin fällt. Die Metro verstummt.",
+		"en": "The Broodmother falls. The metro goes quiet.",
+		"de": "Die Brutmutter fällt. Die Metro verstummt.",
 		"uk": "Матка впала. Метро затихло.",
 	},
 	"lab_suit": {
@@ -1744,9 +1779,9 @@ const STRINGS: Dictionary = {
 		"uk": "Я ПОВЕРНУВСЯ, ЩОБ ЇЇ ЗАЧИНИТИ",
 	},
 	"lab_memory": {
-		"en": "That day he was closing the laboratory.",
-		"de": "An jenem Tag schloss er das Labor.",
-		"uk": "Того дня він зачиняв лабораторію.",
+		"en": "That day the owner of the map was closing the laboratory.",
+		"de": "An jenem Tag schloss der Besitzer der Karte das Labor.",
+		"uk": "Того дня власник мапи зачиняв лабораторію.",
 	},
 	"lab_figure": {
 		"en": "At the far end of the corridor someone vanished. A human, by the look of it.",
@@ -1754,9 +1789,9 @@ const STRINGS: Dictionary = {
 		"uk": "У дальньому кінці коридору зникла постать. Схоже, людина.",
 	},
 	"lab_doubt": {
-		"en": "He told himself he had imagined it. And he locked the doors.",
-		"de": "Er redete sich ein, es sei Einbildung gewesen. Und verriegelte die Türen.",
-		"uk": "Мабуть, здалося, подумав він. І замкнув двері.",
+		"en": "He told himself he had imagined it. And he locked the doors again.",
+		"de": "Er redete sich ein, es sei Einbildung gewesen. Und verriegelte die Türen wieder.",
+		"uk": "Мабуть, здалося, подумав він. І знову замкнув двері.",
 	},
 	"lab_gallery": {
 		"en": "The old brick ends. Beyond it, someone keeps the lights on.",
@@ -1774,9 +1809,9 @@ const STRINGS: Dictionary = {
 		"uk": "Лабораторія порожня. Але камери ввімкнулися.",
 	},
 	"lab_maze": {
-		"en": "The door shut behind him on its own.",
-		"de": "Die Tür schloss sich hinter ihm von selbst.",
-		"uk": "Двері за спиною зачинилися самі.",
+		"en": "The door shut behind me on its own.",
+		"de": "Die Tür schloss sich hinter mir von selbst.",
+		"uk": "Двері за моєю спиною зачинилися самі.",
 	},
 	"lab_title": {
 		"en": "GROUND ZERO LAB",
@@ -1951,9 +1986,9 @@ const STRINGS: Dictionary = {
 		"uk": "Наказ Головного Доглядача: підготувати склад № 7 як аерозоль. На ціле місто.",
 	},
 	"log33_c": {
-		"en": "Four Tiers settlement: 61 people. Explain first. Those who refuse will thank us later.",
-		"de": "Siedlung Vier Ebenen: 61 Menschen. Zuerst erklären. Wer ablehnt, wird uns später danken.",
-		"uk": "Поселення «Чотири яруси»: 61 людина. Спершу пояснити. Хто відмовиться, подякує згодом.",
+		"en": "Four Levels settlement: 200 people. Explain first. Those who refuse will thank us later.",
+		"de": "Siedlung Vier Ebenen: 200 Menschen. Zuerst erklären. Wer ablehnt, wird uns später danken.",
+		"uk": "Поселення «Чотири яруси»: 200 людей. Спершу пояснити. Хто відмовиться, подякує згодом.",
 	},
 	"labz_reception": {
 		"en": "Reception",
@@ -2002,8 +2037,8 @@ const STRINGS: Dictionary = {
 	},
 	"labz_cryo_line": {
 		"en": "Mind the ice. It does not mind you.",
-		"de": "Achte auf das Eis.",
-		"uk": "Лід не прощає поспіху.",
+		"de": "Achte auf das Eis. Es achtet nicht auf dich.",
+		"uk": "Зважай на лід. Він на тебе не зважає.",
 	},
 	"labz_specimens": {
 		"en": "Specimen hall",
@@ -2073,9 +2108,9 @@ const STRINGS: Dictionary = {
 		"uk": "[E] Поговорити",
 	},
 	"voice_gardener": {
-		"en": "GARDENER",
-		"de": "GÄRTNERIN",
-		"uk": "САДІВНИЦЯ",
+		"en": "STEFA, GARDENER",
+		"de": "STEFA, GÄRTNERIN",
+		"uk": "СТЕФА, САДІВНИЦЯ",
 	},
 	"rz_lab_vines": {
 		"en": "The curtain fears violet light. The lamp does not burn long, so run.",
@@ -2340,9 +2375,9 @@ const STRINGS: Dictionary = {
 		"uk": "[E] Перевірити",
 	},
 	"voice_teacher": {
-		"en": "TEACHER",
-		"de": "LEHRERIN",
-		"uk": "ВЧИТЕЛЬКА",
+		"en": "IRYNA, TEACHER",
+		"de": "IRYNA, LEHRERIN",
+		"uk": "ІРИНА, ВЧИТЕЛЬКА",
 	},
 	"lab_boss_shield": {
 		"en": "SHIELD! Cut the power of the three capsules",
@@ -2356,7 +2391,7 @@ const STRINGS: Dictionary = {
 	},
 	"obj_boss4": {
 		"en": "BIOME 4 BOSS: STOP THE HEAD CARETAKER",
-		"de": "BIOM 4 BOSS: STOPPE DEN HAUPTAUFSEHER",
+		"de": "BIOM 4 BOSS: STOPPE DEN OBERSTEN AUFSEHER",
 		"uk": "БОС БІОМУ 4: ЗУПИНИТИ ГОЛОВНОГО ДОГЛЯДАЧА",
 	},
 	"win_boss4": {
@@ -2425,9 +2460,9 @@ const STRINGS: Dictionary = {
 		"uk": "Архіваріус не любить світла. Не беріть цього на свій рахунок.",
 	},
 	"vox37_names": {
-		"en": "These drawers hold the names of all who died upstairs. I read ten of them every evening.",
-		"de": "In diesen Schubladen liegen die Namen aller, die oben starben. Jeden Abend lese ich zehn.",
-		"uk": "У цих шухлядах імена всіх, хто загинув нагорі. Щовечора я читаю десять.",
+		"en": "These drawers hold the names of all who died upstairs. I read ten every evening. The first is always Lena.",
+		"de": "In diesen Schubladen liegen die Namen aller, die oben starben. Jeden Abend lese ich zehn. Der erste ist immer Lena.",
+		"uk": "У цих шухлядах імена всіх, хто загинув нагорі. Щовечора я читаю десять. Перша завжди Лена.",
 	},
 	"vox37_wave": {
 		"en": "You did not burn a single page. Thank you. That matters to me.",
@@ -2465,9 +2500,9 @@ const STRINGS: Dictionary = {
 		"uk": "Усі зійшли в укриття. Я попросив. Тут лишилися самі речі.",
 	},
 	"vox39_table": {
-		"en": "A place is laid for you as well. We do it every evening since you entered.",
-		"de": "Auch für Sie ist gedeckt. Das tun wir jeden Abend, seit Sie hier sind.",
-		"uk": "Вам теж накрито. Ми робимо це щовечора, відколи ви тут.",
+		"en": "A place is laid for you as well. Only leave me the empty chair beside mine.",
+		"de": "Auch für Sie ist gedeckt. Nur der leere Stuhl neben meinem bleibt bitte frei.",
+		"uk": "Вам теж накрито. Тільки порожній стілець біля мого, прошу, не займайте.",
 	},
 	"vox39_kids": {
 		"en": "They ask what people upstairs are like. What should I tell them about you?",
@@ -2721,10 +2756,15 @@ const STRINGS: Dictionary = {
 		"de": "Es war vorbei. Der Raum war so still, dass ich die Lampen hörte.",
 		"uk": "Усе скінчилося. У залі стало так тихо, що я чув лампи.",
 	},
+	"fin_core_ally": {
+		"en": "It was over. Nazar lowered his gun too. It was so quiet that I could hear the lamps.",
+		"de": "Es war vorbei. Auch Nazar senkte die Waffe. Es war so still, dass ich die Lampen hörte.",
+		"uk": "Усе скінчилося. Назар теж опустив зброю. Стало так тихо, що я чув лампи.",
+	},
 	"fin_keeper": {
-		"en": "\"Number seven. I wrote it for my wife. She did not live to see it.\"",
-		"de": "„Nummer sieben. Ich schrieb sie für meine Frau. Sie hat es nicht mehr erlebt.\"",
-		"uk": "«Номер сім. Я писав її для дружини. Вона не дочекалася».",
+		"en": "\"Batch seven. I wrote it for my wife. She did not live to see it.\"",
+		"de": "\"Charge sieben. Ich schrieb sie für meine Frau. Sie hat es nicht mehr erlebt.\"",
+		"uk": "«Склад номер сім. Я писав його для дружини. Вона не дочекалася».",
 	},
 	"fin_table": {
 		"en": "One ampoule and one sheet of paper. Everything he had kept behind those doors for fifty years.",
@@ -2782,9 +2822,19 @@ const STRINGS: Dictionary = {
 		"uk": "Вони не просили й не дякували. Просто розступилися.",
 	},
 	"fin_door": {
-		"en": "I left the door open. For the first time in fifty years.",
-		"de": "Ich ließ die Tür offen. Zum ersten Mal seit fünfzig Jahren.",
-		"uk": "Двері я лишив відчиненими. Уперше за п'ятдесят років.",
+		"en": "I left the door open. Everyone before me had locked it.",
+		"de": "Ich ließ die Tür offen. Alle vor mir hatten sie verriegelt.",
+		"uk": "Двері я лишив відчиненими. Усі до мене їх замикали.",
+	},
+	"fin_door_ally": {
+		"en": "Nazar was waiting outside. I left the door open. Everyone before us had locked it.",
+		"de": "Nazar wartete draußen. Ich ließ die Tür offen. Alle vor uns hatten sie verriegelt.",
+		"uk": "Назар чекав надворі. Двері я лишив відчиненими. Усі до нас їх замикали.",
+	},
+	"fin_radio": {
+		"en": "In Four Levels, Lina heard it first: someone in the laboratory said good day.",
+		"de": "In den Vier Ebenen hörte Lina es zuerst: Jemand im Labor sagte guten Tag.",
+		"uk": "У «Чотирьох ярусах» Ліна почула це першою: з лабораторії хтось сказав «доброго дня».",
 	},
 	"fin_dawn": {
 		"en": "Up there people still fall ill. But everyone stays who he is.",
@@ -2812,14 +2862,19 @@ const STRINGS: Dictionary = {
 		"uk": "Я забрав ампулу й усі папери. І одне правило: спершу питати.",
 	},
 	"fin_ask": {
-		"en": "I told them everything, about the eyes too. Then I asked who wanted it.",
-		"de": "Ich erzählte ihnen alles, auch von den Augen. Dann fragte ich, wer es will.",
-		"uk": "Я розповів їм усе, і про очі теж. Тоді спитав, хто хоче.",
+		"en": "I told Four Levels everything, about the eyes too. Then I asked who wanted it.",
+		"de": "Ich erzählte den Vier Ebenen alles, auch von den Augen. Dann fragte ich, wer es will.",
+		"uk": "Я розповів «Чотирьом ярусам» усе, і про очі теж. Тоді спитав, хто хоче.",
 	},
 	"fin_answer": {
-		"en": "Those who said no went home. Nobody stopped them.",
-		"de": "Wer nein sagte, ging nach Hause. Niemand hielt ihn auf.",
-		"uk": "Хто сказав «ні», той пішов додому. Ніхто не спиняв.",
+		"en": "Those who said no went home. Only then did Oksana reach for the ampoules.",
+		"de": "Wer nein sagte, ging nach Hause. Erst dann griff Oksana zu den Ampullen.",
+		"uk": "Хто сказав «ні», той пішов додому. Лише тоді Оксана взяла ампули.",
+	},
+	"fin_answer_ally": {
+		"en": "Those who said no went home. Nazar said no and stayed with me. Only then did Oksana reach for the ampoules.",
+		"de": "Wer nein sagte, ging nach Hause. Nazar sagte nein und blieb bei mir. Erst dann griff Oksana zu den Ampullen.",
+		"uk": "Хто сказав «ні», той пішов додому. Назар сказав «ні» й лишився зі мною. Лише тоді Оксана взяла ампули.",
 	},
 	"fin_roof": {
 		"en": "The wolves keep away from us now.",
@@ -2852,7 +2907,7 @@ const STRINGS: Dictionary = {
 	"secret_prompt": {
 		"en": "Help a friend? - 100 coins, press [E]",
 		"de": "Einem Freund helfen? - 100 Münzen, drücke [E]",
-		"uk": "Допомогти другові? - 100 коінів нажміть E",
+		"uk": "Допомогти другові? - 100 коїнів, натисни [E]",
 	},
 	"secret_no_coins": {
 		"en": "Not enough coins (need 100)! Exit left beacon or [ESC]",
@@ -2980,6 +3035,11 @@ const STRINGS: Dictionary = {
 		"de": "Er hört nur seine eigenen Schritte. Noch.",
 		"uk": "Він чує лише власні кроки. Поки що.",
 	},
+	"cs21_steps_ally": {
+		"en": "Nazar walks behind him. Neither of them says a word.",
+		"de": "Nazar geht hinter ihm. Keiner sagt ein Wort.",
+		"uk": "Назар іде позаду. Обидва мовчать.",
+	},
 	"cs21_lamps": {
 		"en": "The light comes on by itself. There is power here. And there is somebody.",
 		"de": "Das Licht geht von selbst an. Hier gibt es Strom. Und hier ist jemand.",
@@ -3007,23 +3067,23 @@ const STRINGS: Dictionary = {
 ## Short sector button names for Shop (1..20) in all 3 languages
 const SECTOR_SHORT_NAMES: Dictionary = {
 	"en": [
-		"1: Exit", "2: Rat", "3: Cure", "4: Virus2", "5: Wolf",
-		"6: Cure II", "7: Rat II", "8: Wolf II", "9: Both", "10: BOSS",
-		"11: Ave", "12: Bat", "13: Cure III", "14: Guns", "15: Clear",
-		"16: House", "17: SBU", "18: Cure IV", "19: Cordon", "20: BOSS 2",
+		"1: Exit", "2: Rat", "3: Meds", "4: Virus2", "5: Wolf",
+		"6: Meds II", "7: Rat II", "8: Wolf II", "9: Both", "10: BOSS",
+		"11: Ave", "12: Bat", "13: Meds III", "14: Guns", "15: Clear",
+		"16: House", "17: SBU", "18: Meds IV", "19: Cordon", "20: BOSS 2",
 		"21: Mouth", "22: Holes", "23: Train", "24: Flood", "25: Pumps",
-		"26: Web Gate", "27: Cocoon", "28: Convoy", "29: Last", "30: BOSS 3",
+		"26: Web Gate", "27: Rails", "28: Convoy", "29: Last", "30: BOSS 3",
 		"31: Reception", "32: Morgue", "33: Boilers",
 		"34: Greenhouse", "35: Airlocks", "36: Clones",
 		"37: Library", "38: Atrium", "39: Quarters", "40: CARETAKER",
 	],
 	"de": [
-		"1: Ausgang", "2: Ratte", "3: Heilung", "4: Virus2", "5: Wolf",
-		"6: Heil. II", "7: Ratte II", "8: Wolf II", "9: Beide", "10: BOSS",
-		"11: Straße", "12: Schläger", "13: Heil. III", "14: Schützen", "15: Kreuzung",
-		"16: Haus", "17: SBU", "18: Heil. IV", "19: Grenze", "20: BOSS 2",
+		"1: Ausgang", "2: Ratte", "3: Arznei", "4: Virus2", "5: Wolf",
+		"6: Arznei II", "7: Ratte II", "8: Wolf II", "9: Beide", "10: BOSS",
+		"11: Straße", "12: Schläger", "13: Arznei III", "14: Schützen", "15: Kreuzung",
+		"16: Haus", "17: SBU", "18: Arznei IV", "19: Grenze", "20: BOSS 2",
 		"21: Mund", "22: Löcher", "23: Zug", "24: Flut", "25: Pumpen",
-		"26: Netztor", "27: Kokon", "28: Konvoi", "29: Letzte", "30: BOSS 3",
+		"26: Netztor", "27: Schienen", "28: Konvoi", "29: Letzte", "30: BOSS 3",
 		"31: Empfang", "32: Leichen", "33: Kessel",
 		"34: Treibhaus", "35: Schleusen", "36: Klone",
 		"37: Bibliothek", "38: Atrium", "39: Wohnblock", "40: AUFSEHER",
@@ -3034,7 +3094,7 @@ const SECTOR_SHORT_NAMES: Dictionary = {
 		"11: Проспект", "12: Бита", "13: Ліки III", "14: Стрільці", "15: Зачистка",
 		"16: Будинок", "17: СБУ", "18: Ліки IV", "19: Кордон", "20: БОС 2",
 		"21: Вхід", "22: Нори", "23: Потяг", "24: Повінь", "25: Насосна",
-		"26: Брама", "27: Кокон", "28: Конвой", "29: Остання", "30: БОС 3",
+		"26: Брама", "27: Рейки", "28: Конвой", "29: Остання", "30: БОС 3",
 		"31: Приймальня", "32: Морг", "33: Котельня",
 		"34: Теплиці", "35: Шлюзи", "36: Клони",
 		"37: Бібліотека", "38: Атріум", "39: Житло", "40: ДОГЛЯДАЧ",
@@ -3044,7 +3104,7 @@ const SECTOR_SHORT_NAMES: Dictionary = {
 ## Full HUD sector titles for Sectors 1..40 in all 3 languages
 const SECTOR_TITLES: Dictionary = {
 	"en": [
-		"Sector 1 — Infected Outskirts", "Sector 2 — Proto Rat Den", "Sector 3 — Bio-Cure Run",
+		"Sector 1 — Infected Outskirts", "Sector 2 — Proto Rat Den", "Sector 3 — Medicine Run",
 		"Sector 4 — Acid Spore Grove", "Sector 5 — Wolf Territory", "Sector 6 — Spore Fog Delivery",
 		"Sector 7 — Rotten Ravines", "Sector 8 — Wolf Ambush", "Sector 9 — Hive Gate",
 		"Sector 10 — BOSS 1: Inter Virus",
@@ -3061,7 +3121,7 @@ const SECTOR_TITLES: Dictionary = {
 		"Sector 37 — Library Archive", "Sector 38 — Holographic Atrium", "Sector 39 — Staff Quarters", "Sector 40 — Sterile Core",
 	],
 	"de": [
-		"Sektor 1 — Infizierter Waldrand", "Sektor 2 — Rattenbau", "Sektor 3 — Heilmittel-Lieferung",
+		"Sektor 1 — Infizierter Waldrand", "Sektor 2 — Rattenbau", "Sektor 3 — Arznei-Lieferung",
 		"Sektor 4 — Säuresporen-Hain", "Sektor 5 — Wolfsrevier", "Sektor 6 — Sporennebel-Konvoi",
 		"Sektor 7 — Verrottete Schlucht", "Sektor 8 — Wolf-Hinterhalt", "Sektor 9 — Tor zum Nest",
 		"Sektor 10 — BOSS 1: Inter Virus",
@@ -3109,9 +3169,9 @@ const HINTS: Dictionary = {
 		"uk": "A/D Біг | Space ×2 | S+Space Вниз | ЛКМ 360° | E Зупинка часу | C Ривок | Shift Джетпак | ESC",
 	},
 	"delivery": {
-		"en": "DELIVER THE CURE TO THE BEACON! [E] Drop/Pick up | 2 Delivery Chances | ESC Pause",
-		"de": "LIEFERT DAS HEILMITTEL ZUM ZIEL! [E] Ablegen | 2 Versuche | ESC Pause",
-		"uk": "ДОСТАВ КОНТЕЙНЕР ЛІКІВ ДО МАЯКА! [E] Поставити | 2 спроби доставки | ESC Пауза",
+		"en": "MEDICINE FOR SURVIVORS: CARRY IT TO THE BEACON! [E] Drop/Pick up | 2 Delivery Chances | ESC Pause",
+		"de": "ARZNEI FÜR ÜBERLEBENDE: BRING SIE ZUM ZIEL! [E] Ablegen | 2 Versuche | ESC Pause",
+		"uk": "ЛІКИ ДЛЯ ВЦІЛІЛИХ: ДОНЕСИ ЇХ ДО МАЯКА! [E] Поставити | 2 спроби доставки | ESC Пауза",
 	},
 	"s16": {
 		"en": "GOAL: REACH THE LIT SAFEHOUSE AT THE END! Watch out for Infected Soldiers (AK-47)!",
@@ -3154,8 +3214,8 @@ const HINTS: Dictionary = {
 		"uk": "Піднімись на воді, знеструм кабель за схемою, тоді осуши шлюз!",
 	},
 	"s24": {
-		"en": "DELIVER THE CURE! Flood slows you | Wall spitters shoot from the masonry!",
-		"de": "LIEFERT DAS HEILMITTEL! Flut bremst | Wandspeier schießen aus dem Mauerwerk!",
+		"en": "DELIVER THE MEDICINE! Flood slows you | Wall spitters shoot from the masonry!",
+		"de": "LIEFERE DIE ARZNEI AB! Flut bremst | Wandspeier schießen aus dem Mauerwerk!",
 		"uk": "ДОСТАВ ЛІКИ! Повінь гальмує | Стінові плюваки б'ють із кладки!",
 	},
 	"s26": {
@@ -3164,9 +3224,9 @@ const HINTS: Dictionary = {
 		"uk": "Сіть на виході: знищ кожен якір, тоді вбий малих павуків, що вилізли!",
 	},
 	"s29": {
-		"en": "Long farm platform: clear every enemy, then buy back the lost weapon!",
-		"de": "Langer Farmbahnsteig: alle Gegner räumen, dann die verlorene Waffe kaufen!",
-		"uk": "Довга платформа фарму: зачисти всіх ворогів і відкупи втрачену зброю!",
+		"en": "Clear every enemy on the platform!",
+		"de": "Räume alle Gegner vom Bahnsteig!",
+		"uk": "Зачисти всю платформу від ворогів!",
 	},
 	"s31": {
 		"en": "Beams blink before they burn | [E] push the cabinet into the sensor | Papers tell the story",
