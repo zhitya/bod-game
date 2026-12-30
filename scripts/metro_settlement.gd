@@ -253,6 +253,7 @@ func _build_ui() -> void:
 	_dialog = Panel.new()
 	_dialog.position = Vector2(40.0, 262.0)
 	_dialog.size = Vector2(560.0, 88.0)
+	_dialog.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_dialog.add_theme_stylebox_override("panel", _panel_style(Color(0.07, 0.07, 0.10, 0.96), Color(0.62, 0.50, 0.32, 1.0)))
 	_dialog.visible = false
 	layer.add_child(_dialog)
@@ -296,8 +297,10 @@ func _build_map_panel(layer: CanvasLayer) -> void:
 	_map_panel.size = Vector2(460.0, 296.0)
 	_map_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.83, 0.77, 0.61, 1.0), Color(0.30, 0.22, 0.16, 1.0)))
 	_map_panel.visible = false
+	_map_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(_map_panel)
 	var drawing := Control.new()
+	drawing.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	drawing.size = _map_panel.size
 	drawing.draw.connect(_draw_map.bind(drawing))
 	_map_panel.add_child(drawing)
@@ -437,7 +440,30 @@ func _close_map() -> void:
 		AudioManager.play_sfx("gate_open", 0.0, 0.03)
 
 
+## Weapons are locked here, and the buttons would cover the dialogue and the map.
+func touch_context() -> int:
+	return TouchControls.Context.NONE if _busy or step == Step.LEAVING else TouchControls.Context.WALK
+
+
+## Escape goes straight to the base, so on touch it asks for a second press.
+func touch_escape_exits() -> bool:
+	return not _busy and step != Step.LEAVING
+
+
+func _next_page() -> void:
+	if _map_panel.visible:
+		_close_map()
+	else:
+		_advance_dialog()
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if _busy and step != Step.LEAVING and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		get_viewport().set_input_as_handled()
+		# The tap that opened the panel must not turn its first page.
+		if Engine.get_process_frames() - _opened_frame > 8:
+			_next_page()
+		return
 	if not (event is InputEventKey) or not event.pressed or event.echo or step == Step.LEAVING:
 		return
 	var code: int = event.physical_keycode
@@ -445,10 +471,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		if Engine.get_process_frames() == _opened_frame:
 			return
-		if _map_panel.visible:
-			_close_map()
-		else:
-			_advance_dialog()
+		_next_page()
 	elif code == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
 		GameState.go_to_shop()

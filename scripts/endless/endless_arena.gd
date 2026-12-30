@@ -467,6 +467,14 @@ func _build_pause_overlay() -> void:
 	r_btn.pressed.connect(func() -> void: _set_paused(false))
 	vb.add_child(r_btn)
 
+	var t_btn := Button.new()
+	t_btn.name = "TouchBtn"
+	t_btn.text = Loc.t("touch_btn")
+	t_btn.visible = TouchControls.is_enabled()
+	t_btn.pressed.connect(TouchControls.open_settings)
+	TouchControls.settings_changed.connect(func() -> void: t_btn.visible = TouchControls.is_enabled())
+	vb.add_child(t_btn)
+
 	var b_btn := Button.new()
 	b_btn.text = Loc.t("endless_btn_biomes")
 	b_btn.pressed.connect(func() -> void: _set_paused(false); GameState.go_to_endless_menu())

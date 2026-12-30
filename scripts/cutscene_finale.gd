@@ -178,8 +178,11 @@ func _card(i: int, title: String, line: String, tint: Color) -> Panel:
 	p.mouse_entered.connect(func() -> void: _highlight(i))
 	p.gui_input.connect(func(e: InputEvent) -> void:
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			# A leftover "next" tap must not count as the first look at a card.
+			if _guard > 0.0:
+				return
 			# A finger has no hover: the first tap shows the choice, the second one makes it.
-			if TouchControls.is_enabled() and _tapped != i:
+			if (TouchControls.is_enabled() or e.device == InputEvent.DEVICE_ID_EMULATION) and _tapped != i:
 				_tapped = i
 				_highlight(i)
 				return
