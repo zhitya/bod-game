@@ -870,9 +870,9 @@ const STRINGS: Dictionary = {
 		"uk": "Витягнув тебе командир Тарас. Він унизу, на ринку. Подякуй йому.",
 	},
 	"npc_medic_3_ally": {
-		"en": "Your friend Nazar ran here through the tunnels and called us. Commander Taras cut you out. He is down at the market. Thank him.",
-		"de": "Dein Freund Nazar kam durch die Tunnel gerannt und holte uns. Kommandant Taras hat dich herausgeschnitten. Er ist unten auf dem Markt. Dank ihm.",
-		"uk": "Твій друг Назар прибіг сюди тунелями й покликав нас. А витягнув тебе командир Тарас. Він унизу, на ринку. Подякуй йому.",
+		"en": "Your friend Mykyta ran here through the tunnels and called us. Commander Taras cut you out. He is down at the market. Thank him.",
+		"de": "Dein Freund Mykyta kam durch die Tunnel gerannt und holte uns. Kommandant Taras hat dich herausgeschnitten. Er ist unten auf dem Markt. Bedank dich bei ihm.",
+		"uk": "Твій друг Микита прибіг сюди тунелями й покликав нас. А витягнув тебе командир Тарас. Він унизу, на ринку. Подякуй йому.",
 	},
 	"npc_commander_name": {
 		"en": "Taras, commander",
@@ -1065,9 +1065,9 @@ const STRINGS: Dictionary = {
 		"uk": "Маршрут прочитав? Тоді йди. Шлюз відкрито. Повертайся живим.",
 	},
 	"npc_guard_open_ally": {
-		"en": "Route read? Then go. Nazar is already waiting outside. Come back alive, both of you.",
-		"de": "Route gelesen? Dann geh. Nazar wartet schon draußen. Kommt beide lebend zurück.",
-		"uk": "Маршрут прочитав? Тоді йди. Назар уже чекає за шлюзом. Повертайтеся живими.",
+		"en": "Route read? Then go. Mykyta is already waiting outside. Come back alive, both of you.",
+		"de": "Route gelesen? Dann geh. Mykyta wartet schon draußen. Kommt beide lebend zurück.",
+		"uk": "Маршрут прочитав? Тоді йди. Микита уже чекає за шлюзом. Повертайтеся живими.",
 	},
 	"guard29_hello": {
 		"en": "The gate is still standing. Your gun did that. Take it back, I only need the price of the rounds.",
@@ -1609,15 +1609,15 @@ const STRINGS: Dictionary = {
 		"uk": "«Ні, я незнайомим не довіряю.»",
 	},
 	"cs16_ally_deal": {
-		"en": "\"Deal! I'm Nazar. I've got your back.\"",
-		"de": "\"Abgemacht! Ich bin Nazar. Ich gebe dir Rückendeckung.\"",
-		"uk": "«Домовились! Я Назар. Прикрию твою спину.»",
+		"en": "\"Deal! I'm Mykyta. I've got your back.\"",
+		"de": "\"Abgemacht! Ich bin Mykyta. Ich gebe dir Rückendeckung.\"",
+		"uk": "«Домовились! Я Микита. Прикрию твою спину.»",
 	},
 	"cs16_done_title": {"en": "SECTOR 16 CLEARED!", "de": "SEKTOR 16 GESCHAFFT!", "uk": "СЕКТОР 16 ПРОЙДЕНО!"},
 	"cs16_done_accept": {
-		"en": "Nazar joined the squad and will fight alongside you!\n(Coin Bank: %d)",
-		"de": "Nazar kämpft ab jetzt an deiner Seite!\n(Münzbank: %d)",
-		"uk": "Назар приєднався! Він допомагатиме тобі в наступних секторах.\n(Банк коїнів: %d)",
+		"en": "Mykyta joined the squad and will fight alongside you!\n(Coin Bank: %d)",
+		"de": "Mykyta kämpft ab jetzt an deiner Seite!\n(Münzbank: %d)",
+		"uk": "Микита приєднався! Він допомагатиме тобі в наступних секторах.\n(Банк коїнів: %d)",
 	},
 	"cs16_done_refuse": {
 		"en": "You left alone — the stranger stayed in the house.\n(Replay Sector 16 anytime to change your choice | Bank: %d)",
@@ -2116,9 +2116,9 @@ const STRINGS: Dictionary = {
 		"uk": "[E] Поговорити",
 	},
 	"voice_gardener": {
-		"en": "STEFA, GARDENER",
-		"de": "STEFA, GÄRTNERIN",
-		"uk": "СТЕФА, САДІВНИЦЯ",
+		"en": "SOFIIA, GARDENER",
+		"de": "SOFIJA, GÄRTNERIN",
+		"uk": "СОФІЯ, САДІВНИЦЯ",
 	},
 	"rz_lab_vines": {
 		"en": "The curtain fears violet light. The lamp does not burn long, so run.",
@@ -2383,9 +2383,9 @@ const STRINGS: Dictionary = {
 		"uk": "[E] Перевірити",
 	},
 	"voice_teacher": {
-		"en": "IRYNA, TEACHER",
-		"de": "IRYNA, LEHRERIN",
-		"uk": "ІРИНА, ВЧИТЕЛЬКА",
+		"en": "MARHARYTA, TEACHER",
+		"de": "MARHARYTA, LEHRERIN",
+		"uk": "МАРГАРИТА, ВЧИТЕЛЬКА",
 	},
 	"lab_boss_shield": {
 		"en": "SHIELD! Cut the power of the three capsules",
@@ -2765,9 +2765,9 @@ const STRINGS: Dictionary = {
 		"uk": "Усе скінчилося. У залі стало так тихо, що я чув лампи.",
 	},
 	"fin_core_ally": {
-		"en": "It was over. Nazar lowered his gun too. It was so quiet that I could hear the lamps.",
-		"de": "Es war vorbei. Auch Nazar senkte die Waffe. Es war so still, dass ich die Lampen hörte.",
-		"uk": "Усе скінчилося. Назар теж опустив зброю. Стало так тихо, що я чув лампи.",
+		"en": "It was over. Mykyta lowered his gun too. It was so quiet that I could hear the lamps.",
+		"de": "Es war vorbei. Auch Mykyta senkte die Waffe. Es war so still, dass ich die Lampen hörte.",
+		"uk": "Усе скінчилося. Микита теж опустив зброю. Стало так тихо, що я чув лампи.",
 	},
 	"fin_keeper": {
 		"en": "\"Batch seven. I wrote it for my wife. She did not live to see it.\"",
@@ -2835,9 +2835,9 @@ const STRINGS: Dictionary = {
 		"uk": "Двері я лишив відчиненими. Усі до мене їх замикали.",
 	},
 	"fin_door_ally": {
-		"en": "Nazar was waiting outside. I left the door open. Everyone before us had locked it.",
-		"de": "Nazar wartete draußen. Ich ließ die Tür offen. Alle vor uns hatten sie verriegelt.",
-		"uk": "Назар чекав надворі. Двері я лишив відчиненими. Усі до нас їх замикали.",
+		"en": "Mykyta was waiting outside. I left the door open. Everyone before us had locked it.",
+		"de": "Mykyta wartete draußen. Ich ließ die Tür offen. Alle vor uns hatten sie verriegelt.",
+		"uk": "Микита чекав надворі. Двері я лишив відчиненими. Усі до нас їх замикали.",
 	},
 	"fin_radio": {
 		"en": "In Four Levels, Lina heard it first: someone in the laboratory said good day.",
@@ -2880,9 +2880,9 @@ const STRINGS: Dictionary = {
 		"uk": "Хто сказав «ні», той пішов додому. Лише тоді Оксана взяла ампули.",
 	},
 	"fin_answer_ally": {
-		"en": "Those who said no went home. Nazar said no and stayed with me. Only then did Oksana reach for the ampoules.",
-		"de": "Wer nein sagte, ging nach Hause. Nazar sagte nein und blieb bei mir. Erst dann griff Oksana zu den Ampullen.",
-		"uk": "Хто сказав «ні», той пішов додому. Назар сказав «ні» й лишився зі мною. Лише тоді Оксана взяла ампули.",
+		"en": "Those who said no went home. Mykyta said no and stayed with me. Only then did Oksana reach for the ampoules.",
+		"de": "Wer nein sagte, ging nach Hause. Mykyta sagte nein und blieb bei mir. Erst dann griff Oksana zu den Ampullen.",
+		"uk": "Хто сказав «ні», той пішов додому. Микита сказав «ні» й лишився зі мною. Лише тоді Оксана взяла ампули.",
 	},
 	"fin_roof": {
 		"en": "The wolves keep away from us now.",
@@ -3044,9 +3044,9 @@ const STRINGS: Dictionary = {
 		"uk": "Він чує лише власні кроки. Поки що.",
 	},
 	"cs21_steps_ally": {
-		"en": "Nazar walks behind him. Neither of them says a word.",
-		"de": "Nazar geht hinter ihm. Keiner sagt ein Wort.",
-		"uk": "Назар іде позаду. Обидва мовчать.",
+		"en": "Mykyta walks behind him. Neither of them says a word.",
+		"de": "Mykyta geht hinter ihm. Keiner sagt ein Wort.",
+		"uk": "Микита іде позаду. Обидва мовчать.",
 	},
 	"cs21_lamps": {
 		"en": "The light comes on by itself. There is power here. And there is somebody.",
