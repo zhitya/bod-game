@@ -393,7 +393,7 @@ func _on_talked(npc: Node2D) -> void:
 
 func _show_line() -> void:
 	_dialog_name.text = Loc.t(_speaker.name_key)
-	var key: String = _lines[_line_idx]
+	var key: String = GameState.story_key(_lines[_line_idx])
 	if key == "npc_commander_3":
 		var removed_key: String = GameState.metro_weapon_removed_label
 		var removed: String = Loc.t("settle_weapon_none") if removed_key.is_empty() else Loc.t(removed_key)

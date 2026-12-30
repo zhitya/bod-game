@@ -71,6 +71,7 @@ func _on_language_changed(_lang: String) -> void:
 
 
 func _say(key: String) -> void:
+	key = GameState.story_key(key)
 	_caption_key = key
 	caption.text = "" if key.is_empty() else Loc.t(key)
 	$UI/CaptionBox.visible = not key.is_empty()

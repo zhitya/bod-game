@@ -387,6 +387,19 @@ func _rebuild_endless_weapons(equip_newest: bool) -> void:
 	_emit_weapon_ammo()
 
 
+## The weapon list is read once at spawn. Call this when a campaign weapon arrives in the middle of a level.
+func reload_campaign_weapons(equip_id: String) -> void:
+	if GameState.is_endless_run():
+		return
+	owned_weapons = GameState.get_owned_weapons()
+	for i in owned_weapons.size():
+		if owned_weapons[i].weapon_id == equip_id:
+			# Forces the switch even when the new weapon takes the old slot.
+			weapon_index = -1
+			_equip_weapon(i)
+			return
+
+
 func _equip_weapon(idx: int) -> void:
 	if idx < 0 or idx >= owned_weapons.size() or idx == weapon_index:
 		return

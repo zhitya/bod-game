@@ -123,6 +123,12 @@ func _ready() -> void:
 		ally.shot_fired.connect(_on_player_shot_fired)
 		$Entities.add_child(ally)
 
+	# He stands at the start: the last kill of this sector ends it at once.
+	if level_index == 29 and secret_stage_id.is_empty() and not GameState.metro_weapon_removed_label.is_empty():
+		var guard := GateGuard.new()
+		guard.position = Vector2(120.0, 320.0)
+		$Entities.add_child(guard)
+
 	hud.update_health(player.current_hp, player.max_hp)
 	if hud.has_method("update_armor") and "tactical_armor_charges" in player:
 		hud.update_armor(player.tactical_armor_charges)
