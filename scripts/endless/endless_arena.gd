@@ -489,7 +489,7 @@ func _build_pause_overlay() -> void:
 	t_btn.text = Loc.t("touch_btn")
 	t_btn.visible = TouchControls.is_enabled()
 	t_btn.pressed.connect(TouchControls.open_settings)
-	TouchControls.settings_changed.connect(func() -> void: t_btn.visible = TouchControls.is_enabled())
+	TouchControls.settings_changed.connect(_show_touch_btn.bind(t_btn))
 	vb.add_child(t_btn)
 
 	var b_btn := Button.new()
@@ -573,6 +573,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.physical_keycode == KEY_ESCAPE and not run_ended:
 			_set_paused(not _pause_active)
 			get_viewport().set_input_as_handled()
+
+
+## A method, not a lambda: the connection must end together with the arena.
+func _show_touch_btn(b: Button) -> void:
+	b.visible = TouchControls.is_enabled()
 
 
 func is_touch_modal() -> bool:

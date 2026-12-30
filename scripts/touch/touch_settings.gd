@@ -196,8 +196,8 @@ func _values_of(key: String) -> Array:
 	if key in TOGGLES:
 		return [true, false]
 	# On phones "never" is not offered: they have no other way to pause.
-	if key == "mode" and TouchControls.has_method("mode_choices"):
-		return TouchControls.call("mode_choices")
+	if key == "mode":
+		return TouchControls.mode_choices()
 	return TouchControls.CHOICES[key]
 
 

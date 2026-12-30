@@ -58,7 +58,7 @@ func _place() -> void:
 	var paused: bool = get_tree().paused
 	_box.visible = _left > 0.0 and not (paused and (TouchControls.is_enabled() or StoryBeat.current != null))
 	var edge: float = FLOOR_EDGE
-	if not paused and hud != null and hud.has_method("voice_bottom"):
+	if not paused and hud != null:
 		edge = hud.call("voice_bottom")
 	_box.reset_size()
 	_box.position.y = edge - _box.size.y

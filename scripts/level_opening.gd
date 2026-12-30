@@ -7,7 +7,7 @@ extends RefCounted
 ## level: [height the boss comes from, or 0; x he comes from, or 0; seconds; frames while moving; sound]
 const ENTRANCES: Dictionary = {
 	10: [-60.0, 0.0, 0.75, [0, 1, 2], "boss1_roar"],
-	20: [0.0, 900.0, 0.95, [0, 1], "boss2_warn"],
+	20: [0.0, 900.0, 0.95, [0, 1], "boss2_minigun_spinup"],
 	30: [40.0, 0.0, 0.60, [8], "boss1_roar"],
 }
 const TITLE_SEC: float = 1.0

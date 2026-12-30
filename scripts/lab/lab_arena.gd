@@ -126,8 +126,7 @@ func _start() -> void:
 	_state = State.FIGHT
 	boss.start_fight()
 	var hud: Node = sector.level.get("hud")
-	if hud.has_method("set_arena_layout"):
-		hud.call("set_arena_layout", true)
+	hud.call("set_arena_layout", true)
 	boss.boss_health_changed.emit(boss.hp, boss.scaled_max_hp, boss.boss_name)
 	AudioManager.play_music("bgm_boss4_caretaker")
 	boss.boss_warning.emit(Loc.t("lab_boss_shield"))
