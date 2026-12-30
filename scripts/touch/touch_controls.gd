@@ -64,6 +64,8 @@ var context: Context = Context.NONE
 var editing: bool = false
 var testing: bool = false
 var selected: String = ""
+## How ready an ability is, 0..1. The HUD reports it, the button shows it.
+var charge: Dictionary = {}
 
 var _view: Control = null
 var _icons: Dictionary = {}
@@ -101,6 +103,7 @@ func _ready() -> void:
 		if ELEMENTS[id].has("icon"):
 			_icons[id] = load("res://assets/sprites/touch/touch_%s.png" % ELEMENTS[id]["icon"])
 	_icons["skip"] = load("res://assets/sprites/touch/touch_skip.png")
+	_icons["exit"] = load("res://assets/sprites/touch/touch_exit.png")
 	_view = Control.new()
 	_view.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -192,6 +195,14 @@ func use_preset(preset: String) -> void:
 	layout = make_layout(preset)
 	save_settings()
 	_view.queue_redraw()
+
+
+## Name of the preset in use, or "" when the player has moved something himself.
+func current_preset() -> String:
+	for preset: String in PRESETS:
+		if make_layout(preset) == layout:
+			return preset
+	return ""
 
 
 ## A preset grows or shrinks everything from the nearest screen corner, so buttons never collide.
@@ -835,10 +846,42 @@ func _draw_overlay() -> void:
 		return
 	for id in ELEMENTS:
 		if is_shown(id):
-			_draw_element(id)
+			_draw_element(_view, id)
 
 
-func _draw_element(id: String) -> void:
+func set_charge(id: String, ratio: float) -> void:
+	charge[id] = clampf(ratio, 0.0, 1.0)
+
+
+func _charge_of(id: String) -> float:
+	if context != Context.PLAY:
+		return 1.0
+	if id == "jetpack":
+		var p := _player()
+		return clampf(p.jetpack_fuel / maxf(0.01, p.jetpack_max_fuel), 0.0, 1.0) if p != null else 1.0
+	return charge.get(id, 1.0)
+
+
+## The settings page shows the real layout at a third of its size, with the same drawing code.
+func draw_preview(canvas: Control) -> void:
+	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE / 3.0)
+	for id in ELEMENTS:
+		if layout[id]["shown"]:
+			_draw_element(canvas, id, 3.0)
+	canvas.draw_set_transform(Vector2.ZERO)
+
+
+## In some rooms Escape leaves instead of pausing, and the button must say so.
+func _icon_of(id: String) -> Texture2D:
+	if id == "pause" and context != Context.NONE and not editing:
+		var scene: Node = get_tree().current_scene
+		if scene != null and scene.has_method("touch_escape_exits") and scene.touch_escape_exits():
+			return _icons["exit"]
+	return _icons[id]
+
+
+## `line` is the width that looks like one pixel on this canvas.
+func _draw_element(canvas: Control, id: String, line: float = 1.0) -> void:
 	var c: Vector2 = center_of(id).round()
 	var r: float = roundf(radius_of(id))
 	var a: float = float(settings["opacity"]) * float(layout[id]["alpha"])
@@ -855,33 +898,39 @@ func _draw_element(id: String) -> void:
 	var is_stick: bool = id == "move" or (id == "aim" and settings["aim"] == "stick")
 	if id == "move" and settings["move"] == "floating" and down:
 		c = _move_base.round()
-	_view.draw_circle(c, r, Color(0.05, 0.04, 0.09, a * (0.72 if down and not is_stick else 0.45)))
+	canvas.draw_circle(c, r, Color(0.05, 0.04, 0.09, a * (0.72 if down and not is_stick else 0.50)))
+	# Without the dark edge the light ring is lost on the bright laboratory walls.
+	canvas.draw_arc(c, r + line, 0.0, TAU, 40, Color(0.03, 0.02, 0.06, a * 0.8), line)
 	if id == "move" and settings["move"] == "dpad":
-		_draw_dpad(c, r, a)
-	_view.draw_arc(c, r, 0.0, TAU, 40, ring, 2.0 if down else 1.0)
+		_draw_dpad(canvas, c, r, a)
+	canvas.draw_arc(c, r, 0.0, TAU, 40, ring, line * 2.0 if down else line)
 	if is_stick:
 		if id == "move" and settings["move"] == "dpad":
 			return
 		var v: Vector2 = _move_vec if id == "move" else _aim_vec
 		var knob: Vector2 = (c + v * r * 0.62).round()
-		_view.draw_circle(knob, r * 0.40, Color(ring.r, ring.g, ring.b, a * (0.75 if down else 0.40)))
+		canvas.draw_circle(knob, r * 0.40, Color(ring.r, ring.g, ring.b, a * (0.75 if down else 0.40)))
 		if id == "move":
 			return
-		_draw_icon(id, knob, a)
+		_draw_icon(canvas, id, knob, a)
 		return
 	if id == "aim" and _aim_latched:
-		_view.draw_arc(c, r - 4.0, 0.0, TAU, 32, ring, 1.0)
-	_draw_icon(id, c, a)
+		canvas.draw_arc(c, r - 4.0, 0.0, TAU, 32, ring, line)
+	var ready: float = _charge_of(id)
+	if ready < 0.99:
+		var tint := Color(1.0, 0.72, 0.30, a) if id == "jetpack" else Color(0.54, 0.95, 1.0, a)
+		canvas.draw_arc(c, r - 3.0, -PI * 0.5, -PI * 0.5 + TAU * ready, 32, tint, 2.0)
+	_draw_icon(canvas, id, c, a, 1.0 if ready >= 0.99 else 0.45)
 
 
-func _draw_icon(id: String, c: Vector2, a: float) -> void:
-	_view.draw_texture(_icons[id], (c - Vector2(8.0, 8.0)).round(), Color(1.0, 1.0, 1.0, minf(1.0, a + 0.2)))
+func _draw_icon(canvas: Control, id: String, c: Vector2, a: float, dim: float = 1.0) -> void:
+	canvas.draw_texture(_icon_of(id), (c - Vector2(8.0, 8.0)).round(), Color(1.0, 1.0, 1.0, minf(1.0, a + 0.2) * dim))
 
 
-func _draw_dpad(c: Vector2, r: float, a: float) -> void:
+func _draw_dpad(canvas: Control, c: Vector2, r: float, a: float) -> void:
 	for d in [["move_x-", Vector2.LEFT], ["move_x+", Vector2.RIGHT], ["move_y-", Vector2.UP], ["move_y+", Vector2.DOWN]]:
 		var lit: bool = _held_keys.has(d[0])
 		var tip: Vector2 = c + d[1] * r * 0.80
 		var side: Vector2 = d[1].orthogonal() * r * 0.26
 		var back: Vector2 = c + d[1] * r * 0.42
-		_view.draw_colored_polygon(PackedVector2Array([tip, back + side, back - side]), Color(0.62, 0.92, 0.95, a * (1.0 if lit else 0.55)))
+		canvas.draw_colored_polygon(PackedVector2Array([tip, back + side, back - side]), Color(0.62, 0.92, 0.95, a * (1.0 if lit else 0.55)))

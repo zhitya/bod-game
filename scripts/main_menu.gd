@@ -340,6 +340,26 @@ func _refresh_ui() -> void:
 	_confirm_reset = false
 	new_game_btn.text = Loc.t("menu_new_game")
 	UiIcons.set_btn_icon(new_game_btn, null)
+	_fit_for_touch()
+
+
+## On a phone the controls button is a full row of the panel, on a PC a small corner button.
+func _fit_for_touch() -> void:
+	if _touch_btn == null:
+		return
+	var touch: bool = TouchControls.is_enabled()
+	var vbox := $Center/Panel/Margin/VBox as VBoxContainer
+	var host: Node = vbox if touch else self
+	if _touch_btn.get_parent() != host:
+		_touch_btn.reparent(host, false)
+		_touch_btn.position = Vector2(84.0, 332.0)
+		_touch_btn.size = Vector2(70.0, 20.0)
+	if touch:
+		_touch_btn.text = Loc.t("touch_title")
+	vbox.add_theme_constant_override("separation", 6 if touch else 8)
+	TouchFit.fit(vbox, 28.0)
+	TouchFit.fit(_touch_btn, 28.0)
+	TouchFit.fit(_credits_btn, 24.0)
 
 
 func _on_continue() -> void:

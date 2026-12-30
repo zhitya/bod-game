@@ -5,6 +5,8 @@ extends Node2D
 
 const NEAR_PX: float = 46.0
 const WIDTH: float = 176.0
+## Screen height above which the touch buttons leave the text readable.
+const THUMBS_TOP: float = 196.0
 
 var key: String = ""
 var style: int = 0
@@ -49,4 +51,10 @@ func _process(_delta: float) -> void:
 	_box.visible = near
 	if near:
 		var x: float = clampf(global_position.x - _box.size.x * 0.5, bounds.position.x + 4.0, bounds.end.x - _box.size.x - 4.0)
-		_box.global_position = Vector2(x, global_position.y - 44.0 - _box.size.y).round()
+		var y: float = global_position.y - 44.0 - _box.size.y
+		if TouchControls.is_enabled():
+			# A board on the floor would open under the thumbs.
+			var view: Transform2D = get_viewport().get_canvas_transform()
+			var lift: float = (view * Vector2(x, y + _box.size.y)).y - THUMBS_TOP
+			y = maxf(y - maxf(lift, 0.0) / view.get_scale().y, minf(y, (view.affine_inverse() * Vector2(0.0, 100.0)).y))
+		_box.global_position = Vector2(x, y).round()

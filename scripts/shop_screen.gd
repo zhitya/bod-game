@@ -635,6 +635,16 @@ func _refresh_ui() -> void:
 
 	var target_lvl: int = min(GameState.highest_unlocked_level, GameState.LEVEL_SCENES.size())
 	play_next_btn.text = Loc.tf("btn_play_sector", [target_lvl])
+	_fit_for_touch()
+
+
+## Taller buttons need every spare pixel of the margins. The language signal repeats this when touch flips.
+func _fit_for_touch() -> void:
+	var touch: bool = TouchControls.is_enabled()
+	TouchFit.fit($Margin, 24.0)
+	for side in ["margin_top", "margin_bottom"]:
+		($Margin as MarginContainer).add_theme_constant_override(side, 4 if touch else 8)
+	($Margin/VBox as VBoxContainer).add_theme_constant_override("separation", 4 if touch else 5)
 
 
 func _on_play_next() -> void:
