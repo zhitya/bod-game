@@ -232,7 +232,9 @@ func _start_level_audio() -> void:
 			if level_index >= 7:
 				pitch = 1.04
 	if amb.is_empty() and objective_type != ObjectiveType.BOSS_FIGHT and secret_stage_id.is_empty():
-		if level_index >= 21:
+		if level_index >= 31:
+			amb = "amb_lab"
+		elif level_index >= 21:
 			amb = "amb_metro"
 		else:
 			amb = "amb_city" if level_index >= 11 else "amb_nature"

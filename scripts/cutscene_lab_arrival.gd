@@ -144,6 +144,8 @@ func _shot_map() -> void:
 ## What the owner of the map saw on the day he closed the laboratory, and talked himself out of.
 func _shot_memory() -> void:
 	AudioManager.stop_music(0.8)
+	# What he remembers happened inside the laboratory.
+	AudioManager.play_ambience("amb_lab")
 	_pic("maze")
 	var far_lamp := _glow(Vector2(320.0, 132.0), Color(0.75, 0.95, 0.90, 0.40), true)
 	# He stands at the open door on the left, too far away to have a face.
@@ -189,7 +191,8 @@ func _shot_memory() -> void:
 
 
 func _shot_gallery() -> void:
-	AudioManager.play_music("bgm_biome3_metro", 0.8)
+	AudioManager.play_ambience("amb_lab")
+	AudioManager.play_music("bgm_biome4_lab", 0.85)
 	var strip := Node2D.new()
 	stage.add_child(strip)
 	_pic("gallery", Vector2.ZERO, 1, strip)
@@ -274,7 +277,7 @@ func _shot_screens() -> void:
 		him.self_modulate = Color(0.62, 1.0, 0.80)
 		_animate(him, 1, 2, 0.14)
 		_move(him, Vector2(11.0, 0.0))
-	_sfx("boss2_warn", -8.0)
+	_sfx("lab_warn", -8.0)
 	await _wait(1.8)
 	chair.frame = 1
 	_sfx("lever_clunk", -4.0)
@@ -289,6 +292,8 @@ func _shot_screens() -> void:
 
 
 func _shot_maze() -> void:
+	# Sector 31 asks for the same track, so it runs on without a restart.
+	AudioManager.play_music("bgm_biome4_lab")
 	_pic("maze")
 	var dark: Array[Sprite2D] = []
 	for i in 6:

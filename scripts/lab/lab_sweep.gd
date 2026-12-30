@@ -53,7 +53,7 @@ func _physics_process(delta: float) -> void:
 			var before: float = _wait
 			_wait -= dt
 			if before > WARN_SEC and _wait <= WARN_SEC and here:
-				AudioManager.play_sfx("boss2_warn", -9.0, 0.02)
+				AudioManager.play_sfx("lab_warn", -9.0, 0.02)
 		# The sheet flickers at the start line before it moves.
 		var warn: bool = _wait <= WARN_SEC and here
 		_x = rect.position.x

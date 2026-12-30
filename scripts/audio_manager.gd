@@ -10,11 +10,25 @@ const SFX_BASE_PATH: String = "res://assets/audio/sfx/"
 const MUSIC_BASE_PATH: String = "res://assets/audio/music/"
 const FALLBACK_TRACK: String = "bgm_biome3_metro"
 const AMB_BASE_PATH: String = "res://assets/audio/ambience/"
+const MUSIC_DECK_DB: float = -5.0
+## Evens out the measured loudness of the files (LUFS), so the secret rooms do not jump out after the shop.
+const MUSIC_TRIM_DB: Dictionary = {
+	"bgm_halloween": -5.5,
+	"bgm_boss_goblin": -5.5,
+	"bgm_boss_horseman": -4.0,
+	"bgm_boss_hell_lord": -3.0,
+	"bgm_hell": -2.5,
+	"bgm_menu_base": 2.0,
+	"bgm_menu_newyear": 1.0,
+	"bgm_biome1_nature": 1.0,
+	"bgm_biome2_city": 1.0,
+}
 
 var _sfx_pool: Array[AudioStreamPlayer] = []
 var _pool_cursor: int = 0
 var _stream_cache: Dictionary = {}
 var _last_played_ms: Dictionary = {}
+var _missing_sfx: Dictionary = {}
 
 var _music_a: AudioStreamPlayer = null
 var _music_b: AudioStreamPlayer = null
@@ -204,6 +218,10 @@ func play_sfx(sfx_id: String, volume_db: float = -3.0, pitch_jitter: float = 0.0
 			return
 	var stream: AudioStream = _load_stream(SFX_BASE_PATH + sfx_id + ".wav")
 	if stream == null:
+		# Say it once per id: a silent hole in a warning sound is hard to notice.
+		if not _missing_sfx.has(sfx_id):
+			_missing_sfx[sfx_id] = true
+			push_warning("Sound is missing: %s" % sfx_id)
 		return
 	_last_played_ms[sfx_id] = now_ms
 
@@ -278,7 +296,7 @@ func play_music(track_id: String, pitch: float = 1.0, fade_sec: float = 0.85) ->
 	if _music_tween != null and _music_tween.is_running():
 		_music_tween.kill()
 	_music_tween = create_tween().set_parallel(true)
-	_music_tween.tween_property(incoming, "volume_db", -5.0, fade_sec)
+	_music_tween.tween_property(incoming, "volume_db", MUSIC_DECK_DB + float(MUSIC_TRIM_DB.get(track_id, 0.0)), fade_sec)
 	if outgoing.playing:
 		_music_tween.tween_property(outgoing, "volume_db", -42.0, fade_sec)
 		_music_tween.chain().tween_callback(outgoing.stop)

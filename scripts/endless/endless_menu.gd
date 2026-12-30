@@ -27,7 +27,7 @@ func _ready() -> void:
 	AudioManager.set_jetpack_active(false)
 	AudioManager.set_bullet_time_fx(false)
 	AudioManager.play_ambience("")
-	AudioManager.play_music("bgm_menu_base")
+	AudioManager.play_music("bgm_menu_newyear" if GameState.is_new_year_season() else "bgm_menu_base")
 
 	_build_ui()
 	if not Loc.language_changed.is_connected(_refresh_ui):

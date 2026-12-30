@@ -56,7 +56,7 @@ func _act() -> void:
 				_turn += 1
 				if _turn % 3 == 1:
 					_enter(State.HUSH, 0.8)
-					AudioManager.play_sfx("boss2_warn", -8.0, 0.02)
+					AudioManager.play_sfx("lab_warn", -8.0, 0.02)
 				else:
 					_enter(State.AIM, 0.5)
 		State.HUSH:

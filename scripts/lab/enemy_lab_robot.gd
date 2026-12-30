@@ -168,7 +168,7 @@ func _die() -> void:
 	_sprite.modulate = Color.WHITE
 	_sprite.frame = 9
 	died.emit(self)
-	AudioManager.play_sfx("cargo_destroyed", -5.0, 0.08, 60, true)
+	AudioManager.play_sfx("robot_break", -5.0, 0.08, 60, true)
 	PuzzlePiece.burst(get_parent(), global_position + Vector2(0.0, -20.0), Color(1.0, 0.7, 0.3), 24)
 	var tw := create_tween()
 	tw.tween_interval(0.2)
