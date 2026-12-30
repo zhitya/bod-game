@@ -137,6 +137,7 @@ func _biome_config() -> Dictionary:
 				"ladder_style": 1,
 				"bgm": "bgm_biome1_nature",
 				"boss_bgm": "bgm_boss1_intervirus",
+				"amb": "amb_nature",
 				"boss_scene": "res://scenes/boss_inter_virus.tscn",
 				"boss_name": Loc.t("boss1_name"),
 				"enemies_early": ["res://scenes/enemy_virus.tscn", "res://scenes/enemy_proto_rat.tscn"],
@@ -149,8 +150,9 @@ func _biome_config() -> Dictionary:
 				"tiles": "res://resources/tiles_lab.tres",
 				"bg": "res://assets/sprites/endless/bg_endless_lab.png",
 				"ladder_style": 2,
-				"bgm": "bgm_biome2_city",
-				"boss_bgm": "bgm_boss1_intervirus",
+				"bgm": "bgm_biome4_lab",
+				"boss_bgm": "bgm_boss4_caretaker",
+				"amb": "amb_lab",
 				"boss_scene": "res://scenes/endless/boss_lab_mutant.tscn",
 				"boss_name": Loc.t("boss_lab_name"),
 				"enemies_early": ["res://scenes/enemy_virus2.tscn", "res://scenes/endless/enemy_lab_drone.tscn"],
@@ -179,6 +181,7 @@ func _biome_config() -> Dictionary:
 				"ladder_style": 3,
 				"bgm": "bgm_biome2_city",
 				"boss_bgm": "bgm_boss2_apc",
+				"amb": "amb_city",
 				"boss_scene": "res://scenes/boss_military_apc.tscn",
 				"boss_name": Loc.t("boss2_name"),
 				"enemies_early": ["res://scenes/enemy_infected_man2.tscn", "res://scenes/enemy_infected_man3.tscn"],
@@ -381,6 +384,8 @@ func _build_hud() -> void:
 	_boss_hp_bar.custom_minimum_size = Vector2(0.0, 12.0)
 	_boss_hp_bar.show_percentage = false
 	_boss_box.add_child(_boss_hp_bar)
+	_place_boss_box()
+	TouchControls.settings_changed.connect(_place_boss_box)
 
 	# TOP-OF-SCREEN Every-5-Waves 3-Card Rarity Upgrade Draft Panel!
 	_draft_panel = PanelContainer.new()
@@ -438,6 +443,21 @@ func _build_hud() -> void:
 	_update_wave_hud()
 
 
+## Same rule as in the campaign HUD: on touch the floor strip belongs to the thumbs.
+func _place_boss_box() -> void:
+	var touch: bool = TouchControls.is_enabled()
+	_boss_box.offset_top = 58.0 if touch else 310.0
+	_boss_box.offset_bottom = 78.0 if touch else 342.0
+	_boss_box.add_theme_constant_override("separation", 0 if touch else 4)
+	_boss_name_lbl.add_theme_font_size_override("font_size", 9 if touch else 10)
+	_boss_hp_bar.custom_minimum_size.y = 6.0 if touch else 12.0
+	# The hidden percent text would keep the bar taller than that.
+	if touch:
+		_boss_hp_bar.add_theme_font_size_override("font_size", 1)
+	else:
+		_boss_hp_bar.remove_theme_font_size_override("font_size")
+
+
 func _build_pause_overlay() -> void:
 	_pause_overlay = ColorRect.new()
 	_pause_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -464,6 +484,14 @@ func _build_pause_overlay() -> void:
 	r_btn.pressed.connect(func() -> void: _set_paused(false))
 	vb.add_child(r_btn)
 
+	var t_btn := Button.new()
+	t_btn.name = "TouchBtn"
+	t_btn.text = Loc.t("touch_btn")
+	t_btn.visible = TouchControls.is_enabled()
+	t_btn.pressed.connect(TouchControls.open_settings)
+	TouchControls.settings_changed.connect(_show_touch_btn.bind(t_btn))
+	vb.add_child(t_btn)
+
 	var b_btn := Button.new()
 	b_btn.text = Loc.t("endless_btn_biomes")
 	b_btn.pressed.connect(func() -> void: _set_paused(false); GameState.go_to_endless_menu())
@@ -487,6 +515,7 @@ func _make_hud_lbl(sz: int, col: Color) -> Label:
 func _play_biome_music(is_boss: bool) -> void:
 	var cfg: Dictionary = _biome_config()
 	AudioManager.play_music(str(cfg["boss_bgm"] if is_boss else cfg["bgm"]))
+	AudioManager.play_ambience(str(cfg.get("amb", "")))
 
 
 func _process(delta: float) -> void:
@@ -546,6 +575,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 
 
+## A method, not a lambda: the connection must end together with the arena.
+func _show_touch_btn(b: Button) -> void:
+	b.visible = TouchControls.is_enabled()
+
+
 func is_touch_modal() -> bool:
 	return _draft_active or _shop_active or run_ended
 
@@ -559,6 +593,7 @@ func _set_paused(p: bool) -> void:
 	_pause_active = p
 	get_tree().paused = p
 	AudioManager.set_pause_fx(p)
+	TouchFit.fit(_pause_overlay, 28.0)
 	_pause_overlay.visible = p
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if p else Input.MOUSE_MODE_HIDDEN
 
@@ -776,6 +811,7 @@ func _open_upgrade_draft() -> void:
 		var idx_copy: int = slot
 		btn.pressed.connect(func() -> void: _pick_draft_upgrade(idx_copy))
 		_draft_cards_row.add_child(btn)
+	TouchFit.fit(_draft_cards_row, 28.0)
 
 
 func _roll_rarity_tier() -> Dictionary:
@@ -978,6 +1014,7 @@ func _show_records_overlay(res: Dictionary) -> void:
 	menu_b.text = Loc.t("btn_menu")
 	menu_b.pressed.connect(func() -> void: GameState.go_to_main_menu())
 	btns.add_child(menu_b)
+	TouchFit.fit(btns, 32.0)
 
 
 func _spawn_coins(pos: Vector2, total_val: int) -> void:

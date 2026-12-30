@@ -1,6 +1,6 @@
 # Technical Architecture (Godot 4.8)
 
-> **Статус документа:** Living Document (синхронізовано з релізом `v1.8.0`)  
+> **Статус документа:** Living Document (синхронізовано з релізом `v1.9.0`)  
 > **Проєкт:** `B.O.D. (Bads Own Dimension)`  
 > **Рушій:** `Godot v4.8-stable` (`GL Compatibility`), запуск: [open_godot.bat](file:///c:/Users/PC/googleprojects/firstsimplegame/open_godot.bat) / [play_game.bat](file:///c:/Users/PC/googleprojects/firstsimplegame/play_game.bat), збірки ([export_presets.cfg](file:///c:/Users/PC/googleprojects/firstsimplegame/export_presets.cfg)): Windows `build/windows/B.O.D.exe` (`embed_pck=true`, версія файлу `1.7.0.0`, GitHub Release `v1.8.0`) та HTML5 Web `build/web/index.html` (Single-Threaded WebAssembly, GitHub Pages `https://zhitya.github.io/bod-game/`)
 
@@ -171,10 +171,20 @@
 - Godot робить із дотику клік лівою кнопкою. У грі `TouchControls` гасить цей клік, а `player.gd` не читає мишу, поки `is_playing()`.
 - **Нова здібність:** запис в `ELEMENTS`, умова в `is_shown()`, рядок `touch_el_*` у `loc.gd`, іконка `assets/sprites/touch/touch_*.png` (`16×16`).
 - **Підказки клавіш:** `Loc._for_touch()` замінює `[E]` на назву кнопки й прибирає решту клавіш. Окремі речення — у `TOUCH_KEYS`.
-- **Android:** «Назад» = `Esc` (`go_back()`), у головному меню вихід зі збереженням. Згортання зберігає прогрес і ставить паузу. На ПК накладку вмикає «Кнопки на екрані: завжди».
+- **Android:** «Назад» = `Esc` (`go_back()`), у головному меню вихід зі збереженням. Згортання зберігає прогрес і ставить паузу. Режим `auto` іде за пристроєм: справжній дотик показує накладку, ігрова клавіша або клік миші ховає. Рух миші не враховується, бо браузери повідомляють про палець як про рух. Клавіші накладки мають номер пристрою `77`.
 - **Експорт:** пресети `Android` і `Android Play`, пакет `com.zhitya.bod`, дозвіл лише `VIBRATE`.
 
 ## 11. Реклама: autoload `Ads` `[Implemented: код]`
 - `scripts/ads/ads.gd` підключає `addons/AdmobPlugin/Admob.gd` динамічно, лише якщо є синглтон `AdmobPlugin`. Без плагіна `is_ready()` завжди `false`, і гра не показує нічого.
 - Порядок: згода (UMP) → `initialize` → завантаження відео → `availability_changed`. `hud.gd` показує кнопку, `reward_earned` викликає `GameState.add_ad_reward()` з негайним збереженням.
 - Порожній `REWARDED_AD_UNIT_ID` = тестова реклама Google. Установлення: [ANDROID_RELEASE.md](ANDROID_RELEASE.md), фаза A.
+
+## 12. Контракти від 30.12.2026 `[Implemented]`
+- **`StoryBeat`** (`scripts/story_beat.gd`): сюжетний момент у рівні. Зупиняє дерево, має власну камеру, ховає HUD. `first_time()` дає показ один раз за сеанс, `muted` вимикає сцени для тестів. `scripts/level_opening.gd` — поява босів і назви секторів.
+- **HUD:** нижні елементи пересувають лише `_apply_touch_layout()` і `set_arena_layout(on)`; смуга голосу питає `voice_bottom()`.
+- **`TouchFit.fit(root, height)`** збільшує кнопки для пальця й повертає розмір для миші. Викликати після створення кнопок.
+- **Сцени** можуть мати `touch_context()` і `touch_escape_exits()`.
+- **Файли:** `user://settings_bod.json` — гучність і мова, `user://touch_controls.json` — сенсорне керування. «Нова гра» їх не стирає.
+- **`GameState.story_key(key)`** повертає `<key>_ally`, якщо напарник є і такий ключ існує.
+- **Сектор 29:** `scripts/metro/gate_guard.gd`, `GameState.buy_back_metro_weapon()`, поле `metro_weapon_returned`, `Player.reload_campaign_weapons()`.
+- **`AudioManager`:** `MUSIC_TRIM_DB` вирівнює гучність; новий трек робити близько `-20 LUFS`. `play_sfx` один раз попереджає про відсутній файл.

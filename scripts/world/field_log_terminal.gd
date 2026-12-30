@@ -1,6 +1,6 @@
 extends Node2D
 
-## Creative Extra #6: Collectible Spec-Ops Field Log Radio Terminal ([E] to read).
+## Creative Extra #6: Collectible Spec-Ops Field Log Radio Terminal ([E] opens a page, the fight waits).
 ## Ties gameplay back to the Intro Comic backstory and rewards +25 Bio-Coins on first discovery.
 
 @export var log_key: String = "field_log_1"
@@ -51,10 +51,21 @@ func can_interact(_actor: Node2D) -> bool:
 
 func interact(_actor: Node2D) -> void:
 	AudioManager.play_sfx("checkpoint_chime", -4.0, 0.06)
-	if not _read_once:
-		_read_once = true
-		GameState.add_run_coins(GameState.scale_coin_reward(coin_bonus))
-		_sprite.modulate = Color(0.72, 0.96, 0.84, 1.0)
-	var lvl := get_tree().current_scene
-	if lvl != null and lvl.get_node_or_null("HUD") != null:
-		lvl.get_node("HUD").call("show_toast", Loc.t(log_key), Color(0.56, 0.96, 1.0, 1.0), 4.6)
+	var lvl := get_tree().current_scene as Node2D
+	var hud: Node = lvl.get_node_or_null("HUD") if lvl != null else null
+	var beat := StoryBeat.open(lvl)
+	if beat != null:
+		await beat.read(Loc.t(log_key), RADIO_TEX)
+		if not is_instance_valid(beat) or not beat.is_inside_tree():
+			return
+		await beat.close()
+	elif hud != null:
+		hud.call("show_toast", Loc.t(log_key), Color(0.56, 0.96, 1.0, 1.0), 4.6)
+	if _read_once or not is_inside_tree():
+		return
+	_read_once = true
+	_sprite.modulate = Color(0.72, 0.96, 0.84, 1.0)
+	var coins: int = GameState.scale_coin_reward(coin_bonus)
+	GameState.add_run_coins(coins)
+	if beat != null and hud != null:
+		hud.call("show_toast", Loc.tf("toast_log_reward", [coins]), Color(1.0, 0.86, 0.35, 1.0), 2.2)

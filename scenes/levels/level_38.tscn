@@ -20,7 +20,7 @@ objective_type = 0
 level_bounds = Rect2(0, 0, 2600, 360)
 completion_coin_bonus = 325
 bgm_track_id = "bgm_biome4_clean"
-ambience_id = "amb_metro"
+ambience_id = "amb_lab"
 
 [node name="World" type="Node2D" parent="."]
 

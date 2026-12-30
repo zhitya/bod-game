@@ -177,11 +177,6 @@ position = Vector2(1336, 352)
 width_tiles = 3
 pit_style = 0
 
-[node name="PitFill_1" parent="World/Mechanics" instance=ExtResource("99_pitfill")]
-position = Vector2(1024, 352)
-width_tiles = 4
-pit_style = 0
-
 [node name="Ladder_0" parent="World/Mechanics" instance=ExtResource("24_r")]
 position = Vector2(320, 320)
 height_tiles = 6

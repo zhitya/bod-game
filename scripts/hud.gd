@@ -69,6 +69,14 @@ var _cached_weapon: String = ""
 var _cached_killed: int = 0
 var _cached_total: int = 0
 
+# Places of the widgets in the scene file; touch mode and the last arena move some of them.
+var _home: Dictionary = {}
+var _arena: bool = false
+var _sector_title: String = ""
+var _hint_tween: Tween = null
+## Last values of the ability line: its key hints change with the language and with touch mode.
+var _ability_args: Dictionary = {}
+
 
 func _ready() -> void:
 	controls_hint = get_node_or_null("ControlsHint") as Label
@@ -152,6 +160,9 @@ func _ready() -> void:
 	_build_pause_menu()
 	_build_ad_button()
 	_refresh_localized_labels()
+	TouchControls.charge.clear()
+	_apply_touch_layout()
+	TouchControls.settings_changed.connect(_apply_touch_layout)
 
 
 ## Dynamically construct the universal [ESC] Pause Menu (volume sliders + EN/DE/UK switcher).
@@ -242,14 +253,13 @@ func _build_pause_menu() -> void:
 	)
 	vbox.add_child(_pause_menu_btn)
 
-	if TouchControls.is_enabled():
-		_pause_touch_btn = Button.new()
-		_pause_touch_btn.add_theme_font_size_override("font_size", 10)
-		_pause_touch_btn.pressed.connect(func() -> void:
-			AudioManager.play_sfx("ui_click", -5.0)
-			TouchControls.open_settings()
-		)
-		vbox.add_child(_pause_touch_btn)
+	_pause_touch_btn = Button.new()
+	_pause_touch_btn.add_theme_font_size_override("font_size", 10)
+	_pause_touch_btn.pressed.connect(func() -> void:
+		AudioManager.play_sfx("ui_click", -5.0)
+		TouchControls.open_settings()
+	)
+	vbox.add_child(_pause_touch_btn)
 
 	# Music & SFX sliders inside Pause Menu
 	var vol_row := HBoxContainer.new()
@@ -331,7 +341,7 @@ func _refresh_localized_labels() -> void:
 		_pause_retry_btn.text = Loc.t("pause_retry")
 		_pause_menu_btn.text = Loc.t("pause_menu")
 		if _pause_touch_btn != null:
-			_pause_touch_btn.text = Loc.t("touch_title")
+			_pause_touch_btn.visible = TouchControls.is_enabled()
 		_pause_lang_lbl.text = Loc.t("lbl_lang")
 		_pause_mus_lbl.text = Loc.t("lbl_music_short")
 		_pause_sfx_lbl.text = Loc.t("lbl_sfx_short")
@@ -344,16 +354,111 @@ func _refresh_localized_labels() -> void:
 	if not _cached_weapon.is_empty():
 		update_weapon(_cached_weapon)
 	update_enemy_counter(_cached_killed, _cached_total)
+	for method: String in _ability_args:
+		callv(method, _ability_args[method])
 	_refresh_ability_label()
 	if _pause_active and _pause_stats_label != null:
 		_pause_stats_label.text = Loc.tf("pause_stats", [
 			GameState.completed_levels.size(), GameState.LEVEL_SCENES.size(),
 			GameState.banked_coins, GameState.get_hero_summary_text()
 		])
+	_fit_pause()
+
+
+# --- Touch layout -------------------------------------------------------------
+
+## Thumbs cover the bottom of the screen, so on touch these widgets sit in the band under the top bar.
+## Follows is_enabled(), not the drawn overlay: otherwise everything would jump at each pause.
+func _apply_touch_layout() -> void:
+	if _home.is_empty():
+		for c: Control in [boss_bar_container, toast_label, _save_badge_box]:
+			_home[c] = Rect2(c.offset_left, c.offset_top, c.offset_right - c.offset_left, c.offset_bottom - c.offset_top)
+		_home["bar_gap"] = boss_bar_container.get_theme_constant("separation")
+		_home["bar_font"] = boss_name_label.get_theme_font_size("font_size")
+		_home["bar_min"] = boss_hp_bar.custom_minimum_size
+		_home["bar_text"] = boss_hp_bar.get_theme_font_size("font_size")
+	var touch: bool = TouchControls.is_enabled()
+	var bar: Rect2 = Rect2(170.0, 75.0, 300.0, 20.0) if touch else _home[boss_bar_container]
+	var toast: Rect2 = _home[toast_label]
+	if touch:
+		toast.position.y = 98.0
+	elif _arena:
+		bar.position.y = 322.0
+		toast.position.y = 112.0
+	boss_bar_container.add_theme_constant_override("separation", 0 if touch else _home["bar_gap"])
+	boss_name_label.add_theme_font_size_override("font_size", 9 if touch else _home["bar_font"])
+	# The hidden percent text would keep the bar taller than 6 px.
+	boss_hp_bar.add_theme_font_size_override("font_size", 1 if touch else _home["bar_text"])
+	boss_hp_bar.custom_minimum_size = Vector2(300.0, 6.0) if touch else _home["bar_min"]
+	_place(boss_bar_container, bar)
+	_place(toast_label, toast)
+	_place(_save_badge_box, Rect2(230.0, 42.0, 180.0, 16.0) if touch else _home[_save_badge_box])
+	_save_badge_box.alignment = BoxContainer.ALIGNMENT_CENTER if touch else BoxContainer.ALIGNMENT_END
+	if controls_hint != null:
+		controls_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if touch else HORIZONTAL_ALIGNMENT_LEFT
+		controls_hint.visible = not _arena and not _overlay_active
+	_fit_title()
+	_fade_hint()
+	_fit_pause()
+	TouchFit.fit(state_overlay, 32.0)
+	restart_button.get_parent().add_theme_constant_override("separation", 16 if touch else 10)
+
+
+func _place(c: Control, r: Rect2) -> void:
+	c.offset_left = r.position.x
+	c.offset_top = r.position.y
+	c.offset_right = r.end.x
+	c.offset_bottom = r.end.y
+
+
+## The last arena keeps its floor strip for the boss bar and shows no hint line.
+func set_arena_layout(on: bool) -> void:
+	_arena = on
+	_apply_touch_layout()
+
+
+## Lower edge of the lab voice strip.
+func voice_bottom() -> float:
+	return 106.0 if _arena and not TouchControls.is_enabled() else 358.0
+
+
+## The longest sector names would run into the pause button; the difficulty is the part to lose.
+func _fit_title() -> void:
+	sector_label.text = _sector_title
+	if TouchControls.is_enabled() and sector_label.get_combined_minimum_size().x > 285.0:
+		sector_label.text = _sector_title.get_slice(" [", 0)
+
+
+## The tactic is read at the start; later the line only disturbs. The pause menu repeats it.
+func _fade_hint() -> void:
+	if controls_hint == null:
+		return
+	if _hint_tween != null:
+		_hint_tween.kill()
+		_hint_tween = null
+	controls_hint.modulate.a = 1.0
+	if TouchControls.is_enabled():
+		_hint_tween = create_tween()
+		_hint_tween.tween_interval(8.0)
+		_hint_tween.tween_property(controls_hint, "modulate:a", 0.0, 0.6)
+
+
+func _fit_pause() -> void:
+	if _pause_overlay == null:
+		return
+	if _pause_touch_btn != null:
+		# The long name is the title of the dialog.
+		_pause_touch_btn.text = Loc.t("touch_btn")
+		_pause_touch_btn.get_parent().move_child(_pause_touch_btn, _pause_resume_btn.get_index() + 1)
+	TouchFit.fit(_pause_overlay, 28.0)
+	if TouchControls.is_enabled() and _pause_active and controls_hint != null and not controls_hint.text.is_empty():
+		var hint: String = "\n" + controls_hint.text
+		if not _pause_stats_label.text.ends_with(hint):
+			_pause_stats_label.text += hint
 
 
 func _on_progress_saved(_ts: String) -> void:
-	if _save_badge != null and _save_badge_box != null:
+	if _save_badge != null and _save_badge_box != null and not _overlay_active:
 		_save_badge.text = Loc.t("hud_saved")
 		_save_badge_box.visible = true
 		_save_badge_timer = 1.8
@@ -479,6 +584,8 @@ func update_shield(ready: bool, ratio: float, lvl: int) -> void:
 
 
 func update_bullet_time(active: bool, ratio: float, _lvl: int) -> void:
+	TouchControls.set_charge("slow", ratio)
+	_ability_args["update_bullet_time"] = [active, ratio, _lvl]
 	if _slowmo_vignette != null:
 		_slowmo_vignette.visible = active
 	if active:
@@ -491,6 +598,7 @@ func update_bullet_time(active: bool, ratio: float, _lvl: int) -> void:
 
 
 func update_time_stop(active: bool, ratio: float, unlocked: bool) -> void:
+	_ability_args["update_time_stop"] = [active, ratio, unlocked]
 	if _slowmo_vignette != null and active:
 		_slowmo_vignette.visible = true
 		_slowmo_vignette.color = Color(0.72, 0.78, 0.95, 0.22)
@@ -516,6 +624,8 @@ func update_regen(ratio: float) -> void:
 
 
 func update_dash(ready: bool, ratio: float, lvl: int) -> void:
+	TouchControls.set_charge("dash", 1.0 if ready else ratio)
+	_ability_args["update_dash"] = [ready, ratio, lvl]
 	if lvl <= 0:
 		_dash_text = ""
 	elif ready:
@@ -578,14 +688,16 @@ func _localized_weapon_name(weapon_name: String) -> String:
 
 
 func update_sector_title(title: String, show_snowflake: bool = false) -> void:
-	sector_label.text = title
+	_sector_title = title
+	_fit_title()
 	if _sector_snow_icon != null:
 		_sector_snow_icon.visible = show_snowflake
 
 
 func update_controls_hint(text: String) -> void:
-	if controls_hint != null:
+	if controls_hint != null and controls_hint.text != text:
 		controls_hint.text = text
+		_fade_hint()
 
 
 func update_objective(text: String) -> void:
@@ -625,8 +737,18 @@ func show_toast(text: String, color: Color = Color(1.0, 0.86, 0.35, 1.0), durati
 	_toast_timer = duration
 
 
+## Behind a result only the result counts.
+func _hide_play_info() -> void:
+	($TopBar as Control).visible = false
+	_save_badge_box.visible = false
+	_save_badge_timer = 0.0
+	if controls_hint != null:
+		controls_hint.visible = false
+
+
 func show_victory(killed: int, total: int, earned_coins: int, total_banked: int, has_next: bool, custom_title: String = "") -> void:
 	_overlay_active = true
+	_hide_play_info()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	state_title.text = custom_title if not custom_title.is_empty() else Loc.t("win_sector")
 	state_title.add_theme_color_override("font_color", Color(0.42, 0.96, 1.0, 1.0))
@@ -643,6 +765,7 @@ func show_victory(killed: int, total: int, earned_coins: int, total_banked: int,
 
 func show_game_over(killed: int, total: int, lost_coins: int, custom_title: String = "") -> void:
 	_overlay_active = true
+	_hide_play_info()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	state_title.text = custom_title if not custom_title.is_empty() else Loc.t("gameover_title")
 	state_title.add_theme_color_override("font_color", Color(0.95, 0.36, 0.45, 1.0))

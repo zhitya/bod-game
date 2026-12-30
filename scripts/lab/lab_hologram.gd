@@ -45,7 +45,7 @@ func setup(skin: String, p_span: float) -> void:
 		_man.visible = false
 		_beam.visible = false
 		PuzzlePiece.burst(self, _man.global_position, COLOR, 20)
-		AudioManager.play_sfx("web_cut", -5.0, 0.08))
+		AudioManager.play_sfx("glass_break", -10.0, 0.08))
 
 
 func _process(delta: float) -> void:

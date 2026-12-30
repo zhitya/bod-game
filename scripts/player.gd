@@ -387,6 +387,19 @@ func _rebuild_endless_weapons(equip_newest: bool) -> void:
 	_emit_weapon_ammo()
 
 
+## The weapon list is read once at spawn. Call this when a campaign weapon arrives in the middle of a level.
+func reload_campaign_weapons(equip_id: String) -> void:
+	if GameState.is_endless_run():
+		return
+	owned_weapons = GameState.get_owned_weapons()
+	for i in owned_weapons.size():
+		if owned_weapons[i].weapon_id == equip_id:
+			# Forces the switch even when the new weapon takes the old slot.
+			weapon_index = -1
+			_equip_weapon(i)
+			return
+
+
 func _equip_weapon(idx: int) -> void:
 	if idx < 0 or idx >= owned_weapons.size() or idx == weapon_index:
 		return
@@ -900,7 +913,7 @@ func _physics_process(delta: float) -> void:
 	if space_pressed_now and Input.is_action_pressed("climb_down") and not is_climbing and _try_drop_through_platform():
 		space_pressed_now = false
 	var ladder_suppresses_jump: bool = (is_climbing or (not overlapping_ladders.is_empty() and Input.is_action_pressed("climb_up"))) and not space_pressed_now
-	var wants_jump: bool = (space_pressed_now if is_climbing else (Input.is_action_just_pressed("jump") and not ladder_suppresses_jump))
+	var wants_jump: bool = (space_pressed_now if is_climbing else ((Input.is_action_just_pressed("jump") or space_pressed_now) and not ladder_suppresses_jump))
 	if wants_jump and not jetpack_flying and not is_dashing and not is_rooted_by_weapon:
 		if is_climbing:
 			is_climbing = false

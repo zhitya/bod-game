@@ -68,6 +68,10 @@ func touch_context() -> int:
 	return TouchControls.Context.WALK if phase == CutscenePhase.EXPLORE else TouchControls.Context.NONE
 
 
+func touch_escape_exits() -> bool:
+	return phase == CutscenePhase.EXPLORE
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if phase != CutscenePhase.EXPLORE:
 		return

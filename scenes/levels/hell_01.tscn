@@ -80,7 +80,7 @@ hframes = 2
 position = Vector2(220, 312)
 texture = ExtResource("8_skulls")
 [node name="Prop_2" type="Sprite2D" parent="World/PropsBG"]
-position = Vector2(360, 288)
+position = Vector2(400, 288)
 texture = ExtResource("9_pillar")
 [node name="Prop_3" type="Sprite2D" parent="World/PropsBG"]
 position = Vector2(610, 308)

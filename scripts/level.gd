@@ -26,6 +26,9 @@ const MINION_VIRUS_SCENE: PackedScene = preload("res://scenes/enemy_virus.tscn")
 const MAMA_COMPANION_SCENE: PackedScene = preload("res://scenes/companion_mama.tscn")
 const ALLY_COMPANION_SCENE: PackedScene = preload("res://scenes/companion_ally.tscn")
 
+## Seconds between the death of a boss and the score screen.
+const BOSS_FALL_SEC: Dictionary = {10: 1.5, 20: 1.8, 30: 2.4}
+
 @onready var player: CharacterBody2D = $Entities/Player
 @onready var enemies_container: Node2D = $Entities/Enemies
 @onready var projectiles_container: Node2D = $Projectiles
@@ -123,6 +126,12 @@ func _ready() -> void:
 		ally.shot_fired.connect(_on_player_shot_fired)
 		$Entities.add_child(ally)
 
+	# He stands at the start: the last kill of this sector ends it at once.
+	if level_index == 29 and secret_stage_id.is_empty() and not GameState.metro_weapon_removed_label.is_empty():
+		var guard := GateGuard.new()
+		guard.position = Vector2(220.0, 320.0)
+		$Entities.add_child(guard)
+
 	hud.update_health(player.current_hp, player.max_hp)
 	if hud.has_method("update_armor") and "tactical_armor_charges" in player:
 		hud.update_armor(player.tactical_armor_charges)
@@ -144,6 +153,7 @@ func _ready() -> void:
 		hud.set_delivery_visible(false)
 
 	_refresh_localized_texts()
+	LevelOpening.play(self)
 
 
 ## Register a runtime-spawned foe (ambush hole, web-gate spiderling) so kills and shots count.
@@ -232,7 +242,9 @@ func _start_level_audio() -> void:
 			if level_index >= 7:
 				pitch = 1.04
 	if amb.is_empty() and objective_type != ObjectiveType.BOSS_FIGHT and secret_stage_id.is_empty():
-		if level_index >= 21:
+		if level_index >= 31:
+			amb = "amb_lab"
+		elif level_index >= 21:
 			amb = "amb_metro"
 		else:
 			amb = "amb_city" if level_index >= 11 else "amb_nature"
@@ -766,8 +778,32 @@ func _win_level(custom_title: String = "") -> void:
 		GameState.mark_horseman_defeated()
 		has_next = false
 
+	if secret_stage_id.is_empty() and BOSS_FALL_SEC.has(level_index):
+		banked_now += await _watch_boss_fall()
+		if not is_inside_tree():
+			return
+
 	var title_str: String = custom_title if not custom_title.is_empty() else Loc.t("win_sector")
 	hud.show_victory(killed_enemies, total_enemies, banked_now, GameState.banked_coins, has_next, title_str)
+
+
+## The score waits until the boss has collapsed. The win is already saved, so closing the game here loses nothing.
+func _watch_boss_fall() -> int:
+	for e in enemies_container.get_children():
+		if not e.has_signal("boss_health_changed"):
+			e.process_mode = Node.PROCESS_MODE_DISABLED
+	for p in projectiles_container.get_children():
+		p.queue_free()
+	player.set("invuln_timer", 99.0)
+	player.set("weapons_locked", true)
+	player.set_physics_process(true)
+	await get_tree().create_timer(BOSS_FALL_SEC[level_index], false).timeout
+	if not is_inside_tree():
+		return 0
+	player.set_physics_process(false)
+	AudioManager.set_jetpack_active(false)
+	# Coins picked up during the wait belong to the player too.
+	return GameState.commit_run_coins() if GameState.run_coins > 0 else 0
 
 
 ## Called by the scripted spider attack just before the Sector 27 beacon.

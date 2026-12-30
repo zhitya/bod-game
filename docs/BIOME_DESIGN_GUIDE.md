@@ -45,7 +45,7 @@
 1. **Прогресія розміру та поверхів:** 1-й сектор біому — лінійний (`1600–1792×360`), наступні зростають по ширині (`1984 → 3520 px`) та висоті (`2 → 3 → 4 поверхи`, `level_bounds.position.y` до `-280`).
 2. **Анти-Джетпак стелі:** на всіх небосових секторах додавати верхні стельові арки/балки у `TileMapLayer` зі звисаючими пастками (ліани / іскристі дроти), залишаючи чесний просвіт **`>= 64 px`** над верхніми платформами.
 3. **Закриті Темні зони (`DarkSubroom`):** у середніх і пізніх секторах (`3–9` у біомі) створювати закриті ніші зі стелею/підлогою, вхідною пасткою, `2` опціональними ворогами-засідками (`metadata/optional_ambush = true`) та тактичним бонусом (`DarkZonePickup`).
-4. **Приземлення декору:** усі статичні пропси (`PropsBG`) та ніші з очима (`ambient_dark_eyes`) зобов'язані стояти рівно на твердих тайлах `TileMapLayer` (`0` летючих об'єктів у повітрі).
+4. **Приземлення декору:** усі статичні пропси (`PropsBG`) та ніші з очима (`ambient_dark_eyes`) зобов'язані стояти рівно на твердих тайлах `TileMapLayer` (`0` летючих об'єктів у повітрі). Від краю ями відступати щонайменше `16 px` (у метро `8 px`), нічого не нависає над ямою. Біоми 1–2: ліва губа ями — тайл `3:0`, права — `2:0`; метро навпаки. На суцільній підлозі ці тайли не ставити.
 
 ---
 
@@ -155,7 +155,7 @@ flowchart TD
     Combat -->|"boss_health_changed / boss_warning"| BossHUD["BossHPBar + попередження"]
     Combat -->|"Lever / LockNode"| Gate["WorldGate.register_unlock() -> open_gate()"]
     Combat -->|"CheckpointBeacon"| CP["level.activate_checkpoint(pos)"]
-    Combat -->|"PitFill / KillZone"| Pit{"Секретна яма S11 + platonluchuyfr?"}
+    Combat -->|"PitFill / KillZone"| Pit{"Секретна яма S9 + platonluchuyfr?"}
     Pit -->|"Так"| SecLvl["GameState.go_to_secret_level()"]
     Pit -->|"Ні"| Respawn["trigger_pit_fall() -> -pit_damage HP + respawn_at(last_safe_position)"]
 
