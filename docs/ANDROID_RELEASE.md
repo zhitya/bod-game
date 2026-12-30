@@ -1,6 +1,6 @@
 # Release B.O.D. for Android and publish it on Google Play
 
-Instruction for an AI agent with write access to `github.com/zhitya/bod-game`. Written on 26 December 2026 for Godot 4.8.
+Instruction for an AI agent with write access to `github.com/zhitya/bod-game`. Written on 26 December 2026, updated on 30 December 2026 for version 1.9.0 for Godot 4.8.
 
 **Your goal:** a signed Android build made by GitHub Actions, tested on the owner's phone, then published on Google Play.
 
@@ -15,7 +15,7 @@ Steps marked **[AGENT]** are yours. Steps marked **[OWNER]** need Sergii's Googl
 6. Never tap a real ad, and never ask players or testers to tap or watch ads to earn money. Google closes accounts for that.
 7. The package name `com.zhitya.bod` can never change after the first upload to Play. Get the owner's confirmation in phase 3.
 
-## What is already done (branch `android-controls`)
+## What is already done (branch `game-polish`)
 | Part | Where |
 |---|---|
 | Touch controls, settings, layout editor | `scripts/touch/` |
@@ -35,13 +35,13 @@ The ad code was run against the GDScript of plugin v7.1 with a simulated Google 
 ---
 
 ## Phase 1. Put the code on GitHub [AGENT]
-1. The branch is in the owner's local folder `C:\Users\PC\googleprojects\firstsimplegame`. If it is not on GitHub yet, push it: `git push origin android-controls`.
-2. Create `.github/workflows/android.yml` on that branch with the exact content from the appendix. Your token needs permission to change workflows. If GitHub refuses, ask the owner to add the file on the website.
-3. Open a pull request `android-controls` → `main`.
+1. The branch `game-polish` is in the owner's local folder `C:\Users\PC\googleprojects\firstsimplegame`. If it is not on GitHub yet, push it: `git push origin game-polish`.
+2. On that branch replace `.github/workflows/build.yml` with the exact content from the appendix. One file now builds Web, Windows and Android; there is no separate `android.yml`. Your token needs permission to change workflows. If GitHub refuses, ask the owner to replace the file on the website.
+3. Open a pull request `game-polish` → `main`.
 
-**Done when:** the workflows `Build` and `Android` are both green on the pull request, and the run has the artifact `BOD-android-apk`.
+**Done when:** the jobs `build` and `android` are both green on the pull request, and the run has the artifacts `BOD-web`, `BOD-windows` and `BOD-android-apk`.
 
-If `Android` fails, look here first:
+If the job `android` fails, look here first:
 | Message | Cause |
 |---|---|
 | `JAVA_HOME_17_X64` is empty, or `apksigner` is missing | The GitHub image changed. Install JDK 17 with `actions/setup-java`, or the listed SDK packages with `sdkmanager`. |
@@ -96,7 +96,7 @@ The second command copies the key as text. In GitHub: **Settings → Secrets and
 
 He must keep the file and the password in two safe places outside the repository.
 
-**Done when:** a new run of `Android` is green and its log has no notice about a temporary key.
+**Done when:** a new run of `Build` is green and the job `android` has no warning about a temporary key.
 
 ## Phase 4. Google Play account [OWNER]
 1. Register at <https://play.google.com/console/signup>. It costs 25 USD once and needs identity verification, which can take several days. Start early.
@@ -142,7 +142,7 @@ Do this after phase 3 and before phase 5. It can also be skipped: without the pl
    ```
 
 4. Leave `REWARDED_AD_UNIT_ID` in `scripts/ads/ads.gd` empty.
-5. Run **Android → Run workflow → bundle**. Ads exist only in the AAB. The APK from GitHub is built without Gradle and stays free of ads.
+5. Run **Actions → Build → Run workflow → bundle**. Ads exist only in the AAB. The APK from GitHub is built without Gradle and stays free of ads.
 6. Check that the Web, Windows and APK builds are still green and contain no ad button.
 
 ### A3. Test on a phone [OWNER], through the internal test of phase 7
@@ -165,18 +165,15 @@ Use the "with ads" column in phase 6. `privacy-policy.md` and `listing.md` alrea
 ---
 
 ## Phase 5. Release version [AGENT]
-1. Choose the next version with the owner, for example `1.9.0`. On `main`, set it in:
-   - `project.godot`: `config/version="1.9.0"`
-   - `export_presets.cfg`, Windows preset: `application/file_version="1.9.0.0"` and `application/product_version="1.9.0.0"`
-   - the version line in `README.md` and `docs/ARCHITECTURE.md`
+1. Version `1.9.0` is already set in `project.godot`, `export_presets.cfg` and the documents, and its release text is `docs/releases/v1.9.0.md`. For a later version change the same places and write a new text file; its first line is the title of the release.
 
    Do not edit `version/code`. The workflow sets it from the run number, so it always grows.
-2. After `main` is green, tag it: `git tag v1.9.0 && git push origin v1.9.0`.
-3. The tag also publishes the Web and Windows versions. Tell the owner before you push it.
+2. Ask the owner whether the signing key of phase 3 is ready. Without it the release contains Web and Windows only, and the APK stays under "Artifacts": an APK with a temporary key could never be updated by a later version.
+3. After `main` is green and the owner agrees, tag it: `git tag v1.9.0 && git push origin v1.9.0`. The tag also publishes the Web version.
 
-**Done when:** the tag run of `Android` is green and has the artifact `BOD-android-aab`, and the GitHub release has `BOD.apk`.
+**Done when:** the tag run is green and the GitHub release has the text from the file, `B.O.D.exe` and, with the key, `BOD.apk`. The artifact `BOD-android-aab` is then ready for Google Play.
 
-To build an AAB without a tag: **Actions → Android → Run workflow → bundle**.
+To build an AAB without a tag: **Actions → Build → Run workflow → bundle**.
 
 ## Phase 6. Create the app in Play Console [OWNER], texts from [AGENT]
 1. **Create app:** name `B.O.D. Bads Own Dimension`, default language English (United States), Game, Free. A free app can never become a paid one.
@@ -201,7 +198,7 @@ To build an AAB without a tag: **Actions → Android → Run workflow → bundle
 4. **[OWNER]** **Closed testing:** create a track, add the testers' e-mails or a Google Group, choose the countries, upload the same AAB and send it for review. Send testers the join link.
 5. The 14 days count only while at least 12 testers stay joined. Ask them to open the game several times and to write what they noticed. Collect this: Google asks about it later.
 
-**Optional automatic uploads [AGENT + OWNER]:** in Google Cloud, enable "Google Play Android Developer API", create a service account and a JSON key. In Play Console → **Users and permissions**, invite the service account's e-mail and allow only releases to testing tracks for this app. The owner saves the JSON as the secret `PLAY_SERVICE_ACCOUNT_JSON`. Then **Run workflow** with `play_track` sends the AAB as a draft, and the owner publishes it in Play Console.
+**Optional automatic uploads [AGENT + OWNER]:** in Google Cloud, enable "Google Play Android Developer API", create a service account and a JSON key. In Play Console → **Users and permissions**, invite the service account's e-mail and allow only releases to testing tracks for this app. The owner saves the JSON as the secret `PLAY_SERVICE_ACCOUNT_JSON`. Then **Actions → Build → Run workflow** with `play_track` sends the AAB as a draft, and the owner publishes it in Play Console.
 
 ## Phase 8. Public release [OWNER]
 1. After 14 days: **Dashboard → Apply for production.** Prepare answers from the real feedback: how testers were found, what they said, what was changed. Never invent feedback. Google usually replies within 7 days.
@@ -226,19 +223,23 @@ What is done, a link to the run or pull request, what is needed from him, and wh
 
 ---
 
-## Appendix: `.github/workflows/android.yml`
+## Appendix: `.github/workflows/build.yml`
 
 ```yaml
-# Builds the Android version of B.O.D.
+# Builds the Web, Windows and Android versions of B.O.D.
 #
-#  push to main, pull request   a test APK appears under "Artifacts" of the run (BOD-android-apk)
-#  tag vX.Y.Z                   also builds the signed AAB for Google Play (BOD-android-aab) and adds the APK to the GitHub release
-#  "Run workflow" button        tick "bundle" for the AAB, choose "play_track" to send it to Google Play
+#  push to main, pull request   all builds appear under "Artifacts" of the run, nothing is published
+#  tag vX.Y.Z                   also puts the Web build on GitHub Pages, and B.O.D.exe and BOD.apk into Releases
+#  "Run workflow" button        builds any branch; the options publish the Web build or prepare Google Play
 #
-# Secrets (Settings > Secrets and variables > Actions):
-#  ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_USER, ANDROID_KEYSTORE_PASSWORD   the upload key, needed for the AAB
+# Before a tag: set the same version in project.godot (config/version) and export_presets.cfg (file_version, product_version),
+# and write the release text to docs/releases/vX.Y.Z.md.
+#
+# Android secrets (Settings > Secrets and variables > Actions), see docs/ANDROID_RELEASE.md:
+#  ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_USER, ANDROID_KEYSTORE_PASSWORD   the owner's signing key
 #  PLAY_SERVICE_ACCOUNT_JSON                                                   optional, only for uploads to Google Play
-name: Android
+# Without the key the APK is signed with a temporary one: fine for a test, so it stays under "Artifacts" and out of Releases.
+name: Build
 
 on:
   push:
@@ -247,12 +248,16 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
+      publish_web:
+        description: "Publish the Web build to GitHub Pages"
+        type: boolean
+        default: false
       bundle:
-        description: "Build the AAB for Google Play"
+        description: "Android: also build the AAB for Google Play"
         type: boolean
         default: false
       play_track:
-        description: "Send the AAB to this Google Play track as a draft"
+        description: "Android: send the AAB to this Google Play track as a draft"
         type: choice
         options: ["none", "internal", "alpha"]
         default: "none"
@@ -260,8 +265,9 @@ on:
 permissions:
   contents: read
 
+# A newer push replaces the unfinished build of the same branch. Releases are never interrupted.
 concurrency:
-  group: android-${{ github.ref }}
+  group: build-${{ github.ref }}
   cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
 defaults:
@@ -273,23 +279,113 @@ env:
   PACKAGE_NAME: com.zhitya.bod
 
 jobs:
-  android:
-    # This image ships JDK 17, build-tools 36.1.0 and platform 36, which Godot 4.8 needs.
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    env:
-      WANT_BUNDLE: ${{ startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && (inputs.bundle || inputs.play_track != 'none')) }}
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
 
       - name: Check that the tag matches the game version
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
+          want="${GITHUB_REF_NAME#v}"
           game="$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)"
-          if [ "v$game" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME, but project.godot says '$game'"
+          exe="$(sed -n 's/^application\/file_version="\(.*\)"/\1/p' export_presets.cfg)"
+          if [ "$game" != "$want" ] || [ "$exe" != "$want.0" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME, but project.godot says '$game' and export_presets.cfg says '$exe' (expected '$want' and '$want.0')"
             exit 1
           fi
+
+      - name: Cache Godot and export templates
+        id: godot
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-stable-web-win64
+
+      - name: Download Godot and export templates
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          url="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          engine="Godot_v${GODOT_VERSION}-stable_linux.x86_64"
+          templates="Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          dest=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          mkdir -p ~/godot "$dest"
+          cd "$(mktemp -d)"
+          for f in "$engine.zip" "$templates" SHA512-SUMS.txt; do
+            curl -fsSL --retry 3 -O "$url/$f"
+          done
+          grep -F -e "  $engine.zip" -e "  $templates" SHA512-SUMS.txt | sha512sum --check --strict
+          unzip -q "$engine.zip"
+          mv "$engine" ~/godot/godot
+          unzip -jqo "$templates" 'templates/version.txt' 'templates/web_nothreads_*' 'templates/windows_*x86_64*' -d "$dest"
+
+      - name: Import assets
+        run: |
+          ~/godot/godot --headless --import --path . 2>&1 | tee "$RUNNER_TEMP/import.log"
+          if grep -E "SCRIPT ERROR|Parse Error" "$RUNNER_TEMP/import.log"; then exit 1; fi
+
+      - name: Open every sector once
+        timeout-minutes: 5
+        run: |
+          cat > "$RUNNER_TEMP/smoke.gd" <<'GD'
+          extends SceneTree
+          func _initialize() -> void:
+          	run()
+          func run() -> void:
+          	await process_frame
+          	var state: Node = root.get_node("GameState")
+          	var paths: Array = Array(state.LEVEL_SCENES)
+          	for i in paths.size():
+          		state.current_level_index = i + 1
+          		change_scene_to_file(paths[i])
+          		for f in 20:
+          			await physics_frame
+          		if current_scene == null or current_scene.scene_file_path != paths[i]:
+          			print("SMOKE FAILED ", paths[i])
+          	print("SMOKE DONE ", paths.size())
+          	quit()
+          GD
+          ~/godot/godot --headless --path . --fixed-fps 60 --script "$RUNNER_TEMP/smoke.gd" 2>&1 | tee "$RUNNER_TEMP/smoke.log"
+          if grep -E "SCRIPT ERROR|Parse Error|SMOKE FAILED" "$RUNNER_TEMP/smoke.log"; then exit 1; fi
+          grep "SMOKE DONE" "$RUNNER_TEMP/smoke.log"
+
+      - name: Export Web and Windows
+        run: |
+          mkdir -p build/web build/windows
+          touch build/.gdignore
+          ~/godot/godot --headless --path . --export-release "Web" build/web/index.html 2>&1 | tee "$RUNNER_TEMP/web.log"
+          ~/godot/godot --headless --path . --export-release "Windows Desktop" build/windows/B.O.D.exe 2>&1 | tee "$RUNNER_TEMP/win.log"
+          if grep -E "SCRIPT ERROR|Parse Error" "$RUNNER_TEMP/web.log" "$RUNNER_TEMP/win.log"; then exit 1; fi
+          for f in build/web/index.html build/web/index.wasm build/web/index.pck build/windows/B.O.D.exe; do test -s "$f"; done
+          touch build/web/.nojekyll
+          du -h build/web/index.pck build/windows/B.O.D.exe
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: BOD-web
+          path: build/web
+          include-hidden-files: true
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: BOD-windows
+          path: build/windows/B.O.D.exe
+          if-no-files-found: error
+
+  android:
+    # This image ships JDK 17, build-tools 36.1.0 and platform 36, which Godot 4.8 needs.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    outputs:
+      owner_key: ${{ steps.key.outputs.owner_key }}
+    env:
+      ASK_BUNDLE: ${{ github.event_name == 'workflow_dispatch' && (inputs.bundle || inputs.play_track != 'none') }}
+    steps:
+      - uses: actions/checkout@v7
 
       - name: Check the ad settings
         run: |
@@ -331,6 +427,7 @@ jobs:
           echo "VERSION_CODE=$code" >> "$GITHUB_ENV"
 
       - name: Prepare the signing key
+        id: key
         env:
           KEY_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEY_USER: ${{ secrets.ANDROID_KEYSTORE_USER }}
@@ -339,11 +436,12 @@ jobs:
           key="$RUNNER_TEMP/upload.keystore"
           if [ -n "$KEY_BASE64" ]; then
             printf '%s' "$KEY_BASE64" | base64 --decode --ignore-garbage > "$key"
-          elif [ "$WANT_BUNDLE" = "true" ]; then
+            echo "owner_key=true" >> "$GITHUB_OUTPUT"
+          elif [ "$ASK_BUNDLE" = "true" ]; then
             echo "::error::The AAB needs the secrets ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_USER and ANDROID_KEYSTORE_PASSWORD"
             exit 1
           else
-            echo "::notice::No signing secrets: the test APK gets a temporary key. Uninstall the previous test version before installing it."
+            echo "::warning::No signing secrets: the APK gets a temporary key and is not added to the release. Uninstall the previous test version before installing it."
             KEY_USER=temporary
             KEY_PASSWORD=temporary
             keytool -genkeypair -keystore "$key" -alias "$KEY_USER" -storepass "$KEY_PASSWORD" -keypass "$KEY_PASSWORD" \
@@ -406,7 +504,7 @@ jobs:
           if-no-files-found: error
 
       - name: Export the AAB for Google Play
-        if: env.WANT_BUNDLE == 'true'
+        if: env.ASK_BUNDLE == 'true' || (startsWith(github.ref, 'refs/tags/v') && steps.key.outputs.owner_key == 'true')
         run: |
           ~/godot/godot --headless --path . --install-android-build-template --export-release "Android Play" build/android/BOD.aab 2>&1 | tee "$RUNNER_TEMP/aab.log"
           if grep -E "SCRIPT ERROR|Parse Error|BUILD FAILED" "$RUNNER_TEMP/aab.log"; then exit 1; fi
@@ -416,7 +514,7 @@ jobs:
           unzip -l build/android/BOD.aab | grep -E "base/lib/(arm64-v8a|armeabi-v7a)/libgodot_android.so"
 
       - uses: actions/upload-artifact@v7
-        if: env.WANT_BUNDLE == 'true'
+        if: env.ASK_BUNDLE == 'true' || (startsWith(github.ref, 'refs/tags/v') && steps.key.outputs.owner_key == 'true')
         with:
           name: BOD-android-aab
           path: build/android/BOD.aab
@@ -437,26 +535,82 @@ jobs:
         if: always()
         run: rm -f "$RUNNER_TEMP/upload.keystore"
 
-  release-apk:
-    needs: android
-    if: startsWith(github.ref, 'refs/tags/v')
+  publish-web:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish_web)
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: gh-pages
+      - name: Remove the old Web build
+        run: git rm -rq --ignore-unmatch . && git clean -fdxq
       - uses: actions/download-artifact@v8
         with:
+          name: BOD-web
+          path: .
+      - name: Push to gh-pages
+        run: |
+          test -s index.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -qm "Deploy B.O.D. ${GITHUB_REF_NAME} Web build"
+          git push origin HEAD:gh-pages
+
+  release:
+    needs: [build, android]
+    # A failed Android build must not hold back the Windows release.
+    if: ${{ !cancelled() && needs.build.result == 'success' && startsWith(github.ref, 'refs/tags/v') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: docs/releases
+      - uses: actions/download-artifact@v8
+        with:
+          name: BOD-windows
+          path: files
+      - uses: actions/download-artifact@v8
+        if: needs.android.result == 'success' && needs.android.outputs.owner_key == 'true'
+        with:
           name: BOD-android-apk
-      - name: Add the APK to the release
+          path: files
+      - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          # build.yml may be creating the same release at this moment.
-          for _ in 1 2 3; do
-            gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 && break
-            gh release create "$GITHUB_REF_NAME" --title "B.O.D. $GITHUB_REF_NAME" --generate-notes && break
-            sleep 10
-          done
-          gh release upload "$GITHUB_REF_NAME" BOD.apk --clobber
+          text="$RUNNER_TEMP/notes.md"
+          title="B.O.D. $GITHUB_REF_NAME"
+          source="docs/releases/$GITHUB_REF_NAME.md"
+          if [ -s "$source" ]; then
+            # The first line of the file is the title of the release.
+            title="$(sed -n '1s/^# //p' "$source")"
+            sed '1d' "$source" > "$text"
+          else
+            echo "::warning::$source is missing"
+            echo "New version of the game." > "$text"
+          fi
+          {
+            echo
+            echo "## Downloads"
+            echo "- **Browser:** https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/"
+            echo "- **Windows:** \`B.O.D.exe\`, no installation needed"
+            if [ -f files/BOD.apk ]; then
+              echo "- **Android 7.0 or newer:** \`BOD.apk\`. Your phone will ask you to allow installation from this source"
+            else
+              echo "- **Android:** the build follows later"
+            fi
+          } >> "$text"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" --title "$title" --notes-file "$text"
+          else
+            gh release create "$GITHUB_REF_NAME" --verify-tag --title "$title" --notes-file "$text"
+          fi
+          gh release upload "$GITHUB_REF_NAME" files/* --clobber
 ```
