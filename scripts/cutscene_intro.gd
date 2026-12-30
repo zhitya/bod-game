@@ -367,7 +367,12 @@ func _shot_hero() -> void:
 		await _wait(0.72)
 	_move(hero, Vector2.ZERO)
 	_still(hero, 8)
-	await _wait(1.6)
+	await _wait(2.2)
+	# The mission line leaves first: one text at a time.
+	_say("")
+	var shade := _rect(Rect2(-10.0, -10.0, 660.0, 380.0), Color(0.04, 0.02, 0.07, 0.0))
+	_tw().tween_property(shade, "color:a", 0.45, 0.5)
+	await _wait(0.4)
 	var title := _text("B.O.D.", Rect2(0.0, 48.0, 640.0, 60.0), 46, Color(1.0, 0.86, 0.52))
 	var sub := _text("BADS OWN DIMENSION", Rect2(0.0, 102.0, 640.0, 20.0), 13, Color(0.93, 0.92, 0.96))
 	for l: Label in [title, sub]:

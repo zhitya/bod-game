@@ -42,6 +42,12 @@ func _ready() -> void:
 	add_child(_box)
 
 
+## A sign the hero stood at must not hang over a story beat.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED and StoryBeat.current != null and _box != null:
+		_box.visible = false
+
+
 func _process(_delta: float) -> void:
 	var p := get_tree().get_first_node_in_group("player") as Node2D
 	var near: bool = p != null and p.global_position.distance_to(global_position) < NEAR_PX

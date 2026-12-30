@@ -32,6 +32,9 @@ const CAST: Dictionary = {
 	"drone": {"scene": "enemy_virus2", "skin": "lab_drone", "set": {"max_hp": 60, "coin_reward": 90, "shoot_cooldown": 1.15, "projectile_speed": 190.0, "move_speed": 84.0, "detect_radius": 360.0}},
 }
 
+## The alarm lets the voice finish, but only for this long.
+const WAVE_WAIT: float = 6.0
+
 var level: Node2D = null
 var data: Dictionary = {}
 var doors: Dictionary = {}
@@ -44,6 +47,7 @@ var sweep: LabSweep = null
 var _bounds: Rect2 = Rect2()
 var _wave_left: int = -1
 var _voice_done: Dictionary = {}
+var _wave_wait: float = -1.0
 
 
 static func install(p_level: Node2D) -> void:
@@ -116,6 +120,8 @@ func _shell() -> void:
 	title.add_theme_constant_override("outline_size", 4)
 	title.modulate.a = 0.0
 	level.get("hud").add_child(title)
+	# Below the pause menu.
+	level.get("hud").move_child(title, 0)
 	zones.build(CEILING_Y, FLOOR_Y, title)
 	LabKit.hero_light(level.get("player"))
 	for r: Array in data["rooms"]:
@@ -401,9 +407,8 @@ func _story() -> void:
 	for l: Array in data["loot"]:
 		_loot(l[0], l[1])
 	intercom = LabIntercom.new()
+	intercom.hud = level.get("hud")
 	add_child(intercom)
-	if data.has("arena"):
-		intercom.bottom_y = 98.0
 	if data.has("npc"):
 		_gardener(data["npc"])
 	for v: Array in data["voice"]:
@@ -435,24 +440,68 @@ func _speak(pair: Array) -> void:
 	intercom.say(pair[0], pair[1])
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	var p := level.get("player") as Node2D
 	if p == null or bool(p.get("is_dead")):
 		return
 	for v: Array in data["voice"]:
 		if p.global_position.x > v[0] and not _voice_done.has(v[2]):
 			_voice_done[v[2]] = true
-			intercom.say(v[1], v[2])
 			if data.has("keeper") and data["keeper"]["at"] == v[0]:
-				_show_keeper(data["keeper"])
+				_show_keeper(data["keeper"], v)
+			else:
+				intercom.say(v[1], v[2])
 	if pieces.has("vats") and p.global_position.x > 1110.0:
 		(pieces["vats"] as LabVats).awake = true
 	if data.has("wave") and _wave_left < 0 and p.global_position.x > data["wave"]["x"]:
-		_start_wave()
+		if _wave_wait < 0.0:
+			_wave_wait = WAVE_WAIT if StoryBeat.first_time("wave%d" % level.get("level_index"), level.get("level_index")) else 0.0
+		_wave_wait = maxf(0.0, _wave_wait - delta)
+		if _wave_wait <= 0.0 or not intercom.is_talking():
+			_start_wave()
 
 
 ## A man in a pale coat walks past behind the observation window.
-func _show_keeper(def: Dictionary) -> void:
+## The first time the fight waits and the camera shows him: he is far ahead of a busy hero.
+func _show_keeper(def: Dictionary, voice: Array) -> void:
+	var n: int = level.get("level_index")
+	var beat: StoryBeat = StoryBeat.open(level) if StoryBeat.first_time("keeper%d" % n, n) else null
+	if beat == null:
+		intercom.say(voice[1], voice[2])
+		_pass_by(def)
+		return
+	intercom.hush()
+	var man := LabKit.strip(self, "head_caretaker", 6, 2, def["from"])
+	man.process_mode = Node.PROCESS_MODE_ALWAYS
+	man.z_index = -3
+	man.self_modulate = Color(0.85, 0.92, 1.0, 0.0)
+	var mid: Vector2 = ((def["from"] as Vector2) + (def["to"] as Vector2)) * 0.5
+	await beat.look(Vector2(mid.x, 180.0), 0.6)
+	await beat.glide(1.6, func(k: float) -> void:
+		man.self_modulate.a = minf(1.0, k * 4.0)
+		man.position = (def["from"] as Vector2).lerp(mid, k).round()
+		man.frame = 2 + int(k * 10.0) % 4)
+	if not is_inside_tree() or not is_instance_valid(beat):
+		return
+	# He stops and looks at the hero.
+	man.frame = 0
+	man.flip_h = true
+	await beat.say(voice[1], voice[2])
+	if not is_inside_tree() or not is_instance_valid(beat):
+		return
+	man.flip_h = false
+	man.process_mode = Node.PROCESS_MODE_INHERIT
+	await beat.close()
+	if not is_inside_tree():
+		return
+	var walk := man.create_tween()
+	walk.tween_property(man, "position", def["to"], 1.8)
+	walk.parallel().tween_method(func(t: float) -> void: man.frame = 2 + int(t) % 4, 0.0, 11.0, 1.8)
+	walk.tween_property(man, "self_modulate:a", 0.0, 0.4)
+	walk.tween_callback(man.queue_free)
+
+
+func _pass_by(def: Dictionary) -> void:
 	var man := LabKit.strip(self, "head_caretaker", 6, 2, def["from"])
 	man.z_index = -3
 	man.self_modulate = Color(0.62, 0.72, 0.82, 0.0)
