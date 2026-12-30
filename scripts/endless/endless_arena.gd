@@ -381,6 +381,8 @@ func _build_hud() -> void:
 	_boss_hp_bar.custom_minimum_size = Vector2(0.0, 12.0)
 	_boss_hp_bar.show_percentage = false
 	_boss_box.add_child(_boss_hp_bar)
+	_place_boss_box()
+	TouchControls.settings_changed.connect(_place_boss_box)
 
 	# TOP-OF-SCREEN Every-5-Waves 3-Card Rarity Upgrade Draft Panel!
 	_draft_panel = PanelContainer.new()
@@ -436,6 +438,21 @@ func _build_hud() -> void:
 	_on_player_weapon(_player.weapon.weapon_name)
 	_update_coins_hud()
 	_update_wave_hud()
+
+
+## Same rule as in the campaign HUD: on touch the floor strip belongs to the thumbs.
+func _place_boss_box() -> void:
+	var touch: bool = TouchControls.is_enabled()
+	_boss_box.offset_top = 58.0 if touch else 310.0
+	_boss_box.offset_bottom = 78.0 if touch else 342.0
+	_boss_box.add_theme_constant_override("separation", 0 if touch else 4)
+	_boss_name_lbl.add_theme_font_size_override("font_size", 9 if touch else 10)
+	_boss_hp_bar.custom_minimum_size.y = 6.0 if touch else 12.0
+	# The hidden percent text would keep the bar taller than that.
+	if touch:
+		_boss_hp_bar.add_theme_font_size_override("font_size", 1)
+	else:
+		_boss_hp_bar.remove_theme_font_size_override("font_size")
 
 
 func _build_pause_overlay() -> void:
@@ -559,6 +576,7 @@ func _set_paused(p: bool) -> void:
 	_pause_active = p
 	get_tree().paused = p
 	AudioManager.set_pause_fx(p)
+	TouchFit.fit(_pause_overlay, 28.0)
 	_pause_overlay.visible = p
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if p else Input.MOUSE_MODE_HIDDEN
 
@@ -776,6 +794,7 @@ func _open_upgrade_draft() -> void:
 		var idx_copy: int = slot
 		btn.pressed.connect(func() -> void: _pick_draft_upgrade(idx_copy))
 		_draft_cards_row.add_child(btn)
+	TouchFit.fit(_draft_cards_row, 28.0)
 
 
 func _roll_rarity_tier() -> Dictionary:
@@ -978,6 +997,7 @@ func _show_records_overlay(res: Dictionary) -> void:
 	menu_b.text = Loc.t("btn_menu")
 	menu_b.pressed.connect(func() -> void: GameState.go_to_main_menu())
 	btns.add_child(menu_b)
+	TouchFit.fit(btns, 32.0)
 
 
 func _spawn_coins(pos: Vector2, total_val: int) -> void:
