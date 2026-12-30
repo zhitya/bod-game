@@ -219,11 +219,6 @@ position = Vector2(1624, 352)
 width_tiles = 3
 pit_style = 0
 
-[node name="PitFill_1" parent="World/Mechanics" instance=ExtResource("99_pitfill")]
-position = Vector2(1216, 352)
-width_tiles = 4
-pit_style = 0
-
 [node name="Ladder_0" parent="World/Mechanics" instance=ExtResource("27_r")]
 position = Vector2(320, 320)
 height_tiles = 6
@@ -280,7 +275,7 @@ position = Vector2(400, 320)
 width_tiles = 2
 is_acidic = false
 [node name="Slime_1" parent="World/Mechanics" instance=ExtResource("33_r")]
-position = Vector2(1664, 320)
+position = Vector2(1680, 320)
 width_tiles = 2
 is_acidic = false
 [node name="DarkSubroom_0" parent="World/Mechanics" instance=ExtResource("34_r")]
