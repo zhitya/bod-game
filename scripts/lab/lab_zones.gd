@@ -213,3 +213,11 @@ func _announce(id: String) -> void:
 	tw.tween_property(_title, "modulate:a", 1.0, 0.4)
 	tw.tween_interval(3.6)
 	tw.tween_property(_title, "modulate:a", 0.0, 0.8)
+
+
+## The arena needs this place for its warnings.
+func hide_title() -> void:
+	if _title_tween != null:
+		_title_tween.kill()
+	if _title != null:
+		_title.modulate.a = 0.0

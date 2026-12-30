@@ -801,7 +801,7 @@ const STRINGS: Dictionary = {
 	},
 	"settle_obj_commander": {
 		"en": "GOAL: Find the commander at the market, ground level",
-		"de": "ZIEL: Finde den Kommandanten auf dem Markt, unterste Ebene",
+		"de": "ZIEL: Finde den Kommandanten unten auf dem Markt",
 		"uk": "ЦІЛЬ: Знайди командира на ринку, нижній ярус",
 	},
 	"settle_obj_map": {
@@ -866,7 +866,7 @@ const STRINGS: Dictionary = {
 	},
 	"npc_medic_3": {
 		"en": "It was Commander Taras who cut you out. He is down at the market. Thank him.",
-		"de": "Kommandant Taras hat dich herausgeschnitten. Er ist unten auf dem Markt. Dank ihm.",
+		"de": "Kommandant Taras hat dich herausgeschnitten. Er ist unten auf dem Markt. Bedank dich bei ihm.",
 		"uk": "Витягнув тебе командир Тарас. Він унизу, на ринку. Подякуй йому.",
 	},
 	"npc_medic_3_ally": {
@@ -1081,8 +1081,8 @@ const STRINGS: Dictionary = {
 	},
 	"guard29_sold": {
 		"en": "Yours again: %s. She is one stop away. Aim at the egg sac.",
-		"de": "Wieder deine: %s. Sie ist eine Station entfernt. Ziel auf den Eiersack.",
-		"uk": "Знову твоя зброя: %s. Матка за одну станцію. Цілься в мішок із яйцями.",
+		"de": "Gehört wieder dir: %s. Sie ist eine Station entfernt. Ziel auf den Eiersack.",
+		"uk": "Знову твоя зброя: %s. До Матки одна станція. Цілься в мішок із яйцями.",
 	},
 	"guard29_poor": {
 		"en": "Not enough coins: %d needed. I will keep it oiled for you.",
@@ -1386,10 +1386,10 @@ const STRINGS: Dictionary = {
 	"touch_aim": {"en": "Aiming", "de": "Zielen", "uk": "Приціл"},
 	"touch_aim_stick": {"en": "aim stick", "de": "Zielstick", "uk": "стік прицілу"},
 	"touch_aim_auto": {"en": "automatic", "de": "automatisch", "uk": "автоматично"},
-	"touch_aim_tap": {"en": "tap target", "de": "Ziel antippen", "uk": "торк цілі"},
+	"touch_aim_tap": {"en": "tap target", "de": "Ziel antippen", "uk": "дотик до цілі"},
 	"touch_fire": {"en": "Fire", "de": "Feuer", "uk": "Вогонь"},
 	"touch_fire_hold": {"en": "while held", "de": "solange gehalten", "uk": "поки тримаєш"},
-	"touch_fire_toggle": {"en": "tap on / tap off", "de": "Tippen an / aus", "uk": "торк вмикає / вимикає"},
+	"touch_fire_toggle": {"en": "tap on / tap off", "de": "Tippen an / aus", "uk": "дотик вмикає / вимикає"},
 	"touch_assist": {"en": "Aim help", "de": "Zielhilfe", "uk": "Допомога прицілу"},
 	"touch_move": {"en": "Movement", "de": "Bewegung", "uk": "Рух"},
 	"touch_move_fixed": {"en": "fixed stick", "de": "fester Stick", "uk": "нерухомий стік"},

@@ -60,6 +60,9 @@ If `Android` fails, look here first:
    - [ ] All three aiming modes
    - [ ] Back button pauses the game; in the main menu it closes it
    - [ ] A phone call or the Home button: the game waits on pause and progress is kept
+   - [ ] Buttons are visible at the first start; Controls shows a preview that matches the fight
+   - [ ] The Settlement: tap turns the page, leaving needs a second press
+   - [ ] In a phone browser: the first touch shows the buttons
    - [ ] Texts are readable; shop buttons can be hit
    - [ ] Smooth play in Sectors 12, 26, 36 and 40; one boss beaten with touch controls
    - [ ] 20 minutes without a crash or strong heating

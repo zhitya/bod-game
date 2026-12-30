@@ -23,6 +23,8 @@
 | `boss1_tentacle_slash.png` | `252×64` (`84×64`/к) | `3` | `[Implemented M3]` | Збільшена ближня атака щупальцями за референсом `temp/boss1-tantacle slash.jpg` |
 | `ambient_bird.png`, `ambient_spider.png`, `ambient_cocoon.png` | `32×8`, `16×8`, `24×16` | `2/2/2` | `[Implemented]` | Фонова живність Біому 1 без колізій |
 | `bg_nature_{sky,far,mid}.png` | `640×360` | `1` | `[Implemented]` | 3 безшовні `Parallax2D` шари Біому 1 (+ 10 профілів `LevelMoodData`) |
+| `world/secret_shaft.png` | `80×48` | — | `[Implemented]` | Тло секретної шахти Сектора 9: ґрунтові стіни, обірване коріння |
+| `touch/touch_*.png` | `16×16` | — | `[Implemented]` | Іконки сенсорних кнопок |
 | `tiles_infected_nature.png`, `prop_*.png` | `64×48`, `16×16`–`32×32` | — | `[Implemented]` | Тайлсет та пропси зараженої природи |
 | `enemy_sguvno.png` | `64×32` (`32×32`/к) | `2` | `[Implemented]` | Секретний код `Sguvno` — заміна спрайтів усіх ворогів і боса |
 | `player_santa.png` | `96×16` (`16×16`/к) | `6` | `[Implemented]` | Скін Новорічного Санти (після покупки `Коломойчика`) |

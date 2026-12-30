@@ -341,7 +341,6 @@ func _refresh_localized_labels() -> void:
 		_pause_retry_btn.text = Loc.t("pause_retry")
 		_pause_menu_btn.text = Loc.t("pause_menu")
 		if _pause_touch_btn != null:
-			_pause_touch_btn.text = Loc.t("touch_title")
 			_pause_touch_btn.visible = TouchControls.is_enabled()
 		_pause_lang_lbl.text = Loc.t("lbl_lang")
 		_pause_mus_lbl.text = Loc.t("lbl_music_short")

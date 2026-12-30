@@ -125,6 +125,8 @@ func _clear_shots() -> void:
 func _start() -> void:
 	_state = State.FIGHT
 	boss.start_fight()
+	if sector.zones != null:
+		sector.zones.hide_title()
 	var hud: Node = sector.level.get("hud")
 	hud.call("set_arena_layout", true)
 	boss.boss_health_changed.emit(boss.hp, boss.scaled_max_hp, boss.boss_name)

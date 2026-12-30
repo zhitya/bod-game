@@ -877,10 +877,8 @@ func draw_preview(canvas: Control) -> void:
 
 ## In some rooms Escape leaves instead of pausing, and the button must say so.
 func _icon_of(id: String) -> Texture2D:
-	if id == "pause" and context != Context.NONE and not editing:
-		var scene: Node = get_tree().current_scene
-		if scene != null and scene.has_method("touch_escape_exits") and scene.touch_escape_exits():
-			return _icons["exit"]
+	if id == "pause" and context != Context.NONE and not editing and exits_here():
+		return _icons["exit"]
 	return _icons[id]
 
 
